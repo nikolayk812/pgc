@@ -8,4 +8,5 @@ __pycache__
 .direnv
 .devenv*
 devenv.local.nix
-
+.agents
+.claude
