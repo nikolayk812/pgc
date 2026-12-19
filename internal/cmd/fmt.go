@@ -14,9 +14,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/nikolayk812/pgc/internal/config"
-	"github.com/nikolayk812/pgc/internal/engine/dolphin"
 	"github.com/nikolayk812/pgc/internal/engine/postgresql"
-	"github.com/nikolayk812/pgc/internal/engine/sqlite"
 	"github.com/nikolayk812/pgc/internal/sql/ast"
 	"github.com/nikolayk812/pgc/internal/sql/format"
 	"github.com/nikolayk812/pgc/internal/sql/sqlpath"
@@ -46,12 +44,6 @@ func newQueryFormatter(engine config.Engine) queryFormatter {
 	switch engine {
 	case config.EnginePostgreSQL:
 		return postgresql.NewParser()
-	case config.EngineSQLite:
-		return sqlite.NewParser()
-	case config.EngineMySQL:
-		// The format parser preserves identifier case and proves every
-		// statement via Fingerprint, the way oliphant does for PostgreSQL.
-		return dolphin.NewFormatParser()
 	default:
 		return nil
 	}

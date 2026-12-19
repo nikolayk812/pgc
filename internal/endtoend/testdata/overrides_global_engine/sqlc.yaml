@@ -37,17 +37,3 @@ sql:
       go:
         package: pg
         out: pg
-  - engine: mysql
-    schema: schema.sql
-    queries: query.sql
-    gen:
-      go:
-        package: mysql
-        out: mysql
-  - engine: sqlite
-    schema: schema.sql
-    queries: query.sql
-    gen:
-      go:
-        package: sqlite
-        out: sqlite

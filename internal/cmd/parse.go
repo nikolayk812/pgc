@@ -9,13 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/nikolayk812/pgc/internal/engine/clickhouse"
-	"github.com/nikolayk812/pgc/internal/engine/dolphin"
-	"github.com/nikolayk812/pgc/internal/engine/duckdb"
-	"github.com/nikolayk812/pgc/internal/engine/googlesql"
-	"github.com/nikolayk812/pgc/internal/engine/mssql"
 	"github.com/nikolayk812/pgc/internal/engine/postgresql"
-	"github.com/nikolayk812/pgc/internal/engine/sqlite"
 	"github.com/nikolayk812/pgc/internal/metadata"
 	"github.com/nikolayk812/pgc/internal/source"
 	"github.com/nikolayk812/pgc/internal/sql/ast"
@@ -49,25 +43,7 @@ statement carries a "-- name:" annotation) alongside the AST.
 
 Examples:
   # Parse a SQL file with PostgreSQL dialect
-  sqlc parse --dialect postgresql schema.sql
-
-  # Parse from stdin with MySQL dialect
-  echo "SELECT * FROM users" | sqlc parse --dialect mysql
-
-  # Parse SQLite SQL
-  sqlc parse --dialect sqlite queries.sql
-
-  # Parse ClickHouse SQL
-  sqlc parse --dialect clickhouse queries.sql
-
-  # Parse GoogleSQL (BigQuery, Spanner)
-  sqlc parse --dialect googlesql queries.sql
-
-  # Parse SQL Server (T-SQL) SQL
-  sqlc parse --dialect mssql queries.sql
-
-  # Parse DuckDB SQL
-  sqlc parse --dialect duckdb queries.sql`,
+  sqlc parse --dialect postgresql schema.sql`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			dialect, err := cmd.Flags().GetString("dialect")
@@ -75,7 +51,7 @@ Examples:
 				return err
 			}
 			if dialect == "" {
-				return fmt.Errorf("--dialect flag is required (postgresql, mysql, sqlite, clickhouse, googlesql, mssql, or duckdb)")
+				return fmt.Errorf("--dialect flag is required (postgresql)")
 			}
 
 			// Determine input source
@@ -104,20 +80,8 @@ Examples:
 			switch dialect {
 			case "postgresql", "postgres", "pg":
 				parser = postgresql.NewParser()
-			case "mysql":
-				parser = dolphin.NewParser()
-			case "sqlite":
-				parser = sqlite.NewParser()
-			case "clickhouse":
-				parser = clickhouse.NewParser()
-			case "googlesql":
-				parser = googlesql.NewParser()
-			case "mssql", "sqlserver":
-				parser = mssql.NewParser()
-			case "duckdb":
-				parser = duckdb.NewParser()
 			default:
-				return fmt.Errorf("unsupported dialect: %s (use postgresql, mysql, sqlite, clickhouse, googlesql, mssql, or duckdb)", dialect)
+				return fmt.Errorf("unsupported dialect: %s (use postgresql)", dialect)
 			}
 
 			// Read the full source so each statement's name and command can be

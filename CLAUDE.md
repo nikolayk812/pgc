@@ -12,7 +12,7 @@ This document provides essential information for working with the sqlc codebase,
 
 ## Database Setup with sqlc-test-setup
 
-The `sqlc-test-setup` tool (`cmd/sqlc-test-setup/`) automates installing and starting PostgreSQL, MySQL, ClickHouse, SQL Server and Spanner Omni for tests. Both commands are idempotent and safe to re-run, and take the databases to act on as arguments (`postgresql`, `mysql`, `clickhouse`, `mssql`, `spanner`); with none named they act on all five.
+The `sqlc-test-setup` tool (`cmd/sqlc-test-setup/`) automates installing and starting PostgreSQL for tests. Both commands are idempotent and safe to re-run, and take the databases to act on as arguments (`postgresql`); with none named they act on PostgreSQL.
 
 ### Install databases
 
@@ -23,10 +23,6 @@ go run ./cmd/sqlc-test-setup install
 This will:
 - Configure the apt proxy (if `http_proxy` is set, e.g. in Claude Code remote environments)
 - Install PostgreSQL via apt
-- Download and install MySQL 26.7 from Oracle's deb bundle
-- Download the ClickHouse 25.8 release into the user cache, where goldeneye caches it too
-- Install SQL Server 2025 from Microsoft's apt repository and run its setup, accepting the EULA on your behalf (Ubuntu 22.04 and 24.04 only)
-- Download the Spanner Omni standalone server release into the user cache (linux/amd64 only)
 - Resolve all dependencies automatically
 - Skip anything already installed
 
@@ -38,21 +34,13 @@ go run ./cmd/sqlc-test-setup start
 
 This will:
 - Start PostgreSQL and configure password auth (`postgres`/`postgres`)
-- Start MySQL via `mysqld_safe` and set root password (`mysecretpassword`)
-- Start a ClickHouse server in the background on localhost, with the default user's password `mysecretpassword`
-- Start SQL Server through systemd, or in the background where there is no systemd, with the sa password `Mysecretpassword1!`
-- Start a Spanner Omni single server in the background, serving plaintext gRPC on port 15000
 - Verify the connections
 - Skip steps that are already done (running services, existing config)
 
-Connection URIs after start:
+Connection URI after start:
 - PostgreSQL: `postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable`
-- MySQL: `root:mysecretpassword@tcp(127.0.0.1:3306)/mysql`
-- ClickHouse: `clickhouse://default:mysecretpassword@127.0.0.1:9000` (`CLICKHOUSE_SERVER_URI`)
-- SQL Server: `sqlserver://sa:Mysecretpassword1!@127.0.0.1:1433?encrypt=disable` (`MSSQL_SERVER_URI`)
-- Spanner Omni: `localhost:15000` (`SPANNER_SERVER_URI`)
 
-The examples' tests for ClickHouse, SQL Server and Spanner read those variables and skip when unset. `docker-compose.yml` runs the same databases for anyone who prefers containers.
+`docker-compose.yml` runs the same database for anyone who prefers containers.
 
 ### Run tests
 
@@ -161,19 +149,12 @@ from a live database by `/internal/goldeneye`, a nested module, and its tests
 verify the committed files against one byte for byte. The same module checks
 the `analyze_*` cases under `/internal/endtoend/testdata/` against what the
 database itself reports for them, so a `fixture.sql` next to a case's schema
-gives the queries rows to run against. ClickHouse, DuckDB, MySQL, SQLite,
-SQL Server and Spanner have the check today; engines whose database is not
-available skip.
+gives the queries rows to run against. PostgreSQL has no analyze check yet;
+the checks skip when the database is not available.
 
 ```bash
 cd internal/goldeneye
-go run ./cmd/goldeneye install clickhouse   # download the pinned clickhouse binary once
-go run ./cmd/goldeneye install duckdb       # download the current DuckDB 2.0 preview build once
-go run ./cmd/goldeneye install sqlite       # build the pinned sqlite3 shells once; needs a C compiler
-POSTGRESQL_SERVER_URI="postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable" \
-MYSQL_SERVER_URI="root:mysecretpassword@tcp(127.0.0.1:3306)/mysql" \
-MSSQL_SERVER_URI="sqlserver://sa:Mysecretpassword1!@127.0.0.1:1433?encrypt=disable" \
-SPANNER_SERVER_URI="localhost:15000" go test ./...
+POSTGRESQL_SERVER_URI="postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable" go test ./...
 go run ./cmd/goldeneye generate postgresql  # rewrite the files after a change
 ```
 
@@ -184,12 +165,10 @@ them as an artifact.
 ### Example Tests
 
 - **Location:** `/examples/` directory, a Go module of its own so the
-  drivers the examples run against are not dependencies of sqlc, and so
-  cgo stays on for the DuckDB driver
+  drivers the examples run against are not dependencies of sqlc
 - **Requirements:** Tagged with "examples", requires live databases; run
   with `cd examples && go test --tags=examples ./...`
-- **Databases:** PostgreSQL, MySQL, SQLite, ClickHouse, DuckDB, Spanner and
-  SQL Server examples; each skips when its server is not named
+- **Databases:** PostgreSQL examples
 
 ## Database Services
 
@@ -199,11 +178,6 @@ The `docker-compose.yml` provides test databases:
   - User: `postgres`
   - Password: `mysecretpassword`
   - Database: `postgres`
-
-- **MySQL 26.7** - Port 3306
-  - User: `root`
-  - Password: `mysecretpassword`
-  - Database: `dinotest`
 
 ## Makefile Targets
 
@@ -222,8 +196,8 @@ make start             # Start database containers
 
 - **File:** `.github/workflows/ci.yml`
 - **Go Version:** 1.27.5
-- **Jobs:** `build` cross-compiles sqlc with cgo off; `test` runs sqlc's own tests; `examples` runs the examples module against every database; `vuln_check` runs `govulncheck`
-- **Database Setup:** `sqlc-test-setup` (not Docker) installs and starts the databases directly on the runner: PostgreSQL and MySQL for `test`, and all five for `examples`
+- **Jobs:** `build` cross-compiles sqlc with cgo off; `test` runs sqlc's own tests; `examples` runs the examples module against PostgreSQL; `vuln_check` runs `govulncheck`
+- **Database Setup:** `sqlc-test-setup` (not Docker) installs and starts PostgreSQL directly on the runner, for both `test` and `examples`
 - **Test Command:** `gotestsum --junitfile junit.xml -- --tags=examples -timeout 20m ./...` in `test`, and `go test --tags=examples ./...` under `examples/` in `examples`
 - **Additional Checks:** `govulncheck` for vulnerability scanning
 
@@ -245,7 +219,6 @@ You can override database connections via environment variables:
 
 ```bash
 POSTGRESQL_SERVER_URI="postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
-MYSQL_SERVER_URI="root:mysecretpassword@tcp(127.0.0.1:3306)/mysql?multiStatements=true&parseTime=true"
 ```
 
 ## Code Structure
@@ -256,10 +229,6 @@ MYSQL_SERVER_URI="root:mysecretpassword@tcp(127.0.0.1:3306)/mysql?multiStatement
 - `/internal/cmd/` - Command implementations (vet, generate, etc.)
 - `/internal/engine/` - Database engine implementations
   - `/postgresql/` - PostgreSQL parser and converter
-  - `/dolphin/` - MySQL parser (uses TiDB parser)
-  - `/sqlite/` - SQLite parser
-  - `/duckdb/` - DuckDB 2.0 parser (uses darkwing, the pure Go port of
-    DuckDB's PEG parser)
   - `<engine>/dialect/` - The engine's type system and standard library, as
     JSONL read by `/internal/core/seed`; the generated parts come from
     `/internal/goldeneye`

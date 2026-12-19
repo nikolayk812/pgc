@@ -1,12 +1,12 @@
 # End-to-End Tests - Native Database Setup
 
-This document describes how to set up MySQL and PostgreSQL for running end-to-end tests in environments without Docker, particularly when using an HTTP proxy.
+This document describes how to set up PostgreSQL for running end-to-end tests in environments without Docker, particularly when using an HTTP proxy.
 
 ## Overview
 
 The end-to-end tests support three methods for connecting to databases:
 
-1. **Environment Variables**: Set `POSTGRESQL_SERVER_URI` and `MYSQL_SERVER_URI` directly
+1. **Environment Variables**: Set `POSTGRESQL_SERVER_URI` directly
 2. **Docker**: Automatically starts containers via the docker package
 3. **Native Installation**: Starts existing database services on Linux
 
@@ -53,23 +53,6 @@ sudo -u postgres psql -t -c "SHOW hba_file;"
 sudo service postgresql reload
 ```
 
-### Install MySQL
-
-```bash
-# Pre-configure MySQL root password
-echo "mysql-server mysql-server/root_password password mysecretpassword" | sudo debconf-set-selections
-echo "mysql-server mysql-server/root_password_again password mysecretpassword" | sudo debconf-set-selections
-
-# Install MySQL
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y mysql-server
-
-# Start the service
-sudo service mysql start
-
-# Verify connection
-mysql -uroot -pmysecretpassword -e "SELECT 1;"
-```
-
 ## Expected Database Credentials
 
 The native database support expects the following credentials:
@@ -79,12 +62,6 @@ The native database support expects the following credentials:
 - **User**: `postgres`
 - **Password**: `postgres`
 - **Port**: `5432`
-
-### MySQL
-- **URI**: `root:mysecretpassword@tcp(localhost:3306)/mysql?multiStatements=true&parseTime=true`
-- **User**: `root`
-- **Password**: `mysecretpassword`
-- **Port**: `3306`
 
 ## Running Tests
 
@@ -102,11 +79,6 @@ go test -v -run TestReplay -timeout 20m ./internal/endtoend/... 2>&1 | tee test.
 - Ensure HTTP proxy is configured in `/etc/apt/apt.conf.d/99proxy`
 - Check that the proxy URL is correct: `echo $HTTP_PROXY`
 - Try running `sudo apt-get update` first to verify connectivity
-
-### MySQL connection refused
-- Check if MySQL is running: `sudo service mysql status`
-- Verify the password: `mysql -uroot -pmysecretpassword -e "SELECT 1;"`
-- Check if MySQL is listening on TCP: `netstat -tlnp | grep 3306`
 
 ### PostgreSQL authentication failed
 - Verify pg_hba.conf has md5 authentication for localhost

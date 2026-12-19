@@ -55,8 +55,6 @@ func TestValidSchema(t *testing.T) {
 				switch pkg.Engine {
 				case config.EnginePostgreSQL:
 					local.PostgreSQL(t, schema)
-				case config.EngineMySQL:
-					local.MySQL(t, schema)
 				}
 			})
 		}

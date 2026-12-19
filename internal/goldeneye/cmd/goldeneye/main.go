@@ -26,15 +26,9 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/nikolayk812/pgc/internal/goldeneye/clickhouse"
 	"github.com/nikolayk812/pgc/internal/goldeneye/dialect"
-	"github.com/nikolayk812/pgc/internal/goldeneye/duckdb"
 	"github.com/nikolayk812/pgc/internal/goldeneye/endtoend"
-	"github.com/nikolayk812/pgc/internal/goldeneye/mssql"
-	"github.com/nikolayk812/pgc/internal/goldeneye/mysql"
 	"github.com/nikolayk812/pgc/internal/goldeneye/postgresql"
-	"github.com/nikolayk812/pgc/internal/goldeneye/spanner"
-	"github.com/nikolayk812/pgc/internal/goldeneye/sqlite"
 )
 
 func main() {
@@ -82,13 +76,7 @@ type engine struct {
 }
 
 var engines = []engine{
-	{clickhouse.Engine, "", "", clickhouse.Locate, clickhouse.Version, clickhouse.Generate, clickhouse.Analyze},
-	{duckdb.Engine, "", "", duckdb.Locate, duckdb.Version, duckdb.Generate, duckdb.Analyze},
-	{mssql.Engine, "", "", mssql.Locate, mssql.Version, mssql.Generate, mssql.Analyze},
-	{mysql.Engine, mysql.Dir, "", mysql.Locate, mysql.Version, mysql.Generate, mysql.Analyze},
 	{postgresql.Engine, "", "", postgresql.Locate, postgresql.Version, postgresql.Generate, nil},
-	{spanner.Engine, spanner.Dir, spanner.Cases, spanner.Locate, spanner.Version, spanner.Generate, spanner.Analyze},
-	{sqlite.Engine, "", "", sqlite.Locate, sqlite.Version, sqlite.Generate, sqlite.Analyze},
 }
 
 // dialectDir returns the engine's dialect directory.
@@ -106,11 +94,7 @@ type installer struct {
 	install        func(ctx context.Context, version, goos, goarch string, progress io.Writer) (string, error)
 }
 
-var installers = map[string]installer{
-	clickhouse.Engine: {clickhouse.DefaultVersion, clickhouse.Install},
-	duckdb.Engine:     {duckdb.DefaultVersion, duckdb.Install},
-	sqlite.Engine:     {sqlite.DefaultVersion, sqlite.Install},
-}
+var installers = map[string]installer{}
 
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if len(args) == 0 {

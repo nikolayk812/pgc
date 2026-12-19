@@ -8,15 +8,8 @@ import (
 	"github.com/nikolayk812/pgc/internal/config"
 	"github.com/nikolayk812/pgc/internal/core"
 	"github.com/nikolayk812/pgc/internal/dbmanager"
-	"github.com/nikolayk812/pgc/internal/engine/clickhouse"
-	"github.com/nikolayk812/pgc/internal/engine/dolphin"
-	"github.com/nikolayk812/pgc/internal/engine/duckdb"
-	"github.com/nikolayk812/pgc/internal/engine/googlesql"
-	"github.com/nikolayk812/pgc/internal/engine/mssql"
 	"github.com/nikolayk812/pgc/internal/engine/postgresql"
 	pganalyze "github.com/nikolayk812/pgc/internal/engine/postgresql/analyzer"
-	"github.com/nikolayk812/pgc/internal/engine/sqlite"
-	sqliteanalyze "github.com/nikolayk812/pgc/internal/engine/sqlite/analyzer"
 	"github.com/nikolayk812/pgc/internal/opts"
 	"github.com/nikolayk812/pgc/internal/sql/catalog"
 )
@@ -85,24 +78,6 @@ func NewCompiler(conf config.SQL, combo config.CombinedSettings, parserOpts opts
 	}
 
 	switch conf.Engine {
-	case config.EngineSQLite:
-		c.newParser = func() Parser { return sqlite.NewParser() }
-		c.catalog = sqlite.NewCatalog()
-		c.selector = newSQLiteSelector()
-
-		if conf.Database != nil {
-			if conf.Analyzer.Database == nil || *conf.Analyzer.Database {
-				c.analyzer = analyzer.Cached(
-					sqliteanalyze.New(*conf.Database),
-					combo.Global,
-					*conf.Database,
-				)
-			}
-		}
-	case config.EngineMySQL:
-		c.newParser = func() Parser { return dolphin.NewParser() }
-		c.catalog = dolphin.NewCatalog()
-		c.selector = newDefaultSelector()
 	case config.EnginePostgreSQL:
 		c.newParser = func() Parser { return postgresql.NewParser() }
 		c.catalog = postgresql.NewCatalog()
@@ -129,34 +104,10 @@ func NewCompiler(conf config.SQL, combo config.CombinedSettings, parserOpts opts
 func (c *Compiler) initCore() error {
 	var dialect core.Option
 	switch c.conf.Engine {
-	case config.EngineSQLite:
-		c.newParser = func() Parser { return sqlite.NewParser() }
-		c.selector = newSQLiteSelector()
-		dialect = sqlite.Dialect()
-	case config.EngineMySQL:
-		c.newParser = func() Parser { return dolphin.NewParser() }
-		c.selector = newDefaultSelector()
-		dialect = dolphin.Dialect()
 	case config.EnginePostgreSQL:
 		c.newParser = func() Parser { return postgresql.NewParser() }
 		c.selector = newDefaultSelector()
 		dialect = postgresql.Dialect()
-	case config.EngineClickHouse:
-		c.newParser = func() Parser { return clickhouse.NewParser() }
-		c.selector = newDefaultSelector()
-		dialect = clickhouse.Dialect()
-	case config.EngineGoogleSQL:
-		c.newParser = func() Parser { return googlesql.NewParser() }
-		c.selector = newDefaultSelector()
-		dialect = googlesql.Dialect()
-	case config.EngineMSSQL:
-		c.newParser = func() Parser { return mssql.NewParser() }
-		c.selector = newDefaultSelector()
-		dialect = mssql.Dialect()
-	case config.EngineDuckDB:
-		c.newParser = func() Parser { return duckdb.NewParser() }
-		c.selector = newDefaultSelector()
-		dialect = duckdb.Dialect()
 	default:
 		return fmt.Errorf("unknown engine: %s", c.conf.Engine)
 	}

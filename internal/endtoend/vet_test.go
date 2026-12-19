@@ -12,7 +12,6 @@ import (
 	"testing"
 
 	"github.com/nikolayk812/pgc/internal/cmd"
-	"github.com/nikolayk812/pgc/internal/sqltest"
 	"github.com/nikolayk812/pgc/internal/sqltest/local"
 )
 
@@ -55,16 +54,6 @@ func TestExamplesVet(t *testing.T) {
 			path := filepath.Join(examples, tc)
 
 			if tc != "kotlin" && tc != "python" {
-				if s, found := findSchema(t, filepath.Join(path, "sqlite")); found {
-					dsn := fmt.Sprintf("file:%s?mode=memory&cache=shared", tc)
-					db, cleanup := sqltest.CreateSQLiteDatabase(t, dsn, []string{s})
-					defer db.Close()
-					defer cleanup()
-				}
-				if s, found := findSchema(t, filepath.Join(path, "mysql")); found {
-					uri := local.MySQL(t, []string{s})
-					os.Setenv(fmt.Sprintf("VET_TEST_EXAMPLES_MYSQL_%s", strings.ToUpper(tc)), uri)
-				}
 				if s, found := findSchema(t, filepath.Join(path, "postgresql")); found {
 					uri := local.PostgreSQL(t, []string{s})
 					os.Setenv(fmt.Sprintf("VET_TEST_EXAMPLES_POSTGRES_%s", strings.ToUpper(tc)), uri)

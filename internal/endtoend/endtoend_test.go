@@ -137,18 +137,15 @@ func TestReplay(t *testing.T) {
 	// t.Parallel()
 	ctx := context.Background()
 
-	var mysqlURI, postgresURI string
+	var postgresURI string
 
 	// First, check environment variables
 	if uri := os.Getenv("POSTGRESQL_SERVER_URI"); uri != "" {
 		postgresURI = uri
 	}
-	if uri := os.Getenv("MYSQL_SERVER_URI"); uri != "" {
-		mysqlURI = uri
-	}
 
 	// Try Docker for any missing databases
-	if postgresURI == "" || mysqlURI == "" {
+	if postgresURI == "" {
 		if err := docker.Installed(); err == nil {
 			if postgresURI == "" {
 				host, err := docker.StartPostgreSQLServer(ctx)
@@ -158,19 +155,11 @@ func TestReplay(t *testing.T) {
 					postgresURI = host
 				}
 			}
-			if mysqlURI == "" {
-				host, err := docker.StartMySQLServer(ctx)
-				if err != nil {
-					t.Logf("docker mysql startup failed: %s", err)
-				} else {
-					mysqlURI = host
-				}
-			}
 		}
 	}
 
 	// Try native installation for any missing databases (Linux only)
-	if postgresURI == "" || mysqlURI == "" {
+	if postgresURI == "" {
 		if err := native.Supported(); err == nil {
 			if postgresURI == "" {
 				host, err := native.StartPostgreSQLServer(ctx)
@@ -180,20 +169,11 @@ func TestReplay(t *testing.T) {
 					postgresURI = host
 				}
 			}
-			if mysqlURI == "" {
-				host, err := native.StartMySQLServer(ctx)
-				if err != nil {
-					t.Logf("native mysql startup failed: %s", err)
-				} else {
-					mysqlURI = host
-				}
-			}
 		}
 	}
 
 	// Log which databases are available
 	t.Logf("PostgreSQL available: %v (URI: %s)", postgresURI != "", postgresURI)
-	t.Logf("MySQL available: %v (URI: %s)", mysqlURI != "", mysqlURI)
 
 	contexts := map[string]textContext{
 		"base": {
@@ -209,11 +189,6 @@ func TestReplay(t *testing.T) {
 							Name:   "postgres",
 							Engine: config.EnginePostgreSQL,
 							URI:    postgresURI,
-						},
-						{
-							Name:   "mysql",
-							Engine: config.EngineMySQL,
-							URI:    mysqlURI,
 						},
 					}
 
@@ -239,7 +214,7 @@ func TestReplay(t *testing.T) {
 			},
 			Enabled: func() bool {
 				// Enabled if at least one database URI is available
-				return postgresURI != "" || mysqlURI != ""
+				return postgresURI != ""
 			},
 		},
 		"core": {

@@ -11,9 +11,7 @@ import (
 
 	"github.com/nikolayk812/pgc/internal/config"
 	"github.com/nikolayk812/pgc/internal/debug"
-	"github.com/nikolayk812/pgc/internal/engine/dolphin"
 	"github.com/nikolayk812/pgc/internal/engine/postgresql"
-	"github.com/nikolayk812/pgc/internal/engine/sqlite"
 	"github.com/nikolayk812/pgc/internal/sql/ast"
 	"github.com/nikolayk812/pgc/internal/sql/format"
 )
@@ -66,39 +64,6 @@ func TestFormat(t *testing.T) {
 				parse = pgParser
 				formatter = pgParser
 				fingerprint = postgresql.Fingerprint
-			case config.EngineMySQL:
-				mysqlParser := dolphin.NewParser()
-				parse = mysqlParser
-				formatter = mysqlParser
-				// For MySQL, we use a "round-trip" fingerprint: parse the SQL, format it,
-				// and return the formatted string. This tests that our formatting produces
-				// valid SQL that parses to the same AST structure.
-				fingerprint = func(sql string) (string, error) {
-					stmts, err := mysqlParser.Parse(strings.NewReader(sql))
-					if err != nil {
-						return "", err
-					}
-					if len(stmts) == 0 {
-						return "", nil
-					}
-					return ast.Format(stmts[0].Raw, mysqlParser), nil
-				}
-			case config.EngineSQLite:
-				sqliteParser := sqlite.NewParser()
-				parse = sqliteParser
-				formatter = sqliteParser
-				// For SQLite, we use the same "round-trip" fingerprint strategy as MySQL:
-				// parse the SQL, format it, and return the formatted string.
-				fingerprint = func(sql string) (string, error) {
-					stmts, err := sqliteParser.Parse(strings.NewReader(sql))
-					if err != nil {
-						return "", err
-					}
-					if len(stmts) == 0 {
-						return "", nil
-					}
-					return strings.ToLower(ast.Format(stmts[0].Raw, sqliteParser)), nil
-				}
 			default:
 				// Skip unsupported engines
 				return

@@ -20,32 +20,6 @@
       "rules": [
         "sqlc/db-prepare"
       ]
-    },
-    {
-      "name": "booktest",
-      "path": "mysql",
-      "schema": "mysql/schema.sql",
-      "queries": "mysql/query.sql",
-      "engine": "mysql",
-      "database": {
-        "uri": "${VET_TEST_EXAMPLES_MYSQL_BOOKTEST}"
-      },
-      "rules": [
-        "sqlc/db-prepare"
-      ]
-    },
-    {
-      "name": "booktest",
-      "path": "sqlite",
-      "schema": "sqlite/schema.sql",
-      "queries": "sqlite/query.sql",
-      "engine": "sqlite",
-      "database": {
-        "uri": "file:booktest?mode=memory&cache=shared"
-      },
-      "rules": [
-        "sqlc/db-prepare"
-      ]
     }
   ]
 }

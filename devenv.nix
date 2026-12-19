@@ -10,7 +10,6 @@
     pkgs.govulncheck
     pkgs.gopls
     pkgs.golint
-    pkgs.mysql-shell
     pkgs.postgresql_15
     pkgs.python311
   ];

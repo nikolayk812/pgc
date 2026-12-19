@@ -17,6 +17,4 @@ code ever again.
 ## Getting started
 
 - [Installing sqlc](overview/install.md)
-- [Getting started with MySQL](tutorials/getting-started-mysql.md)
 - [Getting started with PostgreSQL](tutorials/getting-started-postgresql.md)
-- [Getting started with SQLite](tutorials/getting-started-sqlite.md)

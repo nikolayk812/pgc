@@ -1,4 +1,4 @@
-.PHONY: build build-endtoend test test-ci test-examples test-endtoend test-goldeneye start psql mysqlsh proto
+.PHONY: build build-endtoend test test-ci test-examples test-endtoend test-goldeneye start psql proto
 
 build:
 	go build ./...
@@ -10,7 +10,7 @@ test:
 	go test ./...
 
 test-managed:
-	MYSQL_SERVER_URI="invalid" POSTGRESQL_SERVER_URI="postgres://postgres:mysecretpassword@localhost:5432/postgres" go test -v ./...
+	POSTGRESQL_SERVER_URI="postgres://postgres:mysecretpassword@localhost:5432/postgres" go test -v ./...
 
 vet:
 	go vet ./...
@@ -48,9 +48,6 @@ fmt:
 
 psql:
 	PGPASSWORD=mysecretpassword psql --host=127.0.0.1 --port=5432 --username=postgres dinotest
-
-mysqlsh:
-	mysqlsh --sql --user root --password mysecretpassword --database dinotest 127.0.0.1:3306
 
 proto:
 	buf generate

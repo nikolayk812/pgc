@@ -13,9 +13,7 @@ sections:
 
   - title: Tutorials
     pages:
-      - tutorials/getting-started-mysql.md
       - tutorials/getting-started-postgresql.md
-      - tutorials/getting-started-sqlite.md
 
   - title: Commands
     pages:

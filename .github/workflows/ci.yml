@@ -23,7 +23,7 @@ jobs:
         GOOS: ${{ matrix.goos }}
         GOARCH: ${{ matrix.goarch }}
 
-  # sqlc's own tests: the end-to-end suite needs PostgreSQL and MySQL, which
+  # sqlc's own tests: the end-to-end suite needs PostgreSQL, which
   # sqlc-test-setup installs on the runner.
   test:
     runs-on: ubuntu-24.04
@@ -47,17 +47,17 @@ jobs:
       env:
         CGO_ENABLED: "0"
 
-    # A module of its own, so cgo stays on for the DuckDB driver the
-    # DuckDB golden imports.
+    # A module of its own, so the drivers the goldens import are not
+    # dependencies of sqlc.
     - name: build internal/endtoend
       run: go build ./...
       working-directory: internal/endtoend/testdata
 
     - name: install databases
-      run: go run ./cmd/sqlc-test-setup install postgresql mysql
+      run: go run ./cmd/sqlc-test-setup install postgresql
 
     - name: start databases
-      run: go run ./cmd/sqlc-test-setup start postgresql mysql
+      run: go run ./cmd/sqlc-test-setup start postgresql
 
     - name: test ./...
       run: gotestsum --junitfile junit.xml -- --tags=examples -timeout 20m -failfast ./...
@@ -66,13 +66,11 @@ jobs:
         CI_SQLC_AUTH_TOKEN: ${{ secrets.CI_SQLC_AUTH_TOKEN }}
         SQLC_AUTH_TOKEN: ${{ secrets.CI_SQLC_AUTH_TOKEN }}
         POSTGRESQL_SERVER_URI: "postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable"
-        MYSQL_SERVER_URI: "root:mysecretpassword@tcp(127.0.0.1:3306)/mysql?multiStatements=true&parseTime=true"
         CGO_ENABLED: "0"
 
-  # The examples run generated code against every database sqlc supports.
-  # They are a module of their own, so their drivers are not dependencies
-  # of sqlc, and cgo stays on for the DuckDB driver. sqlc-test-setup
-  # installs and starts every database on the runner.
+  # The examples run generated code against PostgreSQL. They are a module
+  # of their own, so their drivers are not dependencies of sqlc.
+  # sqlc-test-setup installs and starts PostgreSQL on the runner.
   examples:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -86,20 +84,16 @@ jobs:
           examples/go.sum
 
     - name: install databases
-      run: go run ./cmd/sqlc-test-setup install
+      run: go run ./cmd/sqlc-test-setup install postgresql
 
     - name: start databases
-      run: go run ./cmd/sqlc-test-setup start
+      run: go run ./cmd/sqlc-test-setup start postgresql
 
     - name: test examples
       run: go test --tags=examples -timeout 20m ./...
       working-directory: examples
       env:
         POSTGRESQL_SERVER_URI: "postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable"
-        MYSQL_SERVER_URI: "root:mysecretpassword@tcp(127.0.0.1:3306)/mysql?multiStatements=true&parseTime=true"
-        CLICKHOUSE_SERVER_URI: "clickhouse://default:mysecretpassword@127.0.0.1:9000"
-        MSSQL_SERVER_URI: "sqlserver://sa:Mysecretpassword1!@127.0.0.1:1433?encrypt=disable"
-        SPANNER_SERVER_URI: "localhost:15000"
 
   vuln_check:
     runs-on: ubuntu-24.04
