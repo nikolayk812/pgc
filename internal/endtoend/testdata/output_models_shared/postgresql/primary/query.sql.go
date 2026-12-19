@@ -8,7 +8,7 @@ package primary
 import (
 	"context"
 
-	models "github.com/sqlc-dev/sqlc/endtoend/output_models_shared/postgresql/model"
+	models "github.com/nikolayk812/pgc/endtoend/output_models_shared/postgresql/model"
 )
 
 const createAuthor = `-- name: CreateAuthor :one

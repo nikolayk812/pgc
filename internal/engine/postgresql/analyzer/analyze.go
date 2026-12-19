@@ -11,14 +11,14 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	core "github.com/sqlc-dev/sqlc/internal/analysis"
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/dbmanager"
-	"github.com/sqlc-dev/sqlc/internal/shfmt"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
-	"github.com/sqlc-dev/sqlc/internal/sql/named"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlerr"
-	"github.com/sqlc-dev/sqlc/internal/sqlcdebug"
+	core "github.com/nikolayk812/pgc/internal/analysis"
+	"github.com/nikolayk812/pgc/internal/config"
+	"github.com/nikolayk812/pgc/internal/dbmanager"
+	"github.com/nikolayk812/pgc/internal/shfmt"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/sql/named"
+	"github.com/nikolayk812/pgc/internal/sql/sqlerr"
+	"github.com/nikolayk812/pgc/internal/sqlcdebug"
 )
 
 var debugDatabases = sqlcdebug.New("databases")

@@ -1,0 +1,83 @@
+ok  	github.com/sqlc-dev/sqlc	2.873s
+?   	github.com/sqlc-dev/sqlc/cmd/sqlc	[no test files]
+?   	github.com/sqlc-dev/sqlc/cmd/sqlc-gen-json	[no test files]
+?   	github.com/sqlc-dev/sqlc/cmd/sqlc-test-setup	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/analysis	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/analyzer	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/bundler	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/cache	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/cmd	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/codegen/golang	7.055s
+ok  	github.com/sqlc-dev/sqlc/internal/codegen/golang/opts	6.757s
+?   	github.com/sqlc-dev/sqlc/internal/codegen/json	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/codegen/sdk	5.568s
+ok  	github.com/sqlc-dev/sqlc/internal/compiler	6.736s
+ok  	github.com/sqlc-dev/sqlc/internal/config	5.284s
+ok  	github.com/sqlc-dev/sqlc/internal/config/convert	1.701s
+?   	github.com/sqlc-dev/sqlc/internal/constants	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/core	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/core/analyzer	5.137s [no tests to run]
+?   	github.com/sqlc-dev/sqlc/internal/core/catalogdb	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/core/catalogdef	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/core/schema	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/core/seed	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/dbmanager	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/debug	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/docs	3.033s
+ok  	github.com/sqlc-dev/sqlc/internal/endtoend	100.196s
+?   	github.com/sqlc-dev/sqlc/internal/engine/clickhouse	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/engine/dolphin	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/engine/duckdb	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/engine/googlesql	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/engine/mssql	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/engine/postgresql	5.193s
+?   	github.com/sqlc-dev/sqlc/internal/engine/postgresql/analyzer	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/engine/sqlite	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/engine/sqlite/analyzer	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/ext	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/ext/process	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/ext/wasm	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/inflection	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/info	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/metadata	2.219s
+ok  	github.com/sqlc-dev/sqlc/internal/migrations	3.303s
+?   	github.com/sqlc-dev/sqlc/internal/multierr	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/opts	2.063s
+?   	github.com/sqlc-dev/sqlc/internal/pattern	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/pgx/poolcache	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/plugin	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/quickdb	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/quickdb/v1	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/rpc	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/shfmt	2.978s
+ok  	github.com/sqlc-dev/sqlc/internal/source	1.937s
+?   	github.com/sqlc-dev/sqlc/internal/sql/ast	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/sql/ast/printer	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/sql/astutils	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/sql/catalog	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/sql/format	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/sql/info	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/sql/lang	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/sql/named	1.597s
+ok  	github.com/sqlc-dev/sqlc/internal/sql/preprocess	2.876s
+?   	github.com/sqlc-dev/sqlc/internal/sql/sqlerr	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/sql/sqlfile	2.199s
+ok  	github.com/sqlc-dev/sqlc/internal/sql/sqlpath	2.036s
+?   	github.com/sqlc-dev/sqlc/internal/sql/validate	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/sqlcdebug	1.542s
+?   	github.com/sqlc-dev/sqlc/internal/sqlite3ext	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/sqltest	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/sqltest/docker	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/sqltest/local	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/sqltest/native	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/tracer	[no test files]
+?   	github.com/sqlc-dev/sqlc/internal/vet	[no test files]
+ok  	github.com/sqlc-dev/sqlc/internal/x/expander	22.757s
+?   	github.com/sqlc-dev/sqlc/pkg/cli	[no test files]
+?   	github.com/sqlc-dev/sqlc/scripts	[no test files]
+?   	github.com/sqlc-dev/sqlc/scripts/build	[no test files]
+?   	github.com/sqlc-dev/sqlc/scripts/bump-version	[no test files]
+?   	github.com/sqlc-dev/sqlc/scripts/cleanup-test-dbs	[no test files]
+?   	github.com/sqlc-dev/sqlc/scripts/mirror-go-plugin	[no test files]
+?   	github.com/sqlc-dev/sqlc/scripts/test-json-process-plugin	[no test files]
+exit 0

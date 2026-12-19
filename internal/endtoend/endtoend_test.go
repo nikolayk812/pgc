@@ -15,12 +15,12 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 
-	"github.com/sqlc-dev/sqlc/internal/cmd"
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/opts"
-	"github.com/sqlc-dev/sqlc/internal/sqlcdebug"
-	"github.com/sqlc-dev/sqlc/internal/sqltest/docker"
-	"github.com/sqlc-dev/sqlc/internal/sqltest/native"
+	"github.com/nikolayk812/pgc/internal/cmd"
+	"github.com/nikolayk812/pgc/internal/config"
+	"github.com/nikolayk812/pgc/internal/opts"
+	"github.com/nikolayk812/pgc/internal/sqlcdebug"
+	"github.com/nikolayk812/pgc/internal/sqltest/docker"
+	"github.com/nikolayk812/pgc/internal/sqltest/native"
 )
 
 // withSQLCDEBUG installs the given SQLCDEBUG-formatted string for the

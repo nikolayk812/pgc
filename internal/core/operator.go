@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/sqlc-dev/sqlc/internal/core/catalogdb"
+	"github.com/nikolayk812/pgc/internal/core/catalogdb"
 )
 
 type OperatorSpec struct {

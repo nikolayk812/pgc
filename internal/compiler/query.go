@@ -1,10 +1,10 @@
 package compiler
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/core"
-	"github.com/sqlc-dev/sqlc/internal/metadata"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
-	"github.com/sqlc-dev/sqlc/internal/sql/catalog"
+	"github.com/nikolayk812/pgc/internal/core"
+	"github.com/nikolayk812/pgc/internal/metadata"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/sql/catalog"
 )
 
 type Function struct {

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/sqltest/local"
+	"github.com/nikolayk812/pgc/internal/config"
+	"github.com/nikolayk812/pgc/internal/sqltest/local"
 )
 
 func TestValidSchema(t *testing.T) {

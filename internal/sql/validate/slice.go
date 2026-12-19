@@ -3,9 +3,9 @@ package validate
 import (
 	"fmt"
 
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
-	"github.com/sqlc-dev/sqlc/internal/sql/astutils"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlerr"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/sql/astutils"
+	"github.com/nikolayk812/pgc/internal/sql/sqlerr"
 )
 
 type sliceVisitor struct {

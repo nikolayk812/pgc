@@ -3,8 +3,8 @@ package clickhouse
 import (
 	"embed"
 
-	"github.com/sqlc-dev/sqlc/internal/core"
-	"github.com/sqlc-dev/sqlc/internal/core/seed"
+	"github.com/nikolayk812/pgc/internal/core"
+	"github.com/nikolayk812/pgc/internal/core/seed"
 )
 
 // The dialect directory describes ClickHouse's type system. types.jsonl is

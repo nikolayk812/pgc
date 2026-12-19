@@ -6,7 +6,7 @@ import (
 	"maps"
 	"path/filepath"
 
-	"github.com/sqlc-dev/sqlc/internal/plugin"
+	"github.com/nikolayk812/pgc/internal/plugin"
 )
 
 type Options struct {

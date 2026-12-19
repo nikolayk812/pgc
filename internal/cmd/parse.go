@@ -9,16 +9,16 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/sqlc-dev/sqlc/internal/engine/clickhouse"
-	"github.com/sqlc-dev/sqlc/internal/engine/dolphin"
-	"github.com/sqlc-dev/sqlc/internal/engine/duckdb"
-	"github.com/sqlc-dev/sqlc/internal/engine/googlesql"
-	"github.com/sqlc-dev/sqlc/internal/engine/mssql"
-	"github.com/sqlc-dev/sqlc/internal/engine/postgresql"
-	"github.com/sqlc-dev/sqlc/internal/engine/sqlite"
-	"github.com/sqlc-dev/sqlc/internal/metadata"
-	"github.com/sqlc-dev/sqlc/internal/source"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/engine/clickhouse"
+	"github.com/nikolayk812/pgc/internal/engine/dolphin"
+	"github.com/nikolayk812/pgc/internal/engine/duckdb"
+	"github.com/nikolayk812/pgc/internal/engine/googlesql"
+	"github.com/nikolayk812/pgc/internal/engine/mssql"
+	"github.com/nikolayk812/pgc/internal/engine/postgresql"
+	"github.com/nikolayk812/pgc/internal/engine/sqlite"
+	"github.com/nikolayk812/pgc/internal/metadata"
+	"github.com/nikolayk812/pgc/internal/source"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
 )
 
 // dialectParser is the subset of the engine parsers that the parse command

@@ -1,8 +1,8 @@
 package golang
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/codegen/golang/opts"
-	"github.com/sqlc-dev/sqlc/internal/plugin"
+	"github.com/nikolayk812/pgc/internal/codegen/golang/opts"
+	"github.com/nikolayk812/pgc/internal/plugin"
 )
 
 // duckdbType maps a DuckDB type to the Go type github.com/duckdb/duckdb-go

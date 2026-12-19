@@ -1,4 +1,4 @@
-module github.com/sqlc-dev/sqlc
+module github.com/nikolayk812/pgc
 
 go 1.27.0
 

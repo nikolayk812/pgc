@@ -1,13 +1,13 @@
 package cmd
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/compiler"
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/config/convert"
-	"github.com/sqlc-dev/sqlc/internal/core"
-	"github.com/sqlc-dev/sqlc/internal/info"
-	"github.com/sqlc-dev/sqlc/internal/plugin"
-	"github.com/sqlc-dev/sqlc/internal/sql/catalog"
+	"github.com/nikolayk812/pgc/internal/compiler"
+	"github.com/nikolayk812/pgc/internal/config"
+	"github.com/nikolayk812/pgc/internal/config/convert"
+	"github.com/nikolayk812/pgc/internal/core"
+	"github.com/nikolayk812/pgc/internal/info"
+	"github.com/nikolayk812/pgc/internal/plugin"
+	"github.com/nikolayk812/pgc/internal/sql/catalog"
 )
 
 func pluginSettings(r *compiler.Result, cs config.CombinedSettings) *plugin.Settings {

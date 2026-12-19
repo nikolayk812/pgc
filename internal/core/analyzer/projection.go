@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/core"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/core"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
 )
 
 func (a *analyzer) projectTarget(rt *ast.ResTarget) error {

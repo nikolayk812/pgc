@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/dialect"
+	"github.com/nikolayk812/pgc/internal/goldeneye/dialect"
 )
 
 // relationQuery lists the relations of every schema but the database's

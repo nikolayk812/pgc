@@ -1,6 +1,6 @@
 package ast
 
-import "github.com/sqlc-dev/sqlc/internal/sql/format"
+import "github.com/nikolayk812/pgc/internal/sql/format"
 
 type RawStmt struct {
 	Tag NodeTag[RawStmt] `json:"tag"`

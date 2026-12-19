@@ -11,8 +11,8 @@ import (
 
 	_ "github.com/microsoft/go-mssqldb"
 
-	migrate "github.com/sqlc-dev/sqlc/internal/migrations"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlpath"
+	migrate "github.com/nikolayk812/pgc/internal/migrations"
+	"github.com/nikolayk812/pgc/internal/sql/sqlpath"
 )
 
 var mssqlSync sync.Once

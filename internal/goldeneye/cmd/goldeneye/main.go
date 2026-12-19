@@ -26,15 +26,15 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/clickhouse"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/dialect"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/duckdb"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/endtoend"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/mssql"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/mysql"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/postgresql"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/spanner"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/sqlite"
+	"github.com/nikolayk812/pgc/internal/goldeneye/clickhouse"
+	"github.com/nikolayk812/pgc/internal/goldeneye/dialect"
+	"github.com/nikolayk812/pgc/internal/goldeneye/duckdb"
+	"github.com/nikolayk812/pgc/internal/goldeneye/endtoend"
+	"github.com/nikolayk812/pgc/internal/goldeneye/mssql"
+	"github.com/nikolayk812/pgc/internal/goldeneye/mysql"
+	"github.com/nikolayk812/pgc/internal/goldeneye/postgresql"
+	"github.com/nikolayk812/pgc/internal/goldeneye/spanner"
+	"github.com/nikolayk812/pgc/internal/goldeneye/sqlite"
 )
 
 func main() {

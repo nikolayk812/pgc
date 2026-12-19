@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
 )
 
 // TypeExprOfTypeName reads the type an AST node names into an expression.

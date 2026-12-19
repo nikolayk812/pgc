@@ -6,8 +6,8 @@ import (
 
 	zjast "github.com/sqlc-dev/zetajones/ast"
 
-	"github.com/sqlc-dev/sqlc/internal/debug"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/debug"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
 )
 
 func todo(n zjast.Node) *ast.TODO {

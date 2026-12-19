@@ -3,7 +3,7 @@ package golang
 import (
 	"fmt"
 
-	"github.com/sqlc-dev/sqlc/internal/codegen/golang/opts"
+	"github.com/nikolayk812/pgc/internal/codegen/golang/opts"
 )
 
 func parseDriver(sqlPackage string) opts.SQLDriver {

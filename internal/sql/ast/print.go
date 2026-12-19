@@ -1,9 +1,9 @@
 package ast
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/debug"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast/printer"
-	"github.com/sqlc-dev/sqlc/internal/sql/format"
+	"github.com/nikolayk812/pgc/internal/debug"
+	"github.com/nikolayk812/pgc/internal/sql/ast/printer"
+	"github.com/nikolayk812/pgc/internal/sql/format"
 )
 
 type nodeFormatter interface {

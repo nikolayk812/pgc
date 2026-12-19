@@ -14,19 +14,19 @@ import (
 
 	"google.golang.org/grpc"
 
-	"github.com/sqlc-dev/sqlc/internal/codegen/golang"
-	genjson "github.com/sqlc-dev/sqlc/internal/codegen/json"
-	"github.com/sqlc-dev/sqlc/internal/compiler"
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/config/convert"
-	"github.com/sqlc-dev/sqlc/internal/debug"
-	"github.com/sqlc-dev/sqlc/internal/ext"
-	"github.com/sqlc-dev/sqlc/internal/ext/process"
-	"github.com/sqlc-dev/sqlc/internal/ext/wasm"
-	"github.com/sqlc-dev/sqlc/internal/multierr"
-	"github.com/sqlc-dev/sqlc/internal/opts"
-	"github.com/sqlc-dev/sqlc/internal/plugin"
-	"github.com/sqlc-dev/sqlc/internal/sqlcdebug"
+	"github.com/nikolayk812/pgc/internal/codegen/golang"
+	genjson "github.com/nikolayk812/pgc/internal/codegen/json"
+	"github.com/nikolayk812/pgc/internal/compiler"
+	"github.com/nikolayk812/pgc/internal/config"
+	"github.com/nikolayk812/pgc/internal/config/convert"
+	"github.com/nikolayk812/pgc/internal/debug"
+	"github.com/nikolayk812/pgc/internal/ext"
+	"github.com/nikolayk812/pgc/internal/ext/process"
+	"github.com/nikolayk812/pgc/internal/ext/wasm"
+	"github.com/nikolayk812/pgc/internal/multierr"
+	"github.com/nikolayk812/pgc/internal/opts"
+	"github.com/nikolayk812/pgc/internal/plugin"
+	"github.com/nikolayk812/pgc/internal/sqlcdebug"
 )
 
 var debugDumpCatalog = sqlcdebug.New("dumpcatalog")

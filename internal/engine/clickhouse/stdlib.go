@@ -1,7 +1,7 @@
 package clickhouse
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/sql/catalog"
+	"github.com/nikolayk812/pgc/internal/sql/catalog"
 )
 
 func defaultSchema(name string) *catalog.Schema {

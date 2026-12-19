@@ -4,8 +4,8 @@ import (
 	"io/fs"
 	"path"
 
-	"github.com/sqlc-dev/sqlc/internal/core/seed"
-	"github.com/sqlc-dev/sqlc/internal/sql/catalog"
+	"github.com/nikolayk812/pgc/internal/core/seed"
+	"github.com/nikolayk812/pgc/internal/sql/catalog"
 )
 
 // loadExtension reads the named extension's function list from the dialect

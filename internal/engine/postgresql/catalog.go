@@ -1,8 +1,8 @@
 package postgresql
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/core/seed"
-	"github.com/sqlc-dev/sqlc/internal/sql/catalog"
+	"github.com/nikolayk812/pgc/internal/core/seed"
+	"github.com/nikolayk812/pgc/internal/sql/catalog"
 )
 
 func NewCatalog() *catalog.Catalog {

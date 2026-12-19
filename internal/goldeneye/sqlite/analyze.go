@@ -7,8 +7,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/analysis"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/endtoend"
+	"github.com/nikolayk812/pgc/internal/goldeneye/analysis"
+	"github.com/nikolayk812/pgc/internal/goldeneye/endtoend"
 )
 
 // The analyze cases are checked against the analysis shell, which is asked

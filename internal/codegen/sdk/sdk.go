@@ -1,8 +1,8 @@
 package sdk
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/pattern"
-	"github.com/sqlc-dev/sqlc/internal/plugin"
+	"github.com/nikolayk812/pgc/internal/pattern"
+	"github.com/nikolayk812/pgc/internal/plugin"
 )
 
 func DataType(n *plugin.Identifier) string {

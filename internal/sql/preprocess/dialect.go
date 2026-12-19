@@ -1,7 +1,7 @@
 package preprocess
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/config"
+	"github.com/nikolayk812/pgc/internal/config"
 )
 
 // Style is the native placeholder syntax a dialect uses for bind parameters.

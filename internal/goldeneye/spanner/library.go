@@ -13,7 +13,7 @@ import (
 
 	"cloud.google.com/go/spanner/apiv1/spannerpb"
 
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/dialect"
+	"github.com/nikolayk812/pgc/internal/goldeneye/dialect"
 )
 
 // Spanner keeps no catalog of its types, functions or operators, so the

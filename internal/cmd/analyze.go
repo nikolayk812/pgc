@@ -9,12 +9,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/sqlc-dev/sqlc/internal/compiler"
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/core"
-	"github.com/sqlc-dev/sqlc/internal/multierr"
-	"github.com/sqlc-dev/sqlc/internal/opts"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/compiler"
+	"github.com/nikolayk812/pgc/internal/config"
+	"github.com/nikolayk812/pgc/internal/core"
+	"github.com/nikolayk812/pgc/internal/multierr"
+	"github.com/nikolayk812/pgc/internal/opts"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
 )
 
 func newAnalyzeCmd() *cobra.Command {

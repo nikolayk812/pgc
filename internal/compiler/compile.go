@@ -11,17 +11,17 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/sqlc-dev/sqlc/internal/core"
-	coreschema "github.com/sqlc-dev/sqlc/internal/core/schema"
-	"github.com/sqlc-dev/sqlc/internal/migrations"
-	"github.com/sqlc-dev/sqlc/internal/multierr"
-	"github.com/sqlc-dev/sqlc/internal/opts"
-	"github.com/sqlc-dev/sqlc/internal/rpc"
-	"github.com/sqlc-dev/sqlc/internal/source"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
-	"github.com/sqlc-dev/sqlc/internal/sql/preprocess"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlerr"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlpath"
+	"github.com/nikolayk812/pgc/internal/core"
+	coreschema "github.com/nikolayk812/pgc/internal/core/schema"
+	"github.com/nikolayk812/pgc/internal/migrations"
+	"github.com/nikolayk812/pgc/internal/multierr"
+	"github.com/nikolayk812/pgc/internal/opts"
+	"github.com/nikolayk812/pgc/internal/rpc"
+	"github.com/nikolayk812/pgc/internal/source"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/sql/preprocess"
+	"github.com/nikolayk812/pgc/internal/sql/sqlerr"
+	"github.com/nikolayk812/pgc/internal/sql/sqlpath"
 )
 
 // TODO: Rename this interface Engine

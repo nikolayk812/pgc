@@ -22,7 +22,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/dialect"
+	"github.com/nikolayk812/pgc/internal/goldeneye/dialect"
 )
 
 // Engine is the name of the engine directory the dialect lives under.

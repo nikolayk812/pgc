@@ -7,11 +7,11 @@ import (
 	"runtime/trace"
 	"time"
 
+	"github.com/nikolayk812/pgc/internal/config"
+	"github.com/nikolayk812/pgc/internal/dbmanager"
+	"github.com/nikolayk812/pgc/internal/migrations"
+	"github.com/nikolayk812/pgc/internal/sql/sqlpath"
 	"github.com/spf13/cobra"
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/dbmanager"
-	"github.com/sqlc-dev/sqlc/internal/migrations"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlpath"
 )
 
 var createDBCmd = &cobra.Command{

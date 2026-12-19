@@ -6,15 +6,15 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/debug"
-	"github.com/sqlc-dev/sqlc/internal/metadata"
-	"github.com/sqlc-dev/sqlc/internal/opts"
-	"github.com/sqlc-dev/sqlc/internal/source"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
-	"github.com/sqlc-dev/sqlc/internal/sql/astutils"
-	"github.com/sqlc-dev/sqlc/internal/sql/preprocess"
-	"github.com/sqlc-dev/sqlc/internal/sql/validate"
-	"github.com/sqlc-dev/sqlc/internal/sqlcdebug"
+	"github.com/nikolayk812/pgc/internal/debug"
+	"github.com/nikolayk812/pgc/internal/metadata"
+	"github.com/nikolayk812/pgc/internal/opts"
+	"github.com/nikolayk812/pgc/internal/source"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/sql/astutils"
+	"github.com/nikolayk812/pgc/internal/sql/preprocess"
+	"github.com/nikolayk812/pgc/internal/sql/validate"
+	"github.com/nikolayk812/pgc/internal/sqlcdebug"
 )
 
 var debugDumpAST = sqlcdebug.New("dumpast")

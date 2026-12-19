@@ -3,8 +3,8 @@ package googlesql
 import (
 	"embed"
 
-	"github.com/sqlc-dev/sqlc/internal/core"
-	"github.com/sqlc-dev/sqlc/internal/core/seed"
+	"github.com/nikolayk812/pgc/internal/core"
+	"github.com/nikolayk812/pgc/internal/core/seed"
 )
 
 //go:embed dialect

@@ -6,7 +6,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/core"
+	"github.com/nikolayk812/pgc/internal/core"
 )
 
 // applyExtension applies the extension directory dir, relative to the

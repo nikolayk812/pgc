@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/dialect"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/endtoend"
+	"github.com/nikolayk812/pgc/internal/goldeneye/dialect"
+	"github.com/nikolayk812/pgc/internal/goldeneye/endtoend"
 )
 
 // TestDialect verifies the committed ClickHouse dialect against what the

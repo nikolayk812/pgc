@@ -9,7 +9,7 @@ import (
 
 	_ "github.com/googleapis/go-sql-spanner"
 
-	"github.com/sqlc-dev/sqlc/examples/internal/local"
+	"github.com/nikolayk812/pgc/examples/internal/local"
 )
 
 func TestAuthors(t *testing.T) {

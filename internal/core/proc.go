@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/core/catalogdb"
+	"github.com/nikolayk812/pgc/internal/core/catalogdb"
 )
 
 type ProcSpec struct {

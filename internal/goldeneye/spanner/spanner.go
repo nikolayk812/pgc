@@ -49,7 +49,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/structpb"
 
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/dialect"
+	"github.com/nikolayk812/pgc/internal/goldeneye/dialect"
 )
 
 // Engine is the name goldeneye knows the database by.

@@ -5,16 +5,16 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/core"
-	coreanalyzer "github.com/sqlc-dev/sqlc/internal/core/analyzer"
-	"github.com/sqlc-dev/sqlc/internal/metadata"
-	"github.com/sqlc-dev/sqlc/internal/source"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
-	"github.com/sqlc-dev/sqlc/internal/sql/astutils"
-	"github.com/sqlc-dev/sqlc/internal/sql/named"
-	"github.com/sqlc-dev/sqlc/internal/sql/preprocess"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlerr"
-	"github.com/sqlc-dev/sqlc/internal/sql/validate"
+	"github.com/nikolayk812/pgc/internal/core"
+	coreanalyzer "github.com/nikolayk812/pgc/internal/core/analyzer"
+	"github.com/nikolayk812/pgc/internal/metadata"
+	"github.com/nikolayk812/pgc/internal/source"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/sql/astutils"
+	"github.com/nikolayk812/pgc/internal/sql/named"
+	"github.com/nikolayk812/pgc/internal/sql/preprocess"
+	"github.com/nikolayk812/pgc/internal/sql/sqlerr"
+	"github.com/nikolayk812/pgc/internal/sql/validate"
 )
 
 func (c *Compiler) parseQueryCore(raw *ast.RawStmt, src string, pre *preprocess.Statement) (*Query, error) {

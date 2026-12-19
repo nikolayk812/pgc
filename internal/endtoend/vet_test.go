@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sqlc-dev/sqlc/internal/cmd"
-	"github.com/sqlc-dev/sqlc/internal/sqltest"
-	"github.com/sqlc-dev/sqlc/internal/sqltest/local"
+	"github.com/nikolayk812/pgc/internal/cmd"
+	"github.com/nikolayk812/pgc/internal/sqltest"
+	"github.com/nikolayk812/pgc/internal/sqltest/local"
 )
 
 func findSchema(t *testing.T, path string) (string, bool) {

@@ -1,7 +1,7 @@
 package googlesql
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/sql/catalog"
+	"github.com/nikolayk812/pgc/internal/sql/catalog"
 )
 
 func NewCatalog() *catalog.Catalog {

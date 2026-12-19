@@ -1,6 +1,6 @@
 package ast
 
-import "github.com/sqlc-dev/sqlc/internal/sql/format"
+import "github.com/nikolayk812/pgc/internal/sql/format"
 
 type OnConflictClause struct {
 	Tag NodeTag[OnConflictClause] `json:"tag"`

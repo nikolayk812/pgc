@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/analysis"
+	"github.com/nikolayk812/pgc/internal/goldeneye/analysis"
 )
 
 // parseType reads a type the way DuckDB spells one — DECIMAL(10,2),

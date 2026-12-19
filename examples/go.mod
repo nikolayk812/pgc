@@ -2,7 +2,7 @@
 // against are not dependencies of sqlc itself, and so that the DuckDB
 // driver, which is cgo, does not keep sqlc's own builds from turning cgo
 // off.
-module github.com/sqlc-dev/sqlc/examples
+module github.com/nikolayk812/pgc/examples
 
 go 1.27.0
 
@@ -16,7 +16,7 @@ require (
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/lib/pq v1.12.3
 	github.com/microsoft/go-mssqldb v1.12.0
-	github.com/sqlc-dev/sqlc v0.0.0
+	github.com/nikolayk812/pgc v0.0.0
 	google.golang.org/api v0.317.0
 	google.golang.org/grpc v1.85.1
 )
@@ -100,4 +100,4 @@ require (
 	google.golang.org/protobuf v1.36.12 // indirect
 )
 
-replace github.com/sqlc-dev/sqlc => ../
+replace github.com/nikolayk812/pgc => ../

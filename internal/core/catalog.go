@@ -6,13 +6,13 @@ import (
 	"fmt"
 	"runtime"
 
-	"github.com/sqlc-dev/sqlc/internal/core/catalogdb"
-	"github.com/sqlc-dev/sqlc/internal/core/catalogdef"
+	"github.com/nikolayk812/pgc/internal/core/catalogdb"
+	"github.com/nikolayk812/pgc/internal/core/catalogdef"
 
 	_ "github.com/ncruces/go-sqlite3/driver"
 )
 
-//go:generate go run github.com/sqlc-dev/sqlc/cmd/sqlc generate
+//go:generate go run github.com/nikolayk812/pgc/cmd/sqlc generate
 
 type Catalog struct {
 	db    *sql.DB

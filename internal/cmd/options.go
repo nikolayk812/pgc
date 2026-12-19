@@ -3,7 +3,7 @@ package cmd
 import (
 	"io"
 
-	"github.com/sqlc-dev/sqlc/internal/config"
+	"github.com/nikolayk812/pgc/internal/config"
 )
 
 type Options struct {

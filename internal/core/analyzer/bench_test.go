@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sqlc-dev/sqlc/internal/core"
-	"github.com/sqlc-dev/sqlc/internal/core/analyzer"
-	coreschema "github.com/sqlc-dev/sqlc/internal/core/schema"
-	"github.com/sqlc-dev/sqlc/internal/engine/googlesql"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/core"
+	"github.com/nikolayk812/pgc/internal/core/analyzer"
+	coreschema "github.com/nikolayk812/pgc/internal/core/schema"
+	"github.com/nikolayk812/pgc/internal/engine/googlesql"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
 )
 
 const benchSchema = `

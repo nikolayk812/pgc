@@ -4,12 +4,12 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
-	"github.com/sqlc-dev/sqlc/internal/sql/astutils"
-	"github.com/sqlc-dev/sqlc/internal/sql/catalog"
-	"github.com/sqlc-dev/sqlc/internal/sql/lang"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlerr"
+	"github.com/nikolayk812/pgc/internal/config"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/sql/astutils"
+	"github.com/nikolayk812/pgc/internal/sql/catalog"
+	"github.com/nikolayk812/pgc/internal/sql/lang"
+	"github.com/nikolayk812/pgc/internal/sql/sqlerr"
 )
 
 // OutputColumns determines which columns a statement will output

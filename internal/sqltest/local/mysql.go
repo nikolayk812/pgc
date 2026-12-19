@@ -11,10 +11,10 @@ import (
 
 	"github.com/go-sql-driver/mysql"
 
-	migrate "github.com/sqlc-dev/sqlc/internal/migrations"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlpath"
-	"github.com/sqlc-dev/sqlc/internal/sqltest/docker"
-	"github.com/sqlc-dev/sqlc/internal/sqltest/native"
+	migrate "github.com/nikolayk812/pgc/internal/migrations"
+	"github.com/nikolayk812/pgc/internal/sql/sqlpath"
+	"github.com/nikolayk812/pgc/internal/sqltest/docker"
+	"github.com/nikolayk812/pgc/internal/sqltest/native"
 )
 
 var mysqlSync sync.Once

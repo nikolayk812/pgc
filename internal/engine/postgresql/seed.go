@@ -4,9 +4,9 @@ import (
 	"embed"
 	"sync"
 
-	"github.com/sqlc-dev/sqlc/internal/core"
-	"github.com/sqlc-dev/sqlc/internal/core/seed"
-	"github.com/sqlc-dev/sqlc/internal/sql/catalog"
+	"github.com/nikolayk812/pgc/internal/core"
+	"github.com/nikolayk812/pgc/internal/core/seed"
+	"github.com/nikolayk812/pgc/internal/sql/catalog"
 )
 
 // The dialect directory describes PostgreSQL's type system. Two things in it

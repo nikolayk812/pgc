@@ -1,0 +1,83 @@
+ok  	github.com/nikolayk812/pgc	2.763s
+?   	github.com/nikolayk812/pgc/cmd/sqlc	[no test files]
+?   	github.com/nikolayk812/pgc/cmd/sqlc-gen-json	[no test files]
+?   	github.com/nikolayk812/pgc/cmd/sqlc-test-setup	[no test files]
+?   	github.com/nikolayk812/pgc/internal/analysis	[no test files]
+?   	github.com/nikolayk812/pgc/internal/analyzer	[no test files]
+?   	github.com/nikolayk812/pgc/internal/bundler	[no test files]
+?   	github.com/nikolayk812/pgc/internal/cache	[no test files]
+?   	github.com/nikolayk812/pgc/internal/cmd	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/codegen/golang	1.924s
+ok  	github.com/nikolayk812/pgc/internal/codegen/golang/opts	2.069s
+?   	github.com/nikolayk812/pgc/internal/codegen/json	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/codegen/sdk	2.387s
+ok  	github.com/nikolayk812/pgc/internal/compiler	2.850s
+ok  	github.com/nikolayk812/pgc/internal/config	2.456s
+ok  	github.com/nikolayk812/pgc/internal/config/convert	1.001s
+?   	github.com/nikolayk812/pgc/internal/constants	[no test files]
+?   	github.com/nikolayk812/pgc/internal/core	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/core/analyzer	1.843s [no tests to run]
+?   	github.com/nikolayk812/pgc/internal/core/catalogdb	[no test files]
+?   	github.com/nikolayk812/pgc/internal/core/catalogdef	[no test files]
+?   	github.com/nikolayk812/pgc/internal/core/schema	[no test files]
+?   	github.com/nikolayk812/pgc/internal/core/seed	[no test files]
+?   	github.com/nikolayk812/pgc/internal/dbmanager	[no test files]
+?   	github.com/nikolayk812/pgc/internal/debug	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/docs	1.158s
+ok  	github.com/nikolayk812/pgc/internal/endtoend	69.675s
+?   	github.com/nikolayk812/pgc/internal/engine/clickhouse	[no test files]
+?   	github.com/nikolayk812/pgc/internal/engine/dolphin	[no test files]
+?   	github.com/nikolayk812/pgc/internal/engine/duckdb	[no test files]
+?   	github.com/nikolayk812/pgc/internal/engine/googlesql	[no test files]
+?   	github.com/nikolayk812/pgc/internal/engine/mssql	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/engine/postgresql	2.058s
+?   	github.com/nikolayk812/pgc/internal/engine/postgresql/analyzer	[no test files]
+?   	github.com/nikolayk812/pgc/internal/engine/sqlite	[no test files]
+?   	github.com/nikolayk812/pgc/internal/engine/sqlite/analyzer	[no test files]
+?   	github.com/nikolayk812/pgc/internal/ext	[no test files]
+?   	github.com/nikolayk812/pgc/internal/ext/process	[no test files]
+?   	github.com/nikolayk812/pgc/internal/ext/wasm	[no test files]
+?   	github.com/nikolayk812/pgc/internal/inflection	[no test files]
+?   	github.com/nikolayk812/pgc/internal/info	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/metadata	1.458s
+ok  	github.com/nikolayk812/pgc/internal/migrations	1.577s
+?   	github.com/nikolayk812/pgc/internal/multierr	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/opts	1.534s
+?   	github.com/nikolayk812/pgc/internal/pattern	[no test files]
+?   	github.com/nikolayk812/pgc/internal/pgx/poolcache	[no test files]
+?   	github.com/nikolayk812/pgc/internal/plugin	[no test files]
+?   	github.com/nikolayk812/pgc/internal/quickdb	[no test files]
+?   	github.com/nikolayk812/pgc/internal/quickdb/v1	[no test files]
+?   	github.com/nikolayk812/pgc/internal/rpc	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/shfmt	1.607s
+ok  	github.com/nikolayk812/pgc/internal/source	1.633s
+?   	github.com/nikolayk812/pgc/internal/sql/ast	[no test files]
+?   	github.com/nikolayk812/pgc/internal/sql/ast/printer	[no test files]
+?   	github.com/nikolayk812/pgc/internal/sql/astutils	[no test files]
+?   	github.com/nikolayk812/pgc/internal/sql/catalog	[no test files]
+?   	github.com/nikolayk812/pgc/internal/sql/format	[no test files]
+?   	github.com/nikolayk812/pgc/internal/sql/info	[no test files]
+?   	github.com/nikolayk812/pgc/internal/sql/lang	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/sql/named	1.559s
+ok  	github.com/nikolayk812/pgc/internal/sql/preprocess	1.517s
+?   	github.com/nikolayk812/pgc/internal/sql/sqlerr	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/sql/sqlfile	1.186s
+ok  	github.com/nikolayk812/pgc/internal/sql/sqlpath	1.087s
+?   	github.com/nikolayk812/pgc/internal/sql/validate	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/sqlcdebug	1.003s
+?   	github.com/nikolayk812/pgc/internal/sqlite3ext	[no test files]
+?   	github.com/nikolayk812/pgc/internal/sqltest	[no test files]
+?   	github.com/nikolayk812/pgc/internal/sqltest/docker	[no test files]
+?   	github.com/nikolayk812/pgc/internal/sqltest/local	[no test files]
+?   	github.com/nikolayk812/pgc/internal/sqltest/native	[no test files]
+?   	github.com/nikolayk812/pgc/internal/tracer	[no test files]
+?   	github.com/nikolayk812/pgc/internal/vet	[no test files]
+ok  	github.com/nikolayk812/pgc/internal/x/expander	3.917s
+?   	github.com/nikolayk812/pgc/pkg/cli	[no test files]
+?   	github.com/nikolayk812/pgc/scripts	[no test files]
+?   	github.com/nikolayk812/pgc/scripts/build	[no test files]
+?   	github.com/nikolayk812/pgc/scripts/bump-version	[no test files]
+?   	github.com/nikolayk812/pgc/scripts/cleanup-test-dbs	[no test files]
+?   	github.com/nikolayk812/pgc/scripts/mirror-go-plugin	[no test files]
+?   	github.com/nikolayk812/pgc/scripts/test-json-process-plugin	[no test files]
+exit 0

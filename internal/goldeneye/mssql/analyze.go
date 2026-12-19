@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/analysis"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/dialect"
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/endtoend"
+	"github.com/nikolayk812/pgc/internal/goldeneye/analysis"
+	"github.com/nikolayk812/pgc/internal/goldeneye/dialect"
+	"github.com/nikolayk812/pgc/internal/goldeneye/endtoend"
 )
 
 // The analyze cases are checked against a live server, which is asked

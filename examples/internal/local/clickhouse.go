@@ -12,7 +12,7 @@ import (
 
 	_ "github.com/ClickHouse/clickhouse-go/v2"
 
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlpath"
+	"github.com/nikolayk812/pgc/internal/sql/sqlpath"
 )
 
 var clickhouseSync sync.Once

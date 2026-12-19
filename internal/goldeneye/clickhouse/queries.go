@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/goldeneye/endtoend"
+	"github.com/nikolayk812/pgc/internal/goldeneye/endtoend"
 )
 
 // placeholder is one parameter reference in a query, in order of appearance.

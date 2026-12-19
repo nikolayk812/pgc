@@ -5,9 +5,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/sqlc-dev/sqlc/internal/codegen/sdk"
-	"github.com/sqlc-dev/sqlc/internal/pattern"
-	"github.com/sqlc-dev/sqlc/internal/plugin"
+	"github.com/nikolayk812/pgc/internal/codegen/sdk"
+	"github.com/nikolayk812/pgc/internal/pattern"
+	"github.com/nikolayk812/pgc/internal/plugin"
 )
 
 type Override struct {

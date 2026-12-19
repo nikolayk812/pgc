@@ -8,14 +8,14 @@ import (
 
 	"github.com/ncruces/go-sqlite3"
 
-	core "github.com/sqlc-dev/sqlc/internal/analysis"
-	"github.com/sqlc-dev/sqlc/internal/config"
-	"github.com/sqlc-dev/sqlc/internal/shfmt"
-	"github.com/sqlc-dev/sqlc/internal/sql/ast"
-	"github.com/sqlc-dev/sqlc/internal/sql/named"
-	"github.com/sqlc-dev/sqlc/internal/sql/sqlerr"
-	"github.com/sqlc-dev/sqlc/internal/sqlcdebug"
-	_ "github.com/sqlc-dev/sqlc/internal/sqlite3ext"
+	core "github.com/nikolayk812/pgc/internal/analysis"
+	"github.com/nikolayk812/pgc/internal/config"
+	"github.com/nikolayk812/pgc/internal/shfmt"
+	"github.com/nikolayk812/pgc/internal/sql/ast"
+	"github.com/nikolayk812/pgc/internal/sql/named"
+	"github.com/nikolayk812/pgc/internal/sql/sqlerr"
+	"github.com/nikolayk812/pgc/internal/sqlcdebug"
+	_ "github.com/nikolayk812/pgc/internal/sqlite3ext"
 )
 
 var debugDatabases = sqlcdebug.New("databases")

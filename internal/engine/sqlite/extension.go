@@ -1,8 +1,8 @@
 package sqlite
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/core/seed"
-	"github.com/sqlc-dev/sqlc/internal/sql/catalog"
+	"github.com/nikolayk812/pgc/internal/core/seed"
+	"github.com/nikolayk812/pgc/internal/sql/catalog"
 )
 
 // loadExtension returns the functions a compile option adds, read from the

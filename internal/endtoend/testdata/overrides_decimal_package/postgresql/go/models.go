@@ -5,7 +5,7 @@
 package querytest
 
 import (
-	"github.com/sqlc-dev/sqlc/endtoend/overrides_decimal_package/decimal"
+	"github.com/nikolayk812/pgc/endtoend/overrides_decimal_package/decimal"
 )
 
 type Price struct {

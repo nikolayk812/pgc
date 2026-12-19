@@ -1,4 +1,4 @@
-module github.com/sqlc-dev/sqlc/internal/goldeneye
+module github.com/nikolayk812/pgc/internal/goldeneye
 
 go 1.27.0
 

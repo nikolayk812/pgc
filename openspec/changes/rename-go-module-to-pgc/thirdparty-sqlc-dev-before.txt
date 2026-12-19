@@ -1,0 +1,17 @@
+   7 github.com/sqlc-dev/darkwing
+   7 github.com/sqlc-dev/doubleclick
+  18 github.com/sqlc-dev/marino
+   9 github.com/sqlc-dev/meyer
+   7 github.com/sqlc-dev/oliphant
+   4 github.com/sqlc-dev/plugin-sdk-go
+   7 github.com/sqlc-dev/pqtype
+   4 github.com/sqlc-dev/sqlc-gen-go
+   3 github.com/sqlc-dev/sqlc-gen-greeter
+   4 github.com/sqlc-dev/sqlc-gen-kotlin
+   6 github.com/sqlc-dev/sqlc-gen-python
+   4 github.com/sqlc-dev/sqlc-gen-test
+   1 github.com/sqlc-dev/sqlc-gen-typescript
+   1 github.com/sqlc-dev/sqlc-gen-unsafe-paths
+  34 github.com/sqlc-dev/sqlc-testdata
+   6 github.com/sqlc-dev/teesql
+   7 github.com/sqlc-dev/zetajones

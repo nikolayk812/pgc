@@ -1,7 +1,7 @@
 package ast
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/sql/format"
+	"github.com/nikolayk812/pgc/internal/sql/format"
 )
 
 type SelectStmt struct {

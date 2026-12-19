@@ -1,7 +1,7 @@
 package compiler
 
 import (
-	"github.com/sqlc-dev/sqlc/internal/sql/catalog"
+	"github.com/nikolayk812/pgc/internal/sql/catalog"
 )
 
 type Result struct {

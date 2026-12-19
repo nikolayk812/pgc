@@ -7,7 +7,7 @@ import (
 	"database/sql"
 	"testing"
 
-	"github.com/sqlc-dev/sqlc/internal/sqltest"
+	"github.com/nikolayk812/pgc/internal/sqltest"
 )
 
 func TestAuthors(t *testing.T) {
