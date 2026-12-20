@@ -9,9 +9,6 @@ import (
 type Options struct {
 	Env    Env
 	Stderr io.Writer
-	// TODO: Move these to a command-specific struct
-	Tags    []string
-	Against string
 
 	// Testing only
 	MutateConfig func(*config.Config)

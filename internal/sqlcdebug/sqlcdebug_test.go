@@ -54,12 +54,12 @@ func TestSettingValue(t *testing.T) {
 		t.Errorf("IsSet(dumpast) = false, want true")
 	}
 
-	// Unset key returns its registered default.
-	if v := New("processplugins").Value(); v != "1" {
-		t.Errorf("processplugins default = %q, want %q", v, "1")
+	// Unset key with no registered default is empty and not set.
+	if v := New("dumpcatalog").Value(); v != "" {
+		t.Errorf("dumpcatalog = %q, want %q", v, "")
 	}
-	if New("processplugins").IsSet() {
-		t.Errorf("IsSet(processplugins) = true, want false")
+	if New("dumpcatalog").IsSet() {
+		t.Errorf("IsSet(dumpcatalog) = true, want false")
 	}
 }
 

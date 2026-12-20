@@ -21,8 +21,6 @@ sections:
       - howto/fmt.md
       - howto/generate.md
       - howto/parse.md
-      - howto/push.md
-      - howto/verify.md
       - howto/vet.md
 
   - title: How-to Guides
@@ -40,9 +38,6 @@ sections:
       - howto/embedding.md
       - howto/overrides.md
       - howto/rename.md
-
-  - title: sqlc Cloud
-    pages:
       - howto/managed-databases.md
 
   - title: Reference
@@ -52,7 +47,6 @@ sections:
       - reference/config.md
       - reference/datatypes.md
       - reference/environment-variables.md
-      - reference/language-support.md
       - reference/macros.md
       - reference/query-annotations.md
 
@@ -60,11 +54,6 @@ sections:
     pages:
       - howto/ci-cd.md
       - guides/using-go-and-pgx.md
-      - guides/plugins.md
       - guides/development.md
-      - guides/privacy.md
 
-unlisted:
-  - guides/migrating-off-hosted-managed-databases.md
-  - guides/migrating-to-sqlc-gen-kotlin.md
-  - guides/migrating-to-sqlc-gen-python.md
+unlisted: []

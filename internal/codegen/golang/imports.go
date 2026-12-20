@@ -157,28 +157,6 @@ var stdlibTypes = map[string]string{
 	"big.Rat":          "math/big",
 }
 
-// driverTypes are the packages the ClickHouse, DuckDB, Spanner and SQL
-// Server mappers draw types from, by the qualifier those types carry.
-var driverTypes = map[string]string{
-	"civil.":   "cloud.google.com/go/civil",
-	"decimal.": "github.com/shopspring/decimal",
-	"duckdb.":  "github.com/duckdb/duckdb-go/v2",
-	"mssql.":   "github.com/microsoft/go-mssqldb",
-	"orb.":     "github.com/paulmach/orb",
-	"spanner.": "cloud.google.com/go/spanner",
-}
-
-// overrideHasQualifier reports whether an override's type is qualified
-// by qualifier, so its import already names that package.
-func overrideHasQualifier(overrideTypes map[string]string, qualifier string) bool {
-	for typeName := range overrideTypes {
-		if strings.HasPrefix(typeName, qualifier) {
-			return true
-		}
-	}
-	return false
-}
-
 var pqtypeTypes = map[string]struct{}{
 	"pqtype.CIDR":           {},
 	"pqtype.Inet":           {},
@@ -236,18 +214,6 @@ func buildImports(options *opts.Options, engine string, queries []Query, uses fu
 			continue
 		}
 		overrideTypes[o.GoType.TypeName] = o.GoType.ImportPath
-	}
-
-	// Only the engines whose mappers draw on the driver packages import
-	// them, and an override whose type carries the same qualifier brings
-	// its own import: a PostgreSQL numeric overridden to another package's
-	// decimal.Decimal must not pull in shopspring's as well.
-	if usesDriverTypes(engine) {
-		for qualifier, path := range driverTypes {
-			if uses(qualifier) && !overrideHasQualifier(overrideTypes, qualifier) {
-				pkg[ImportSpec{Path: path}] = struct{}{}
-			}
-		}
 	}
 
 	_, overrideNullTime := overrideTypes["pq.NullTime"]

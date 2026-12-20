@@ -170,7 +170,7 @@ tables and objects before running `sqlc vet` with rules that depend on
 `EXPLAIN ...` output.
 
 Alternatively, configure [managed databases](managed-databases.md) to have
-`sqlc` create hosted ephemeral databases with the correct schema automatically.
+`sqlc` create ephemeral databases on the configured server with the correct schema automatically.
 
 ## Built-in rules
 
@@ -202,12 +202,13 @@ to your database. Use your migration tool of choice to create the necessary
 tables and objects before running `sqlc vet` with the `sqlc/db-prepare` rule.
 
 Alternatively, configure [managed databases](managed-databases.md) to have
-`sqlc` create hosted ephemeral databases with the correct schema automatically.
+`sqlc` create ephemeral databases on the configured server with the correct schema automatically.
 
 ```yaml
 version: 2
-cloud:
-  project: "<PROJECT_ID>"
+servers:
+- engine: postgresql
+  uri: "postgres://localhost:5432/postgres?sslmode=disable"
 sql:
   - schema: "schema.sql"
     queries: "query.sql"

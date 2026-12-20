@@ -37,9 +37,6 @@ test-goldeneye:
 sqlc-gen-json:
 	go build -o ~/bin/sqlc-gen-json ./cmd/sqlc-gen-json
 
-test-json-process-plugin:
-	go build -o ~/bin/test-json-process-plugin ./scripts/test-json-process-plugin/
-
 start:
 	docker compose up -d
 
@@ -51,9 +48,3 @@ psql:
 
 proto:
 	buf generate
-
-remote-proto:
-	protoc \
-		--go_out=. --go_opt="Minternal/remote/gen.proto=github.com/nikolayk812/pgc/internal/remote" --go_opt=module=github.com/nikolayk812/pgc \
-        --go-grpc_out=. --go-grpc_opt="Minternal/remote/gen.proto=github.com/nikolayk812/pgc/internal/remote" --go-grpc_opt=module=github.com/nikolayk812/pgc \
-        internal/remote/gen.proto

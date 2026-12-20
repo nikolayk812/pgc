@@ -209,7 +209,7 @@ make start             # Start database containers
 # Build main sqlc binary for development
 go build -o ~/go/bin/sqlc-dev ./cmd/sqlc
 
-# Build JSON plugin (required for some tests)
+# Build the standalone JSON generator
 go build -o ~/go/bin/sqlc-gen-json ./cmd/sqlc-gen-json
 ```
 

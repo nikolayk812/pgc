@@ -2,8 +2,8 @@
 
 *Added in v1.22.0*
 
-`sqlc` can automatically create read-only databases to power query analysis,
-linting and verification. These databases are immediately useful for powering
+`sqlc` can automatically create read-only databases to power query analysis
+and linting. These databases are immediately useful for powering
 sqlc's database-connected query analyzer, an opt-in feature that improves upon
 sqlc's built-in query analysis engine. PostgreSQL support is available today,
 with MySQL on the way.
@@ -55,7 +55,7 @@ Without a database connection, sqlc does its best to parse, analyze and compile 
 the schema you pass it and what it knows about the various database engines it supports. In many cases
 this works just fine, but for more advanced queries sqlc might not have enough information to produce good code.
 
-With managed databases configured, `sqlc generate` will automatically create a hosted ephemeral database with your
+With managed databases configured, `sqlc generate` will automatically create an ephemeral database on the configured server with your
 schema and use that database to improve its query analysis. And sqlc will cache its analysis locally
 on a per-query basis to speed up future codegen runs. Here's a minimal working configuration:
 
@@ -77,7 +77,7 @@ sql:
 
 ## Linting queries
 
-With managed databases configured, `sqlc vet` will automatically create a hosted ephemeral database with your
+With managed databases configured, `sqlc vet` will automatically create an ephemeral database on the configured server with your
 schema and use that database when running lint rules that require a
 database connection, e.g. any [rule relying on `EXPLAIN ...` output](vet.md#rules-using-explain--output).
 

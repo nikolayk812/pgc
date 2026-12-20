@@ -18,11 +18,8 @@ import (
 	genjson "github.com/nikolayk812/pgc/internal/codegen/json"
 	"github.com/nikolayk812/pgc/internal/compiler"
 	"github.com/nikolayk812/pgc/internal/config"
-	"github.com/nikolayk812/pgc/internal/config/convert"
 	"github.com/nikolayk812/pgc/internal/debug"
 	"github.com/nikolayk812/pgc/internal/ext"
-	"github.com/nikolayk812/pgc/internal/ext/process"
-	"github.com/nikolayk812/pgc/internal/ext/wasm"
 	"github.com/nikolayk812/pgc/internal/multierr"
 	"github.com/nikolayk812/pgc/internal/opts"
 	"github.com/nikolayk812/pgc/internal/plugin"
@@ -52,15 +49,6 @@ func printFileErr(stderr io.Writer, dir string, fileErr *multierr.FileError) {
 		filename = fileErr.Filename
 	}
 	fmt.Fprintf(stderr, "%s:%d:%d: %s\n", filename, fileErr.Line, fileErr.Column, fileErr.Err)
-}
-
-func findPlugin(conf config.Config, name string) (*config.Plugin, error) {
-	for _, plug := range conf.Plugins {
-		if plug.Name == name {
-			return &plug, nil
-		}
-	}
-	return nil, fmt.Errorf("plugin not found")
 }
 
 func readConfig(stderr io.Writer, dir, filename string) (string, *config.Config, error) {
@@ -131,7 +119,6 @@ func readConfig(stderr io.Writer, dir, filename string) (string, *config.Config,
 }
 
 func Generate(ctx context.Context, dir, filename string, o *Options) (map[string]string, error) {
-	e := o.Env
 	stderr := o.Stderr
 
 	configPath, conf, err := o.ReadConfig(dir, filename)
@@ -141,11 +128,6 @@ func Generate(ctx context.Context, dir, filename string, o *Options) (map[string
 
 	base := filepath.Base(configPath)
 	if err := config.Validate(conf); err != nil {
-		fmt.Fprintf(stderr, "error validating %s: %s\n", base, err)
-		return nil, err
-	}
-
-	if err := e.Validate(conf); err != nil {
 		fmt.Fprintf(stderr, "error validating %s: %s\n", base, err)
 		return nil, err
 	}
@@ -181,12 +163,6 @@ func (g *generator) Pairs(ctx context.Context, conf *config.Config) []OutputPair
 			pairs = append(pairs, OutputPair{
 				SQL: sql,
 				Gen: config.SQLGen{JSON: sql.Gen.JSON},
-			})
-		}
-		for i := range sql.Codegen {
-			pairs = append(pairs, OutputPair{
-				SQL:    sql,
-				Plugin: &sql.Codegen[i],
 			})
 		}
 	}
@@ -302,45 +278,6 @@ func codegen(ctx context.Context, combo config.CombinedSettings, sql OutputPair,
 	var handler grpc.ClientConnInterface
 	var out string
 	switch {
-	case sql.Plugin != nil:
-		out = sql.Plugin.Out
-		plug, err := findPlugin(combo.Global, sql.Plugin.Plugin)
-		if err != nil {
-			return "", nil, fmt.Errorf("plugin not found: %s", err)
-		}
-
-		switch {
-		case plug.Process != nil:
-			handler = &process.Runner{
-				Cmd:    plug.Process.Cmd,
-				Env:    plug.Env,
-				Format: plug.Process.Format,
-			}
-		case plug.WASM != nil:
-			handler = &wasm.Runner{
-				URL:    plug.WASM.URL,
-				SHA256: plug.WASM.SHA256,
-				Env:    plug.Env,
-			}
-		default:
-			return "", nil, fmt.Errorf("unsupported plugin type")
-		}
-
-		opts, err := convert.YAMLtoJSON(sql.Plugin.Options)
-		if err != nil {
-			return "", nil, fmt.Errorf("invalid plugin options: %w", err)
-		}
-		req.PluginOptions = opts
-
-		global, found := combo.Global.Options[plug.Name]
-		if found {
-			opts, err := convert.YAMLtoJSON(global)
-			if err != nil {
-				return "", nil, fmt.Errorf("invalid global options: %w", err)
-			}
-			req.GlobalOptions = opts
-		}
-
 	case sql.Gen.Go != nil:
 		out = combo.Go.Out
 		handler = ext.HandleFunc(golang.Generate)

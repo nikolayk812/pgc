@@ -8,20 +8,6 @@
         "version": {
             "const": "1"
         },
-        "cloud": {
-            "type": "object",
-            "properties": {
-                "organization": {
-                    "type": "string"
-                },
-                "project": {
-                    "type": "string"
-                },
-                "hostname": {
-                    "type": "string"
-                }
-            }
-        },
         "packages": {
             "type": "array",
             "minItems": 1,

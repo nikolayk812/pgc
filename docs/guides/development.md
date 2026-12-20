@@ -8,12 +8,6 @@ For local development, install `sqlc` under an alias. We suggest `sqlc-dev`.
 go build -o ~/go/bin/sqlc-dev ./cmd/sqlc
 ```
 
-Install `sqlc-gen-json` to avoid test failure.
-
-```
-go build -o ~/go/bin/sqlc-gen-json ./cmd/sqlc-gen-json
-```
-
 ## Running Tests
 
 ```

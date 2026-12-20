@@ -16,7 +16,6 @@ import (
 	"github.com/nikolayk812/pgc/internal/migrations"
 	"github.com/nikolayk812/pgc/internal/multierr"
 	"github.com/nikolayk812/pgc/internal/opts"
-	"github.com/nikolayk812/pgc/internal/rpc"
 	"github.com/nikolayk812/pgc/internal/source"
 	"github.com/nikolayk812/pgc/internal/sql/ast"
 	"github.com/nikolayk812/pgc/internal/sql/preprocess"
@@ -211,10 +210,6 @@ func (c *Compiler) parseQueries(o opts.Parser) (*Result, error) {
 				e.Location = loc
 			}
 			merr.Add(stmt.filename, stmt.src, loc, err)
-			// If this rpc unauthenticated error bubbles up, then all future parsing/analysis will fail
-			if errors.Is(err, rpc.ErrUnauthenticated) {
-				return nil, merr
-			}
 			continue
 		}
 		query := queries[i]

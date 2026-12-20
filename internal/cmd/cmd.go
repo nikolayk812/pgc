@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -20,15 +19,11 @@ import (
 	"github.com/nikolayk812/pgc/internal/config"
 	"github.com/nikolayk812/pgc/internal/info"
 	"github.com/nikolayk812/pgc/internal/opts"
-	"github.com/nikolayk812/pgc/internal/sqlcdebug"
 	"github.com/nikolayk812/pgc/internal/tracer"
 )
 
-var debugProcessPlugins = sqlcdebug.New("processplugins")
-
 func init() {
 	createDBCmd.Flags().StringP("queryset", "", "", "name of the queryset to use")
-	pushCmd.Flags().BoolP("dry-run", "", false, "dump push request (default: false)")
 	initCmd.Flags().BoolP("v1", "", false, "generate v1 config yaml file")
 	initCmd.Flags().BoolP("v2", "", true, "generate v2 config yaml file")
 	initCmd.MarkFlagsMutuallyExclusive("v1", "v2")
@@ -48,8 +43,6 @@ func Do(args []string, stdin io.Reader, stdout io.Writer, stderr io.Writer) int 
 	rootCmd.AddCommand(newParseCmd())
 	rootCmd.AddCommand(newAnalyzeCmd())
 	rootCmd.AddCommand(versionCmd)
-	rootCmd.AddCommand(verifyCmd)
-	rootCmd.AddCommand(pushCmd)
 	rootCmd.AddCommand(NewCmdVet())
 
 	rootCmd.SetArgs(args)
@@ -139,27 +132,13 @@ var initCmd = &cobra.Command{
 }
 
 type Env struct {
-	DryRun     bool
 	Experiment opts.Experiment
 }
 
 func ParseEnv(c *cobra.Command) Env {
-	dr := c.Flag("dry-run")
 	return Env{
-		DryRun:     dr != nil && dr.Changed,
 		Experiment: opts.ExperimentFromEnv(),
 	}
-}
-
-var ErrPluginProcessDisabled = errors.New("plugin: process-based plugins disabled via SQLCDEBUG=processplugins=0")
-
-func (e *Env) Validate(cfg *config.Config) error {
-	for _, plugin := range cfg.Plugins {
-		if plugin.Process != nil && debugProcessPlugins.Value() == "0" {
-			return ErrPluginProcessDisabled
-		}
-	}
-	return nil
 }
 
 func getConfigPath(stderr io.Writer, f *pflag.Flag) (string, string) {

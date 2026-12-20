@@ -5,7 +5,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	osexec "os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -248,13 +247,6 @@ func TestReplay(t *testing.T) {
 					args = &Exec{Command: "generate"}
 				}
 				expected := string(tc.Stderr)
-
-				if args.Process != "" {
-					_, err := osexec.LookPath(args.Process)
-					if err != nil {
-						t.Skipf("executable not found: %s %s", args.Process, err)
-					}
-				}
 
 				if len(args.Contexts) > 0 {
 					if !slices.Contains(args.Contexts, name) {

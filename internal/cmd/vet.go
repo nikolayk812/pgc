@@ -30,7 +30,6 @@ import (
 	"github.com/nikolayk812/pgc/internal/migrations"
 	"github.com/nikolayk812/pgc/internal/opts"
 	"github.com/nikolayk812/pgc/internal/plugin"
-	"github.com/nikolayk812/pgc/internal/quickdb"
 	"github.com/nikolayk812/pgc/internal/shfmt"
 	"github.com/nikolayk812/pgc/internal/sql/sqlpath"
 	"github.com/nikolayk812/pgc/internal/sqlcdebug"
@@ -71,7 +70,6 @@ func NewCmdVet() *cobra.Command {
 }
 
 func Vet(ctx context.Context, dir, filename string, opts *Options) error {
-	e := opts.Env
 	stderr := opts.Stderr
 	configPath, conf, err := readConfig(stderr, dir, filename)
 	if err != nil {
@@ -80,11 +78,6 @@ func Vet(ctx context.Context, dir, filename string, opts *Options) error {
 
 	base := filepath.Base(configPath)
 	if err := config.Validate(conf); err != nil {
-		fmt.Fprintf(stderr, "error validating %s: %s\n", base, err)
-		return err
-	}
-
-	if err := e.Validate(conf); err != nil {
 		fmt.Fprintf(stderr, "error validating %s: %s\n", base, err)
 		return err
 	}
@@ -450,17 +443,7 @@ func (c *checker) fetchDatabaseUri(ctx context.Context, s config.SQL) (string, f
 		return "", cleanup, fmt.Errorf("managed: create database: %w", err)
 	}
 
-	var uri string
-	switch s.Engine {
-	case config.EngineMySQL:
-		dburi, err := quickdb.MySQLReformatURI(resp.Uri)
-		if err != nil {
-			return "", cleanup, fmt.Errorf("reformat uri: %w", err)
-		}
-		uri = dburi
-	default:
-		uri = resp.Uri
-	}
+	uri := resp.Uri
 
 	return uri, cleanup, nil
 }

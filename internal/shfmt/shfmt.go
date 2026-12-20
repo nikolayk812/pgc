@@ -29,9 +29,6 @@ func NewReplacer(env []string) *Replacer {
 	}
 	for _, e := range env {
 		k, v, _ := strings.Cut(e, "=")
-		if k == "SQLC_AUTH_TOKEN" {
-			continue
-		}
 		r.envmap[k] = v
 	}
 	return &r

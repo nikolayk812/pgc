@@ -17,8 +17,7 @@ import (
 )
 
 type OutputPair struct {
-	Gen    config.SQLGen
-	Plugin *config.Codegen
+	Gen config.SQLGen
 
 	config.SQL
 }
@@ -29,7 +28,6 @@ type ResultProcessor interface {
 }
 
 func Process(ctx context.Context, rp ResultProcessor, dir, filename string, o *Options) error {
-	e := o.Env
 	stderr := o.Stderr
 
 	configPath, conf, err := o.ReadConfig(dir, filename)
@@ -39,11 +37,6 @@ func Process(ctx context.Context, rp ResultProcessor, dir, filename string, o *O
 
 	base := filepath.Base(configPath)
 	if err := config.Validate(conf); err != nil {
-		fmt.Fprintf(stderr, "error validating %s: %s\n", base, err)
-		return err
-	}
-
-	if err := e.Validate(conf); err != nil {
 		fmt.Fprintf(stderr, "error validating %s: %s\n", base, err)
 		return err
 	}
@@ -68,9 +61,6 @@ func processQuerySets(ctx context.Context, rp ResultProcessor, conf *config.Conf
 
 		grp.Go(func() error {
 			combo := config.Combine(*conf, sql.SQL)
-			if sql.Plugin != nil {
-				combo.Codegen = *sql.Plugin
-			}
 
 			// TODO: This feels like a hack that will bite us later
 			joined := make([]string, 0, len(sql.Schema))
@@ -94,10 +84,6 @@ func processQuerySets(ctx context.Context, rp ResultProcessor, conf *config.Conf
 			case sql.Gen.Go != nil:
 				name = combo.Go.Package
 				lang = "golang"
-
-			case sql.Plugin != nil:
-				lang = fmt.Sprintf("process:%s", sql.Plugin.Plugin)
-				name = sql.Plugin.Plugin
 			}
 
 			packageRegion := trace.StartRegion(gctx, "package")

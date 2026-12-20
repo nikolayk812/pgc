@@ -97,20 +97,8 @@ func goInnerType(req *plugin.GenerateRequest, options *opts.Options, col *plugin
 
 	// TODO: Extend the engine interface to handle types
 	switch req.Settings.Engine {
-	case engineMySQL:
-		return mysqlType(req, options, col), false
 	case enginePostgreSQL:
 		return postgresType(req, options, col), false
-	case engineSQLite:
-		return sqliteType(req, options, col), false
-	case engineClickHouse:
-		return clickhouseType(req, options, col, param), true
-	case engineDuckDB:
-		return duckdbType(req, options, col, param), true
-	case engineGoogleSQL:
-		return googlesqlType(req, options, col), true
-	case engineMSSQL:
-		return mssqlType(req, options, col), true
 	default:
 		return "any", false
 	}

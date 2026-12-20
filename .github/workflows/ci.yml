@@ -36,12 +36,6 @@ jobs:
     - name: install gotestsum
       run: go install gotest.tools/gotestsum@latest
 
-    - name: install sqlc-gen-test
-      run: go install github.com/sqlc-dev/sqlc-gen-test@v0.1.0
-
-    - name: install test-json-process-plugin
-      run: go install ./scripts/test-json-process-plugin/
-
     - name: install ./...
       run: go install ./...
       env:
@@ -62,9 +56,6 @@ jobs:
     - name: test ./...
       run: gotestsum --junitfile junit.xml -- --tags=examples -timeout 20m -failfast ./...
       env:
-        CI_SQLC_PROJECT_ID: ${{ secrets.CI_SQLC_PROJECT_ID }}
-        CI_SQLC_AUTH_TOKEN: ${{ secrets.CI_SQLC_AUTH_TOKEN }}
-        SQLC_AUTH_TOKEN: ${{ secrets.CI_SQLC_AUTH_TOKEN }}
         POSTGRESQL_SERVER_URI: "postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable"
         CGO_ENABLED: "0"
 

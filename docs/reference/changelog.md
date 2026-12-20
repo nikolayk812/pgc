@@ -372,13 +372,13 @@ Released 2024-01-03
 
 #### Add tags to push and verify
 
-You can add tags when [pushing](../howto/push.md) schema and queries to [sqlc Cloud](https://dashboard.sqlc.dev). Tags operate like git tags, meaning you can overwrite previously-pushed tag values. We suggest tagging pushes to associate them with something relevant from your environment, e.g. a git tag or branch name.
+You can add tags when pushing schema and queries to [sqlc Cloud](https://dashboard.sqlc.dev). Tags operate like git tags, meaning you can overwrite previously-pushed tag values. We suggest tagging pushes to associate them with something relevant from your environment, e.g. a git tag or branch name.
 
 ```
 $ sqlc push --tag v1.0.0
 ```
 
-Once you've created a tag, you can refer to it when [verifying](../howto/verify.md) changes, allowing you
+Once you've created a tag, you can refer to it when verifying changes, allowing you
 to compare the existing schema against a known set of previous queries.
 
 ```
@@ -833,7 +833,7 @@ full list.
 
 #### Plugin access to environment variables
 
-If you're authoring a [sqlc plugin](../guides/plugins.md), you can now configure
+If you're authoring a sqlc plugin, you can now configure
 sqlc to pass your plugin the values of specific environment variables.
 
 For example, if your plugin

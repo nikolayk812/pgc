@@ -1,8 +1,8 @@
 # Using sqlc in CI/CD
 
 If your project has more than a single developer, we suggest running `sqlc` as
-part of your CI/CD pipeline. The four subcommands you'll want to run are `diff`,
-`vet`, `verify` and `push`
+part of your CI/CD pipeline. The two subcommands you'll want to run are `diff`
+and `vet`.
 
 `sqlc diff` ensures that your generated code is up to date. New developers to a
 project may forget to run `sqlc generate` after adding a query or updating a
@@ -27,21 +27,11 @@ helpful in catching anti-patterns before they make it into production. Please
 see the [vet](vet.md) documentation for a complete guide to adding lint rules
 for your project.
 
-`sqlc verify` ensures that schema changes do not break production. Existing
-queries are checked against new schema changes for correctness. Please see the
-[verify](verify.md) documentation for a complete guide.
-
-
-`sqlc push` pushes your database schema, queries and configuration to sqlc
-Cloud. These archives are used by `verify` to catch breaking changes to your
-database schema.  Learn more about uploading projects [here](push.md)
-
 ## General setup
 
 Install `sqlc` using the [suggested instructions](../overview/install.md).
 
-Create three steps in your pipeline for `sqlc diff`, `sqlc vet`, and `sqlc
-verify`. Run `sqlc push` after merge on your `main` branch.
+Create two steps in your pipeline for `sqlc diff` and `sqlc vet`.
 
 ## GitHub Actions
 
@@ -95,65 +85,3 @@ jobs:
         POSTGRESQL_SERVER_URI: ${{ steps.postgres.outputs.connection-uri }}?sslmode=disable
 
 ```
-
-### push
-
-> [!NOTE]
-> Pushing a project is powered by [sqlc Cloud](https://dashboard.sqlc.dev). Sign up for [free](https://dashboard.sqlc.dev) today.
-
-The following GitHub Workflow configuration runs [sqlc push](push.md) on
-every push to `main`. Create an auth token via the
-[dashboard](https://dashboard.sqlc.dev).
-
-```yaml
-name: sqlc
-on: [push]
-jobs:
-  push:
-    runs-on: ubuntu-latest
-    if: ${{ github.ref == 'refs/heads/main' }}
-    steps:
-    - uses: actions/checkout@v3
-    - uses: sqlc-dev/setup-sqlc@v3
-      with:
-        sqlc-version: '1.31.1'
-    - run: sqlc push
-      env:
-        SQLC_AUTH_TOKEN: ${{ secrets.SQLC_AUTH_TOKEN }}
-```
-
-### verify
-
-> [!NOTE]
-> Verify database migrations is powered by [sqlc Cloud](https://dashboard.sqlc.dev). Sign up for [free](https://dashboard.sqlc.dev) today.
-
-```yaml
-name: sqlc
-on: [push]
-jobs:
-  verify:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v3
-    - uses: sqlc-dev/setup-sqlc@v3
-      with:
-        sqlc-version: '1.31.1'
-    - uses: sqlc-dev/action-setup-postgres@master
-      with:
-        postgres-version: "16"
-      id: postgres
-    - run: sqlc verify
-      env:
-        POSTGRESQL_SERVER_URI: ${{ steps.postgres.outputs.connection-uri }}?sslmode=disable
-        SQLC_AUTH_TOKEN: ${{ secrets.SQLC_AUTH_TOKEN }}
-  push:
-    runs-on: ubuntu-latest
-    if: ${{ github.ref == 'refs/heads/main' }}
-    steps:
-    - uses: sqlc-dev/setup-sqlc@v3
-      with:
-        sqlc-version: '1.31.1'
-    - run: sqlc push
-      env:
-        SQLC_AUTH_TOKEN: ${{ secrets.SQLC_AUTH_TOKEN }}
-``````
