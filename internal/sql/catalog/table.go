@@ -17,6 +17,9 @@ type Table struct {
 	Rel     *ast.TableName
 	Columns []*Column
 	Comment string
+	// Indexes are the table's indexes, explicit and implied by its PRIMARY
+	// KEY and UNIQUE constraints, in the order they were created.
+	Indexes []*Index
 }
 
 func checkMissing(err error, missingOK bool) error {
@@ -42,21 +45,23 @@ func (table *Table) isExistColumn(cmd *ast.AlterTableCmd) (int, error) {
 	return -1, nil
 }
 
-func (c *Catalog) addColumn(table *Table, cmd *ast.AlterTableCmd) error {
+// addColumn adds the column an AT_AddColumn defines. It reports false when
+// IF NOT EXISTS finds the column already there.
+func (c *Catalog) addColumn(table *Table, cmd *ast.AlterTableCmd) (bool, error) {
 	for _, c := range table.Columns {
 		if c.Name == cmd.Def.Colname {
 			if !cmd.MissingOk {
-				return sqlerr.ColumnExists(table.Rel.Name, cmd.Def.Colname)
+				return false, sqlerr.ColumnExists(table.Rel.Name, cmd.Def.Colname)
 			}
-			return nil
+			return false, nil
 		}
 	}
 	tc, err := c.defineColumn(table.Rel, cmd.Def)
 	if err != nil {
-		return err
+		return false, err
 	}
 	table.Columns = append(table.Columns, tc)
-	return nil
+	return true, nil
 }
 
 func (table *Table) alterColumnType(cmd *ast.AlterTableCmd) error {
@@ -92,6 +97,7 @@ func (c *Catalog) dropColumn(table *Table, cmd *ast.AlterTableCmd) error {
 		}
 	}
 	table.Columns = append(table.Columns[:index], table.Columns[index+1:]...)
+	table.dropIndexesReferencing(col.Name)
 	return nil
 }
 
@@ -189,8 +195,28 @@ func isStmtImplemented(stmt *ast.AlterTableStmt) bool {
 	return implemented
 }
 
+// onlyAddConstraints reports an ALTER TABLE whose every subcommand adds a
+// PRIMARY KEY or UNIQUE constraint.
+func onlyAddConstraints(stmt *ast.AlterTableStmt) bool {
+	if stmt.Cmds == nil || len(stmt.Cmds.Items) == 0 {
+		return false
+	}
+	for _, item := range stmt.Cmds.Items {
+		cmd, ok := item.(*ast.AlterTableCmd)
+		if !ok || cmd.Subtype != ast.AT_AddConstraint {
+			return false
+		}
+	}
+	return true
+}
+
 func (c *Catalog) alterTable(stmt *ast.AlterTableStmt) error {
-	if !isStmtImplemented(stmt) {
+	// Constraints added to a table the catalog does not hold are ignored.
+	if onlyAddConstraints(stmt) {
+		if _, _, err := c.getTable(stmt.Table); err != nil {
+			return nil
+		}
+	} else if !isStmtImplemented(stmt) {
 		return nil
 	}
 	_, table, err := c.getTable(stmt.Table)
@@ -202,8 +228,12 @@ func (c *Catalog) alterTable(stmt *ast.AlterTableStmt) error {
 		case *ast.AlterTableCmd:
 			switch cmd.Subtype {
 			case ast.AT_AddColumn:
-				if err := c.addColumn(table, cmd); err != nil {
+				added, err := c.addColumn(table, cmd)
+				if err != nil {
 					return err
+				}
+				if added && cmd.Constraint != nil {
+					table.addConstraintIndexes([]*ast.Constraint{cmd.Constraint})
 				}
 			case ast.AT_AlterColumnType:
 				if err := table.alterColumnType(cmd); err != nil {
@@ -221,6 +251,8 @@ func (c *Catalog) alterTable(stmt *ast.AlterTableStmt) error {
 				if err := table.setNotNull(cmd); err != nil {
 					return err
 				}
+			case ast.AT_AddConstraint:
+				table.addConstraintIndexes([]*ast.Constraint{cmd.Constraint})
 			}
 		}
 	}
@@ -342,6 +374,7 @@ func (c *Catalog) createTable(stmt *ast.CreateTableStmt) error {
 		}
 	}
 
+	tbl.addConstraintIndexes(stmt.Constraints)
 	schema.Tables = append(schema.Tables, &tbl)
 	return nil
 }
@@ -425,6 +458,7 @@ func (c *Catalog) renameColumn(stmt *ast.RenameColumnStmt) error {
 		return sqlerr.ColumnNotFound(tbl.Rel.Name, stmt.Col.Name)
 	}
 	tbl.Columns[idx].Name = *stmt.NewName
+	tbl.renameIndexColumn(stmt.Col.Name, *stmt.NewName)
 
 	if tbl.Columns[idx].linkedType {
 		name := fmt.Sprintf("%s_%s", tbl.Rel.Name, *stmt.NewName)

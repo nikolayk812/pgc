@@ -351,6 +351,7 @@ func translate(node *nodes.Node) (ast.Node, error) {
 						IsArray:   isArray(d.ColumnDef.TypeName),
 						ArrayDims: len(d.ColumnDef.TypeName.ArrayBounds),
 					}
+					item.Constraint = columnKeyConstraint(d.ColumnDef.Colname, d.ColumnDef.Constraints)
 
 				case nodes.AlterTableType_AT_AlterColumnType:
 					d, ok := altercmd.Def.Node.(*nodes.Node_ColumnDef)
@@ -386,6 +387,14 @@ func translate(node *nodes.Node) (ast.Node, error) {
 
 				case nodes.AlterTableType_AT_SetNotNull:
 					item.Subtype = ast.AT_SetNotNull
+
+				case nodes.AlterTableType_AT_AddConstraint:
+					d, ok := altercmd.Def.GetNode().(*nodes.Node_Constraint)
+					if !ok || !isIndexConstraint(d.Constraint.Contype) {
+						continue
+					}
+					item.Subtype = ast.AT_AddConstraint
+					item.Constraint = convertConstraint(d.Constraint)
 
 				default:
 					continue
@@ -513,10 +522,18 @@ func translate(node *nodes.Node) (ast.Node, error) {
 		}
 		for _, elt := range n.TableElts {
 			switch item := elt.Node.(type) {
+			case *nodes.Node_Constraint:
+				if isIndexConstraint(item.Constraint.Contype) {
+					create.Constraints = append(create.Constraints, convertConstraint(item.Constraint))
+				}
+
 			case *nodes.Node_ColumnDef:
 				rel, err := parseRelationFromNodes(item.ColumnDef.TypeName.Names)
 				if err != nil {
 					return nil, err
+				}
+				if con := columnKeyConstraint(item.ColumnDef.Colname, item.ColumnDef.Constraints); con != nil {
+					create.Constraints = append(create.Constraints, con)
 				}
 
 				primary := false
@@ -672,6 +689,19 @@ func translate(node *nodes.Node) (ast.Node, error) {
 			}
 			return drop, nil
 
+		case nodes.ObjectType_OBJECT_INDEX:
+			drop := &ast.DropIndexStmt{
+				IfExists: n.MissingOk,
+			}
+			for _, obj := range n.Objects {
+				name, err := parseRelation(obj)
+				if err != nil {
+					return nil, fmt.Errorf("nodes.DropStmt: INDEX: %w", err)
+				}
+				drop.Indexes = append(drop.Indexes, name.TableName())
+			}
+			return drop, nil
+
 		case nodes.ObjectType_OBJECT_TYPE:
 			drop := &ast.DropTypeStmt{
 				IfExists: n.MissingOk,
@@ -725,6 +755,45 @@ func translate(node *nodes.Node) (ast.Node, error) {
 	default:
 		return convert(node)
 	}
+}
+
+// isIndexConstraint reports a constraint kind that implies an index the
+// catalog records: PRIMARY KEY and UNIQUE.
+func isIndexConstraint(t nodes.ConstrType) bool {
+	return t == nodes.ConstrType_CONSTR_PRIMARY || t == nodes.ConstrType_CONSTR_UNIQUE
+}
+
+// columnKeyConstraint returns the one index a column's PRIMARY KEY and
+// UNIQUE constraints add up to, keyed on the column, or nil. PostgreSQL
+// merges them: the primary key wins, else the first written, and an unnamed
+// winner takes the first constraint name written. Deferrability and NULLS
+// [NOT] DISTINCT are ignored (PostgreSQL keeps such constraints apart; a TODO
+// in the design).
+func columnKeyConstraint(col string, cons []*nodes.Node) *ast.Constraint {
+	var winner *nodes.Constraint
+	name := ""
+	for _, node := range cons {
+		con, ok := node.Node.(*nodes.Node_Constraint)
+		if !ok || !isIndexConstraint(con.Constraint.Contype) {
+			continue
+		}
+		c := con.Constraint
+		if winner == nil || (c.Contype == nodes.ConstrType_CONSTR_PRIMARY && winner.Contype != nodes.ConstrType_CONSTR_PRIMARY) {
+			winner = c
+		}
+		if name == "" {
+			name = c.Conname
+		}
+	}
+	if winner == nil {
+		return nil
+	}
+	merged := convertConstraint(winner)
+	if merged.Conname == nil {
+		merged.Conname = makeString(name)
+	}
+	merged.Keys = &ast.List{Items: []ast.Node{&ast.String{Str: col}}}
+	return merged
 }
 
 // columnTypeName is a column's type as the catalog needs it: the name the

@@ -30,6 +30,10 @@ type CreateTableStmt struct {
 	// and PRIMARY KEY, table options, TEMP, or an AS SELECT body. No
 	// faithful rendering exists for it.
 	Incomplete bool `json:"incomplete"`
+	// Constraints holds the PRIMARY KEY and UNIQUE constraints, table-level
+	// and column-level, in the order written; a column-level one is keyed on
+	// its column.
+	Constraints []*Constraint `json:"constraints,omitempty"`
 }
 
 func (n *CreateTableStmt) Pos() int {

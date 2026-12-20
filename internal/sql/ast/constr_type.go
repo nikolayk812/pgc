@@ -11,4 +11,6 @@ func (n *ConstrType) Pos() int {
 const (
 	ConstrTypeNull    ConstrType = 1
 	ConstrTypeNotNull ConstrType = 2
+	ConstrTypePrimary ConstrType = 7
+	ConstrTypeUnique  ConstrType = 8
 )

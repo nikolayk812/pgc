@@ -115,6 +115,12 @@ func (c *Catalog) Update(stmt ast.Statement, colGen columnGenerator) error {
 	case *ast.DropTypeStmt:
 		err = c.dropType(n)
 
+	case *ast.IndexStmt:
+		err = c.createIndex(n)
+
+	case *ast.DropIndexStmt:
+		err = c.dropIndex(n)
+
 	case *ast.RenameColumnStmt:
 		err = c.renameColumn(n)
 

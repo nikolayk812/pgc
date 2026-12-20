@@ -138,6 +138,11 @@ func Walk(f Visitor, node ast.Node) {
 			Walk(f, n.Table)
 		}
 
+	case *ast.DropIndexStmt:
+		for _, idx := range n.Indexes {
+			Walk(f, idx)
+		}
+
 	case *ast.RenameTypeStmt:
 		if n.Type != nil {
 			Walk(f, n.Type)

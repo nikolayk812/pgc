@@ -8,6 +8,7 @@ const (
 	AT_DropColumn
 	AT_DropNotNull
 	AT_SetNotNull
+	AT_AddConstraint
 )
 
 type AlterTableType int
@@ -24,6 +25,8 @@ func (t AlterTableType) String() string {
 		return "DropNotNull"
 	case AT_SetNotNull:
 		return "SetNotNull"
+	case AT_AddConstraint:
+		return "AddConstraint"
 	default:
 		return "Unknown"
 	}
@@ -38,6 +41,10 @@ type AlterTableCmd struct {
 	Newowner  *RoleSpec      `json:"newowner,omitempty"`
 	Behavior  DropBehavior   `json:"behavior"`
 	MissingOk bool           `json:"missing_ok"`
+	// Constraint holds the constraint an AT_AddConstraint adds, or the first
+	// PRIMARY KEY / UNIQUE of the column an AT_AddColumn adds, keyed on that
+	// column. It is kept apart from Def because Def is typed *ColumnDef.
+	Constraint *Constraint `json:"constraint,omitempty"`
 }
 
 func (n *AlterTableCmd) Pos() int {

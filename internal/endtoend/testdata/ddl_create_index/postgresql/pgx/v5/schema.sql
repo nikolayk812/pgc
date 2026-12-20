@@ -1,0 +1,10 @@
+CREATE TABLE users (id bigint PRIMARY KEY, email text NOT NULL, name text);
+CREATE INDEX users_email_idx ON users (email);
+CREATE UNIQUE INDEX ON users (lower(name)) WHERE name IS NOT NULL;
+ALTER TABLE users ADD CONSTRAINT users_name_key UNIQUE (name);
+ALTER INDEX users_email_idx RENAME TO users_mail_idx;
+COMMENT ON INDEX users_mail_idx IS 'lookup';
+ALTER TABLE users RENAME CONSTRAINT users_name_key TO users_name_uq;
+ALTER TABLE users DROP CONSTRAINT users_name_uq;
+ALTER TABLE users ADD COLUMN slug text UNIQUE;
+DROP INDEX users_mail_idx;

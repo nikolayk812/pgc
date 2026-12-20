@@ -210,6 +210,9 @@ func (a *application) apply(parent ast.Node, name string, iter *iterator, n ast.
 	case *ast.RenameTableStmt:
 		a.apply(n, "Table", nil, n.Table)
 
+	case *ast.DropIndexStmt:
+		a.applyList(n, "Indexes")
+
 	case *ast.RenameTypeStmt:
 		a.apply(n, "Type", nil, n.Type)
 
