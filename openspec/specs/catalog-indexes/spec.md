@@ -102,7 +102,7 @@ A table's indexes SHALL go with it: `DROP TABLE` and `DROP SCHEMA ... CASCADE` r
 - **THEN** every statement applies without an error, and table `users` holds, in order, `users_pkey` (key `id`; unique; primary) and `users_email_idx` (key `email`), with their names unchanged
 
 ### Requirement: Recording indexes changes no other output
-Apart from a named `DROP INDEX` in a query file, recording indexes SHALL NOT change generated code (nullability included), the plugin request, errors, or `vet` and `analyze` output. No new error is raised. `sqlc fmt` keeps a `DROP INDEX` as written and formats the statement after it. `sqlc parse` (beta) also prints `DROP INDEX`, `CREATE TABLE` constraints, `AddConstraint` subcommands and an `AddColumn` constraint.
+Apart from a named `DROP INDEX` in a query file, recording indexes SHALL NOT change generated code (nullability included), the plugin request, errors, or `analyze` output, nor `vet` output unless a package lists a `pgc/index/` rule. No new error is raised. `sqlc fmt` keeps a `DROP INDEX` as written and formats the statement after it. `sqlc parse` (beta) also prints `DROP INDEX`, `CREATE TABLE` constraints, `AddConstraint` subcommands and an `AddColumn` constraint.
 
 #### Scenario: Existing cases are unchanged
 - **WHEN** `go test ./internal/endtoend -run 'TestReplay/base'` and `go test ./internal/endtoend -run TestFormat` run after the change

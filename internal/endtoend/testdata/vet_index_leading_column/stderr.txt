@@ -1,0 +1,8 @@
+query.sql: ListByTitle: pgc/index/leading-column: books.title is filtered by equality but no index on books has title as its leading key
+query.sql: ListByGenre: pgc/index/leading-column: books.genre is filtered by equality but no index on books has genre as its leading key
+query.sql: ListByTitleAndGenre: pgc/index/leading-column: books.title is filtered by equality but no index on books has title as its leading key
+query.sql: ListByTitleAndGenre: pgc/index/leading-column: books.genre is filtered by equality but no index on books has genre as its leading key
+query.sql: UpdateByTitle: pgc/index/leading-column: books.title is filtered by equality but no index on books has title as its leading key
+query.sql: DeleteByTitle: pgc/index/leading-column: books.title is filtered by equality but no index on books has title as its leading key
+query.sql: ListArchived: pgc/index/leading-column: archive.books.title is filtered by equality but no index on archive.books has title as its leading key
+query.sql: ListCopies: pgc/index/leading-column: book_copies.title is filtered by equality but no index on book_copies has title as its leading key

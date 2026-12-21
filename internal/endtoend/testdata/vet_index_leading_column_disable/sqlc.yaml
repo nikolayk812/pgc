@@ -1,0 +1,18 @@
+version: "2"
+sql:
+  - schema: "schema.sql"
+    queries: "query.sql"
+    engine: "postgresql"
+    gen:
+      go:
+        package: "db"
+        out: "db"
+    rules:
+      - pgc/index/leading-column
+  - schema: "schema.sql"
+    queries: "unlisted.sql"
+    engine: "postgresql"
+    gen:
+      go:
+        package: "unlisted"
+        out: "unlisted"

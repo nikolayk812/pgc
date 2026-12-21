@@ -20,6 +20,9 @@ type Table struct {
 	// Indexes are the table's indexes, explicit and implied by its PRIMARY
 	// KEY and UNIQUE constraints, in the order they were created.
 	Indexes []*Index
+	// View is set for a view or a materialized view. A materialized view may
+	// still have Indexes.
+	View bool
 }
 
 func checkMissing(err error, missingOK bool) error {
@@ -524,6 +527,7 @@ func (c *Catalog) createTableAs(stmt *ast.CreateTableAsStmt, colGen columnGenera
 			Name:    *stmt.Into.Rel.Relname,
 		},
 		Columns: cols,
+		View:    stmt.Relkind == ast.ObjectTypeMatView,
 	}
 
 	ns := tbl.Rel.Schema

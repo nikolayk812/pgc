@@ -226,6 +226,71 @@ sql:
 To see this in action, check out the [authors
 example](https://github.com/sqlc-dev/sqlc/blob/main/examples/authors/sqlc.yaml).
 
+### pgc/index/leading-column
+
+This rule reports a table that a query filters by equality when no index on the
+table starts with one of the filtered columns. It compares each query with the
+indexes defined in your schema files, so it doesn't need a database connection.
+
+```yaml
+version: "2"
+sql:
+  - schema: "schema.sql"
+    queries: "query.sql"
+    engine: "postgresql"
+    gen:
+      go:
+        package: "db"
+        out: "db"
+    rules:
+      - pgc/index/leading-column
+```
+
+With this schema and query
+
+```sql
+CREATE TABLE tags (id bigint PRIMARY KEY, label text NOT NULL);
+```
+
+```sql
+-- name: GetByLabel :one
+SELECT id FROM tags WHERE label = $1;
+```
+
+`sqlc vet` fails and prints
+
+```
+query.sql: GetByLabel: pgc/index/leading-column: tags.label is filtered by equality but no index on tags has label as its leading key
+```
+
+The table is written as in the query, with its schema if the query gives one.
+
+The rule checks a `SELECT`, `UPDATE` or `DELETE` on one table whose `WHERE` has only
+`column = value` conditions joined by `AND`. A value is a parameter or a literal,
+with or without a cast. The query passes when at least one of the columns is the
+first key of an index. Primary keys and unique constraints count as indexes; partial
+indexes don't.
+
+Everything else is not checked: joins, sub-selects, `WITH`, `UNION`, `OR`, `IN`,
+`= ANY`, and a query with any other condition. Views of any kind, including
+materialized views, are skipped.
+
+The rule doesn't see indexes that PostgreSQL creates by itself: those copied by
+`LIKE ... INCLUDING INDEXES` (or `INCLUDING ALL`), those a partition gets from its
+parent table, and those of `EXCLUDE` constraints. Disable the rule for queries that
+rely on them.
+
+To accept a query as it is, [disable the rule](#opting-out-of-lint-rules) for it:
+
+```sql
+-- name: GetByLabelAllowed :one
+-- @sqlc-vet-disable pgc/index/leading-column
+SELECT id FROM tags WHERE label = $1;
+```
+
+Each `pgc/index/` rule is enabled by its full name; there is no wildcard such as
+`pgc/index/*`.
+
 ## Running lint rules
 
 When you add the name of a defined rule to the rules list

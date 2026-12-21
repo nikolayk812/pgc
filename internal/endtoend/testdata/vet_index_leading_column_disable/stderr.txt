@@ -1,0 +1,1 @@
+query.sql: GetByLabel: pgc/index/leading-column: tags.label is filtered by equality but no index on tags has label as its leading key

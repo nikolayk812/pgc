@@ -1,0 +1,10 @@
+CREATE TABLE books (id bigint PRIMARY KEY, isbn text NOT NULL UNIQUE, author_id bigint NOT NULL, title text NOT NULL, genre text NOT NULL, shelf text NOT NULL);
+CREATE INDEX books_author_id_title_idx ON books (author_id, title);
+CREATE INDEX books_genre_new_idx ON books (genre) WHERE id > 1000;
+CREATE INDEX books_shelf_hash ON books USING HASH (shelf);
+CREATE TABLE authors (id bigint PRIMARY KEY, name text NOT NULL);
+CREATE TABLE book_copies AS SELECT id, title FROM books;
+CREATE VIEW poems AS SELECT id, title FROM books WHERE genre = 'poetry';
+CREATE MATERIALIZED VIEW book_titles AS SELECT id, title FROM books;
+CREATE SCHEMA archive;
+CREATE TABLE archive.books (id bigint PRIMARY KEY, title text NOT NULL);

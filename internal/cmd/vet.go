@@ -34,6 +34,7 @@ import (
 	"github.com/nikolayk812/pgc/internal/sql/sqlpath"
 	"github.com/nikolayk812/pgc/internal/sqlcdebug"
 	"github.com/nikolayk812/pgc/internal/vet"
+	"github.com/nikolayk812/pgc/internal/vetrule"
 )
 
 var (
@@ -110,6 +111,9 @@ func Vet(ctx context.Context, dir, filename string, opts *Options) error {
 
 	rules := map[string]rule{
 		constants.QueryRuleDbPrepare: {NeedsPrepare: true},
+	}
+	for _, b := range vetrule.All() {
+		rules[b.Name] = rule{Builtin: b.Check}
 	}
 
 	for _, c := range conf.Rules {
@@ -377,6 +381,9 @@ type rule struct {
 	Message      string
 	NeedsPrepare bool
 	NeedsExplain bool
+	// Builtin is set for a rule written in Go rather than CEL. It returns
+	// one message per finding.
+	Builtin func(vetrule.Query) []string
 }
 
 type checker struct {
@@ -603,6 +610,14 @@ func (c *checker) checkSQL(ctx context.Context, s config.SQL) error {
 						errored = true
 						continue
 					}
+				}
+
+				if rule.Builtin != nil {
+					for _, msg := range rule.Builtin(vetrule.Query{Catalog: result.Catalog, Stmt: result.Queries[i].RawStmt}) {
+						fmt.Fprintf(c.Stderr, "%s: %s: %s: %s\n", query.Filename, query.Name, name, msg)
+						errored = true
+					}
+					continue
 				}
 
 				// short-circuit for "sqlc/db-prepare" rule which doesn't have a CEL program
