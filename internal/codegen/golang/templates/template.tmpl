@@ -22,13 +22,7 @@ import (
 {{end}}
 
 {{define "dbCode"}}
-
-{{if .SQLDriver.IsPGX }}
-	{{- template "dbCodeTemplatePgx" .}}
-{{else}}
-	{{- template "dbCodeTemplateStd" .}}
-{{end}}
-
+{{- template "dbCodeTemplatePgx" .}}
 {{end}}
 
 {{define "interfaceFile"}}
@@ -55,11 +49,7 @@ import (
 {{end}}
 
 {{define "interfaceCode"}}
-	{{if .SQLDriver.IsPGX }}
-		{{- template "interfaceCodePgx" .}}
-	{{else}}
-		{{- template "interfaceCodeStd" .}}
-	{{end}}
+{{- template "interfaceCodePgx" .}}
 {{end}}
 
 {{define "modelsFile"}}
@@ -186,11 +176,7 @@ import (
 {{end}}
 
 {{define "queryCode"}}
-{{if .SQLDriver.IsPGX }}
-    {{- template "queryCodePgx" .}}
-{{else}}
-    {{- template "queryCodeStd" .}}
-{{end}}
+{{- template "queryCodePgx" .}}
 {{end}}
 
 {{define "copyfromFile"}}
@@ -217,11 +203,7 @@ import (
 {{end}}
 
 {{define "copyfromCode"}}
-{{if .SQLDriver.IsPGX }}
-    {{- template "copyfromCodePgx" .}}
-{{else if .SQLDriver.IsGoSQLDriverMySQL }}
-    {{- template "copyfromCodeGoSqlDriver" .}}
-{{end}}
+{{- template "copyfromCodePgx" .}}
 {{end}}
 
 {{define "batchFile"}}
@@ -248,7 +230,5 @@ import (
 {{end}}
 
 {{define "batchCode"}}
-{{if .SQLDriver.IsPGX }}
-    {{- template "batchCodePgx" .}}
-{{end}}
+{{- template "batchCodePgx" .}}
 {{end}}

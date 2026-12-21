@@ -7,7 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const testInnerLeft = `-- name: TestInnerLeft :many
@@ -20,11 +21,11 @@ LEFT JOIN c ON c.a_id = a.id
 type TestInnerLeftRow struct {
 	A string
 	B string
-	C sql.NullString
+	C pgtype.Text
 }
 
 func (q *Queries) TestInnerLeft(ctx context.Context) ([]TestInnerLeftRow, error) {
-	rows, err := q.db.QueryContext(ctx, testInnerLeft)
+	rows, err := q.db.Query(ctx, testInnerLeft)
 	if err != nil {
 		return nil, err
 	}
@@ -36,9 +37,6 @@ func (q *Queries) TestInnerLeft(ctx context.Context) ([]TestInnerLeftRow, error)
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -58,13 +56,13 @@ LEFT JOIN e ON e.a_id = a.id
 type TestInnerLeftInnerLeftRow struct {
 	A string
 	B string
-	C sql.NullString
+	C pgtype.Text
 	D string
-	E sql.NullString
+	E pgtype.Text
 }
 
 func (q *Queries) TestInnerLeftInnerLeft(ctx context.Context) ([]TestInnerLeftInnerLeftRow, error) {
-	rows, err := q.db.QueryContext(ctx, testInnerLeftInnerLeft)
+	rows, err := q.db.Query(ctx, testInnerLeftInnerLeft)
 	if err != nil {
 		return nil, err
 	}
@@ -83,9 +81,6 @@ func (q *Queries) TestInnerLeftInnerLeft(ctx context.Context) ([]TestInnerLeftIn
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -101,12 +96,12 @@ INNER JOIN c ON c.a_id = a.id
 
 type TestLeftInnerRow struct {
 	A string
-	B sql.NullString
+	B pgtype.Text
 	C string
 }
 
 func (q *Queries) TestLeftInner(ctx context.Context) ([]TestLeftInnerRow, error) {
-	rows, err := q.db.QueryContext(ctx, testLeftInner)
+	rows, err := q.db.Query(ctx, testLeftInner)
 	if err != nil {
 		return nil, err
 	}
@@ -118,9 +113,6 @@ func (q *Queries) TestLeftInner(ctx context.Context) ([]TestLeftInnerRow, error)
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -139,14 +131,14 @@ INNER JOIN e ON e.a_id = a.id
 
 type TestLeftInnerLeftInnerRow struct {
 	A string
-	B sql.NullString
+	B pgtype.Text
 	C string
-	D sql.NullString
+	D pgtype.Text
 	E string
 }
 
 func (q *Queries) TestLeftInnerLeftInner(ctx context.Context) ([]TestLeftInnerLeftInnerRow, error) {
-	rows, err := q.db.QueryContext(ctx, testLeftInnerLeftInner)
+	rows, err := q.db.Query(ctx, testLeftInnerLeftInner)
 	if err != nil {
 		return nil, err
 	}
@@ -164,9 +156,6 @@ func (q *Queries) TestLeftInnerLeftInner(ctx context.Context) ([]TestLeftInnerLe
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

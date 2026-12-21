@@ -14,7 +14,7 @@ SELECT id, name FROM users WHERE $1 = id
 `
 
 func (q *Queries) FindByID(ctx context.Context, id int32) ([]User, error) {
-	rows, err := q.db.QueryContext(ctx, findByID, id)
+	rows, err := q.db.Query(ctx, findByID, id)
 	if err != nil {
 		return nil, err
 	}
@@ -26,9 +26,6 @@ func (q *Queries) FindByID(ctx context.Context, id int32) ([]User, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -41,7 +38,7 @@ SELECT id, name FROM users WHERE $1 = id AND $1 = name
 `
 
 func (q *Queries) FindByIDAndName(ctx context.Context, id int32) ([]User, error) {
-	rows, err := q.db.QueryContext(ctx, findByIDAndName, id)
+	rows, err := q.db.Query(ctx, findByIDAndName, id)
 	if err != nil {
 		return nil, err
 	}
@@ -53,9 +50,6 @@ func (q *Queries) FindByIDAndName(ctx context.Context, id int32) ([]User, error)
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

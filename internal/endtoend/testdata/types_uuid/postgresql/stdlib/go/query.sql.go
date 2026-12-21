@@ -8,16 +8,16 @@ package querytest
 import (
 	"context"
 
-	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const find = `-- name: Find :one
 SELECT bar FROM foo WHERE baz = $1
 `
 
-func (q *Queries) Find(ctx context.Context, baz uuid.UUID) (uuid.NullUUID, error) {
-	row := q.db.QueryRowContext(ctx, find, baz)
-	var bar uuid.NullUUID
+func (q *Queries) Find(ctx context.Context, baz pgtype.UUID) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, find, baz)
+	var bar pgtype.UUID
 	err := row.Scan(&bar)
 	return bar, err
 }
@@ -27,7 +27,7 @@ SELECT description, bar, baz FROM foo
 `
 
 func (q *Queries) List(ctx context.Context) ([]Foo, error) {
-	rows, err := q.db.QueryContext(ctx, list)
+	rows, err := q.db.Query(ctx, list)
 	if err != nil {
 		return nil, err
 	}
@@ -39,9 +39,6 @@ func (q *Queries) List(ctx context.Context) ([]Foo, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

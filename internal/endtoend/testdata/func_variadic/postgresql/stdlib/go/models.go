@@ -5,11 +5,10 @@
 package querytest
 
 import (
-	"database/sql"
-	"encoding/json"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Test struct {
-	ID sql.NullInt32
-	J  json.RawMessage
+	ID pgtype.Int4
+	J  []byte
 }

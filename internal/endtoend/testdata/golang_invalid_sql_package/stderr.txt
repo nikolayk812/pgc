@@ -1,2 +1,2 @@
-# package 
-error generating code: invalid options: unknown SQL package: pgx/5
+# package db
+error generating code: invalid options: unknown SQL package: pgx/v4

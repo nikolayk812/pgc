@@ -5,15 +5,15 @@
 package db
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Routergroup struct {
 	Groupid                int32
 	Groupname              string
-	Defaultconfigid        sql.NullInt32
-	Defaultfirmwareversion sql.NullString
-	Parentgroupid          sql.NullInt32
-	Firmwarepolicy         sql.NullString
-	Styles                 sql.NullString
+	Defaultconfigid        pgtype.Int4
+	Defaultfirmwareversion pgtype.Text
+	Parentgroupid          pgtype.Int4
+	Firmwarepolicy         pgtype.Text
+	Styles                 pgtype.Text
 }

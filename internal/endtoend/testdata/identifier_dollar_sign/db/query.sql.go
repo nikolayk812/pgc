@@ -14,7 +14,7 @@ SELECT f$n()
 `
 
 func (q *Queries) Fn(ctx context.Context) (int32, error) {
-	row := q.db.QueryRowContext(ctx, fn)
+	row := q.db.QueryRow(ctx, fn)
 	var f_n int32
 	err := row.Scan(&f_n)
 	return f_n, err

@@ -37,11 +37,10 @@ func parseIdentifierString(name string) (*plugin.Identifier, error) {
 func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugin.Column) string {
 	columnType := sdk.DataType(col.Type)
 	notNull := col.NotNull || col.IsArray
-	driver := parseDriver(options.SqlPackage)
-	emitPointersForNull := driver.IsPGX() && options.EmitPointersForNullTypes
+	emitPointersForNull := options.EmitPointersForNullTypes
 	emitPointersForNullEnums := emitPointersForNull
 	if options.EmitPointersForNullEnumTypes != nil {
-		emitPointersForNullEnums = driver.IsPGX() && *options.EmitPointersForNullEnumTypes
+		emitPointersForNullEnums = *options.EmitPointersForNullEnumTypes
 	}
 
 	switch columnType {
@@ -52,10 +51,7 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		if emitPointersForNull {
 			return "*int32"
 		}
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Int4"
-		}
-		return "sql.NullInt32"
+		return "pgtype.Int4"
 
 	case "bigserial", "serial8", "pg_catalog.serial8":
 		if notNull {
@@ -64,10 +60,7 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		if emitPointersForNull {
 			return "*int64"
 		}
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Int8"
-		}
-		return "sql.NullInt64"
+		return "pgtype.Int8"
 
 	case "smallserial", "serial2", "pg_catalog.serial2":
 		if notNull {
@@ -76,10 +69,7 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		if emitPointersForNull {
 			return "*int16"
 		}
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Int2"
-		}
-		return "sql.NullInt16"
+		return "pgtype.Int2"
 
 	case "integer", "int", "int4", "pg_catalog.int4":
 		if notNull {
@@ -88,10 +78,7 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		if emitPointersForNull {
 			return "*int32"
 		}
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Int4"
-		}
-		return "sql.NullInt32"
+		return "pgtype.Int4"
 
 	case "bigint", "int8", "pg_catalog.int8":
 		if notNull {
@@ -100,10 +87,7 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		if emitPointersForNull {
 			return "*int64"
 		}
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Int8"
-		}
-		return "sql.NullInt64"
+		return "pgtype.Int8"
 
 	case "smallint", "int2", "pg_catalog.int2":
 		if notNull {
@@ -112,10 +96,7 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		if emitPointersForNull {
 			return "*int16"
 		}
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Int2"
-		}
-		return "sql.NullInt16"
+		return "pgtype.Int2"
 
 	case "float", "double precision", "float8", "pg_catalog.float8":
 		if notNull {
@@ -124,10 +105,7 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		if emitPointersForNull {
 			return "*float64"
 		}
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Float8"
-		}
-		return "sql.NullFloat64"
+		return "pgtype.Float8"
 
 	case "real", "float4", "pg_catalog.float4":
 		if notNull {
@@ -136,26 +114,10 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		if emitPointersForNull {
 			return "*float32"
 		}
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Float4"
-		}
-		return "sql.NullFloat64" // TODO: Change to sql.NullFloat32 after updating the go.mod file
+		return "pgtype.Float4"
 
 	case "numeric", "pg_catalog.numeric", "money":
-		if driver.IsPGX() {
-			return "pgtype.Numeric"
-		}
-		// Since the Go standard library does not have a decimal type, lib/pq
-		// returns numerics as strings.
-		//
-		// https://github.com/lib/pq/issues/648
-		if notNull {
-			return "string"
-		}
-		if emitPointersForNull {
-			return "*string"
-		}
-		return "sql.NullString"
+		return "pgtype.Numeric"
 
 	case "boolean", "bool", "pg_catalog.bool":
 		if notNull {
@@ -164,69 +126,22 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		if emitPointersForNull {
 			return "*bool"
 		}
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Bool"
-		}
-		return "sql.NullBool"
+		return "pgtype.Bool"
 
 	case "json", "pg_catalog.json":
-		switch driver {
-		case opts.SQLDriverPGXV5:
-			return "[]byte"
-		case opts.SQLDriverPGXV4:
-			return "pgtype.JSON"
-		case opts.SQLDriverLibPQ:
-			if notNull {
-				return "json.RawMessage"
-			} else {
-				return "pqtype.NullRawMessage"
-			}
-		default:
-			return "any"
-		}
+		return "[]byte"
 
 	case "jsonb", "pg_catalog.jsonb":
-		switch driver {
-		case opts.SQLDriverPGXV5:
-			return "[]byte"
-		case opts.SQLDriverPGXV4:
-			return "pgtype.JSONB"
-		case opts.SQLDriverLibPQ:
-			if notNull {
-				return "json.RawMessage"
-			} else {
-				return "pqtype.NullRawMessage"
-			}
-		default:
-			return "any"
-		}
+		return "[]byte"
 
 	case "bytea", "blob", "pg_catalog.bytea":
 		return "[]byte"
 
 	case "date":
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Date"
-		}
-		if notNull {
-			return "time.Time"
-		}
-		if emitPointersForNull {
-			return "*time.Time"
-		}
-		return "sql.NullTime"
+		return "pgtype.Date"
 
 	case "pg_catalog.time", "time", "time without time zone":
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Time"
-		}
-		if notNull {
-			return "time.Time"
-		}
-		if emitPointersForNull {
-			return "*time.Time"
-		}
-		return "sql.NullTime"
+		return "pgtype.Time"
 
 	case "pg_catalog.timetz", "timetz", "time with time zone":
 		if notNull {
@@ -238,28 +153,10 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		return "sql.NullTime"
 
 	case "pg_catalog.timestamp", "timestamp", "timestamp without time zone":
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Timestamp"
-		}
-		if notNull {
-			return "time.Time"
-		}
-		if emitPointersForNull {
-			return "*time.Time"
-		}
-		return "sql.NullTime"
+		return "pgtype.Timestamp"
 
 	case "pg_catalog.timestamptz", "timestamptz", "timestamp with time zone":
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Timestamptz"
-		}
-		if notNull {
-			return "time.Time"
-		}
-		if emitPointersForNull {
-			return "*time.Time"
-		}
-		return "sql.NullTime"
+		return "pgtype.Timestamptz"
 
 	case "text", "pg_catalog.varchar", "varchar", "character varying", "pg_catalog.bpchar", "bpchar", "character", "string", "citext", "name":
 		if notNull {
@@ -268,64 +165,25 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		if emitPointersForNull {
 			return "*string"
 		}
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Text"
-		}
-		return "sql.NullString"
+		return "pgtype.Text"
 
 	case "uuid":
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.UUID"
-		}
-		if notNull {
-			return "uuid.UUID"
-		}
-		if emitPointersForNull {
-			return "*uuid.UUID"
-		}
-		return "uuid.NullUUID"
+		return "pgtype.UUID"
 
 	case "inet":
-		switch driver {
-		case opts.SQLDriverPGXV5:
-			if notNull {
-				return "netip.Addr"
-			}
-			return "*netip.Addr"
-		case opts.SQLDriverPGXV4:
-			return "pgtype.Inet"
-		case opts.SQLDriverLibPQ:
-			return "pqtype.Inet"
-		default:
-			return "any"
+		if notNull {
+			return "netip.Addr"
 		}
+		return "*netip.Addr"
 
 	case "cidr":
-		switch driver {
-		case opts.SQLDriverPGXV5:
-			if notNull {
-				return "netip.Prefix"
-			}
-			return "*netip.Prefix"
-		case opts.SQLDriverPGXV4:
-			return "pgtype.CIDR"
-		case opts.SQLDriverLibPQ:
-			return "pqtype.CIDR"
-		default:
-			return "any"
+		if notNull {
+			return "netip.Prefix"
 		}
+		return "*netip.Prefix"
 
 	case "macaddr", "macaddr8":
-		switch driver {
-		case opts.SQLDriverPGXV5:
-			return "net.HardwareAddr"
-		case opts.SQLDriverPGXV4:
-			return "pgtype.Macaddr"
-		case opts.SQLDriverLibPQ:
-			return "pqtype.Macaddr"
-		default:
-			return "any"
-		}
+		return "net.HardwareAddr"
 
 	case "ltree", "lquery", "ltxtquery":
 		// This module implements a data type ltree for representing labels
@@ -339,221 +197,94 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 		if emitPointersForNull {
 			return "*string"
 		}
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Text"
-		}
-		return "sql.NullString"
+		return "pgtype.Text"
 
 	case "interval", "pg_catalog.interval":
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Interval"
-		}
-		if notNull {
-			return "int64"
-		}
-		if emitPointersForNull {
-			return "*int64"
-		}
-		return "sql.NullInt64"
+		return "pgtype.Interval"
 
 	case "daterange":
-		switch driver {
-		case opts.SQLDriverPGXV4:
-			return "pgtype.Daterange"
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Range[pgtype.Date]"
-		default:
-			return "any"
-		}
+		return "pgtype.Range[pgtype.Date]"
 
 	case "datemultirange":
-		switch driver {
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Multirange[pgtype.Range[pgtype.Date]]"
-		default:
-			return "any"
-		}
+		return "pgtype.Multirange[pgtype.Range[pgtype.Date]]"
 
 	case "tsrange":
-		switch driver {
-		case opts.SQLDriverPGXV4:
-			return "pgtype.Tsrange"
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Range[pgtype.Timestamp]"
-		default:
-			return "any"
-		}
+		return "pgtype.Range[pgtype.Timestamp]"
 
 	case "tsmultirange":
-		switch driver {
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Multirange[pgtype.Range[pgtype.Timestamp]]"
-		default:
-			return "any"
-		}
+		return "pgtype.Multirange[pgtype.Range[pgtype.Timestamp]]"
 
 	case "tstzrange":
-		switch driver {
-		case opts.SQLDriverPGXV4:
-			return "pgtype.Tstzrange"
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Range[pgtype.Timestamptz]"
-		default:
-			return "any"
-		}
+		return "pgtype.Range[pgtype.Timestamptz]"
 
 	case "tstzmultirange":
-		switch driver {
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Multirange[pgtype.Range[pgtype.Timestamptz]]"
-		default:
-			return "any"
-		}
+		return "pgtype.Multirange[pgtype.Range[pgtype.Timestamptz]]"
 
 	case "numrange":
-		switch driver {
-		case opts.SQLDriverPGXV4:
-			return "pgtype.Numrange"
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Range[pgtype.Numeric]"
-		default:
-			return "any"
-		}
+		return "pgtype.Range[pgtype.Numeric]"
 
 	case "nummultirange":
-		switch driver {
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Multirange[pgtype.Range[pgtype.Numeric]]"
-		default:
-			return "any"
-		}
+		return "pgtype.Multirange[pgtype.Range[pgtype.Numeric]]"
 
 	case "int4range":
-		switch driver {
-		case opts.SQLDriverPGXV4:
-			return "pgtype.Int4range"
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Range[pgtype.Int4]"
-		default:
-			return "any"
-		}
+		return "pgtype.Range[pgtype.Int4]"
 
 	case "int4multirange":
-		switch driver {
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Multirange[pgtype.Range[pgtype.Int4]]"
-		default:
-			return "any"
-		}
+		return "pgtype.Multirange[pgtype.Range[pgtype.Int4]]"
 
 	case "int8range":
-		switch driver {
-		case opts.SQLDriverPGXV4:
-			return "pgtype.Int8range"
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Range[pgtype.Int8]"
-		default:
-			return "any"
-		}
+		return "pgtype.Range[pgtype.Int8]"
 
 	case "int8multirange":
-		switch driver {
-		case opts.SQLDriverPGXV5:
-			return "pgtype.Multirange[pgtype.Range[pgtype.Int8]]"
-		default:
-			return "any"
-		}
+		return "pgtype.Multirange[pgtype.Range[pgtype.Int8]]"
 
 	case "hstore":
-		if driver.IsPGX() {
-			return "pgtype.Hstore"
-		}
-		return "any"
+		return "pgtype.Hstore"
 
 	case "bit", "varbit", "bit varying", "pg_catalog.bit", "pg_catalog.varbit":
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Bits"
-		}
-		if driver == opts.SQLDriverPGXV4 {
-			return "pgtype.Varbit"
-		}
+		return "pgtype.Bits"
 
 	case "cid":
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Uint32"
-		}
-		if driver == opts.SQLDriverPGXV4 {
-			return "pgtype.CID"
-		}
+		return "pgtype.Uint32"
 
 	case "oid":
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Uint32"
-		}
-		if driver == opts.SQLDriverPGXV4 {
-			return "pgtype.OID"
-		}
+		return "pgtype.Uint32"
 
 	case "tid":
-		if driver.IsPGX() {
-			return "pgtype.TID"
-		}
+		return "pgtype.TID"
 
 	case "xid":
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Uint32"
-		}
-		if driver == opts.SQLDriverPGXV4 {
-			return "pgtype.XID"
-		}
+		return "pgtype.Uint32"
 
 	case "xid8":
-		if driver == opts.SQLDriverPGXV5 {
-			return "pgtype.Uint64"
-		}
+		return "pgtype.Uint64"
 
 	case "box":
-		if driver.IsPGX() {
-			return "pgtype.Box"
-		}
+		return "pgtype.Box"
 
 	case "circle":
-		if driver.IsPGX() {
-			return "pgtype.Circle"
-		}
+		return "pgtype.Circle"
 
 	case "line":
-		if driver.IsPGX() {
-			return "pgtype.Line"
-		}
+		return "pgtype.Line"
 
 	case "lseg":
-		if driver.IsPGX() {
-			return "pgtype.Lseg"
-		}
+		return "pgtype.Lseg"
 
 	case "path":
-		if driver.IsPGX() {
-			return "pgtype.Path"
-		}
+		return "pgtype.Path"
 
 	case "point":
-		if driver.IsPGX() {
-			return "pgtype.Point"
-		}
+		return "pgtype.Point"
 
 	case "polygon":
-		if driver.IsPGX() {
-			return "pgtype.Polygon"
-		}
+		return "pgtype.Polygon"
 
 	case "vector":
-		if driver == opts.SQLDriverPGXV5 {
-			if emitPointersForNull {
-				return "*pgvector.Vector"
-			} else {
-				return "pgvector.Vector"
-			}
+		if emitPointersForNull {
+			return "*pgvector.Vector"
+		} else {
+			return "pgvector.Vector"
 		}
 
 	case "void":

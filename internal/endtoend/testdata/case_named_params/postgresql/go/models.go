@@ -5,13 +5,13 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Author struct {
 	ID       int64
-	Username sql.NullString
-	Email    sql.NullString
+	Username pgtype.Text
+	Email    pgtype.Text
 	Name     string
-	Bio      sql.NullString
+	Bio      pgtype.Text
 }

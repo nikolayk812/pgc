@@ -18,7 +18,7 @@ ALTER TABLE authors RENAME TO writers;
 package db
 
 type Writer struct {
-	ID  int
+	ID  int32
 	Bio string
 }
 ```
@@ -62,10 +62,14 @@ CREATE TABLE "public"."post" ("id" integer NOT NULL, "title" text NULL, "body" t
 ```go
 package db
 
+import (
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
 type Post struct {
-	ID    int
-	Title sql.NullString
-	Body  sql.NullString
+	ID    int32
+	Title pgtype.Text
+	Body  pgtype.Text
 }
 ```
 
@@ -136,10 +140,14 @@ DROP TABLE post;
 ```go
 package db
 
+import (
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
 type Post struct {
-	ID    int
-	Title sql.NullString
-	Body  sql.NullString
+	ID    int32
+	Title pgtype.Text
+	Body  pgtype.Text
 }
 ```
 
@@ -186,10 +194,14 @@ DROP TABLE post;
 ```go
 package db
 
+import (
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
 type Post struct {
-	ID    int
-	Title sql.NullString
-	Body  sql.NullString
+	ID    int32
+	Title pgtype.Text
+	Body  pgtype.Text
 }
 ```
 

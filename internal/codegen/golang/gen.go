@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"errors"
 	"fmt"
 	"go/format"
 	"slices"
@@ -21,7 +20,6 @@ type tmplCtx struct {
 	Q             string
 	Package       string
 	ModelsPackage string
-	SQLDriver     opts.SQLDriver
 	Enums         []Enum
 	Structs       []Struct
 	GoQueries     []Query
@@ -33,7 +31,6 @@ type tmplCtx struct {
 	EmitJSONTags              bool
 	JsonTagsIDUppercase       bool
 	EmitDBTags                bool
-	EmitPreparedQueries       bool
 	EmitInterface             bool
 	EmitEmptySlices           bool
 	EmitMethodsWithDBArgument bool
@@ -48,46 +45,6 @@ type tmplCtx struct {
 
 func (t *tmplCtx) OutputQuery(sourceName string) bool {
 	return t.SourceName == sourceName
-}
-
-func (t *tmplCtx) codegenDbarg() string {
-	if t.EmitMethodsWithDBArgument {
-		return "db DBTX, "
-	}
-	return ""
-}
-
-// Called as a global method since subtemplate queryCodeStdExec does not have
-// access to the toplevel tmplCtx
-func (t *tmplCtx) codegenEmitPreparedQueries() bool {
-	return t.EmitPreparedQueries
-}
-
-func (t *tmplCtx) codegenQueryMethod(q Query) string {
-	db := "q.db"
-	if t.EmitMethodsWithDBArgument {
-		db = "db"
-	}
-
-	switch q.Cmd {
-	case ":one":
-		if t.EmitPreparedQueries {
-			return "q.queryRow"
-		}
-		return db + ".QueryRowContext"
-
-	case ":many":
-		if t.EmitPreparedQueries {
-			return "q.query"
-		}
-		return db + ".QueryContext"
-
-	default:
-		if t.EmitPreparedQueries {
-			return "q.exec"
-		}
-		return db + ".ExecContext"
-	}
 }
 
 func (t *tmplCtx) codegenQueryRetval(q Query) (string, error) {
@@ -179,14 +136,12 @@ func generate(req *plugin.GenerateRequest, options *opts.Options, enums []Enum, 
 		EmitJSONTags:              options.EmitJsonTags,
 		JsonTagsIDUppercase:       options.JsonTagsIdUppercase,
 		EmitDBTags:                options.EmitDbTags,
-		EmitPreparedQueries:       options.EmitPreparedQueries,
 		EmitEmptySlices:           options.EmitEmptySlices,
 		EmitMethodsWithDBArgument: options.EmitMethodsWithDbArgument,
 		EmitEnumValidMethod:       options.EmitEnumValidMethod,
 		EmitAllEnumValues:         options.EmitAllEnumValues,
 		UsesCopyFrom:              usesCopyFrom(queries),
 		UsesBatch:                 usesBatch(queries),
-		SQLDriver:                 parseDriver(options.SqlPackage),
 		Q:                         "`",
 		Package:                   options.Package,
 		ModelsPackage:             options.ModelsPackage(),
@@ -196,21 +151,6 @@ func generate(req *plugin.GenerateRequest, options *opts.Options, enums []Enum, 
 		BuildTags:                 options.BuildTags,
 		OmitSqlcVersion:           options.OmitSqlcVersion,
 		WrapErrors:                options.WrapErrors,
-	}
-
-	if tctx.UsesCopyFrom && !tctx.SQLDriver.IsPGX() && options.SqlDriver != opts.SQLDriverGoSQLDriverMySQL {
-		return nil, errors.New(":copyfrom is only supported by pgx and github.com/go-sql-driver/mysql")
-	}
-
-	if tctx.UsesCopyFrom && options.SqlDriver == opts.SQLDriverGoSQLDriverMySQL {
-		if err := checkNoTimesForMySQLCopyFrom(queries); err != nil {
-			return nil, err
-		}
-		tctx.SQLDriver = opts.SQLDriverGoSQLDriverMySQL
-	}
-
-	if tctx.UsesBatch && !tctx.SQLDriver.IsPGX() {
-		return nil, errors.New(":batch* commands are only supported by pgx")
 	}
 
 	funcMap := template.FuncMap{
@@ -223,10 +163,7 @@ func generate(req *plugin.GenerateRequest, options *opts.Options, enums []Enum, 
 
 		// These methods are Go specific, they do not belong in the codegen package
 		// (as that is language independent)
-		"dbarg":               tctx.codegenDbarg,
-		"emitPreparedQueries": tctx.codegenEmitPreparedQueries,
-		"queryMethod":         tctx.codegenQueryMethod,
-		"queryRetval":         tctx.codegenQueryRetval,
+		"queryRetval": tctx.codegenQueryRetval,
 	}
 
 	tmpl := template.Must(
@@ -355,20 +292,6 @@ func usesBatch(queries []Query) bool {
 		}
 	}
 	return false
-}
-
-func checkNoTimesForMySQLCopyFrom(queries []Query) error {
-	for _, q := range queries {
-		if q.Cmd != metadata.CmdCopyFrom {
-			continue
-		}
-		for _, f := range q.Arg.CopyFromMySQLFields() {
-			if f.Type == "time.Time" {
-				return fmt.Errorf("values with a timezone are not yet supported")
-			}
-		}
-	}
-	return nil
 }
 
 func filterUnusedStructs(enums []Enum, structs []Struct, queries []Query, qualifier string) ([]Enum, []Struct) {

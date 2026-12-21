@@ -5,32 +5,31 @@
 package querytest
 
 import (
-	"database/sql"
-	"time"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Author struct {
 	ID   int64
 	Name string
-	Bio  sql.NullString
+	Bio  pgtype.Text
 }
 
 type WeatherMetric struct {
-	Time            time.Time
-	TimezoneShift   sql.NullInt32
-	CityName        sql.NullString
-	TempC           sql.NullFloat64
-	FeelsLikeC      sql.NullFloat64
-	TempMinC        sql.NullFloat64
-	TempMaxC        sql.NullFloat64
-	PressureHpa     sql.NullFloat64
-	HumidityPercent sql.NullFloat64
-	WindSpeedMs     sql.NullFloat64
-	WindDeg         sql.NullInt32
-	Rain1hMm        sql.NullFloat64
-	Rain3hMm        sql.NullFloat64
-	Snow1hMm        sql.NullFloat64
-	Snow3hMm        sql.NullFloat64
-	CloudsPercent   sql.NullInt32
-	WeatherTypeID   sql.NullInt32
+	Time            pgtype.Timestamp
+	TimezoneShift   pgtype.Int4
+	CityName        pgtype.Text
+	TempC           pgtype.Float8
+	FeelsLikeC      pgtype.Float8
+	TempMinC        pgtype.Float8
+	TempMaxC        pgtype.Float8
+	PressureHpa     pgtype.Float8
+	HumidityPercent pgtype.Float8
+	WindSpeedMs     pgtype.Float8
+	WindDeg         pgtype.Int4
+	Rain1hMm        pgtype.Float8
+	Rain3hMm        pgtype.Float8
+	Snow1hMm        pgtype.Float8
+	Snow3hMm        pgtype.Float8
+	CloudsPercent   pgtype.Int4
+	WeatherTypeID   pgtype.Int4
 }

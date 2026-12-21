@@ -5,13 +5,11 @@
 package querytest
 
 import (
-	"database/sql"
-
-	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Foo struct {
-	Description sql.NullString
-	Bar         uuid.NullUUID
-	Baz         uuid.UUID
+	Description pgtype.Text
+	Bar         pgtype.UUID
+	Baz         pgtype.UUID
 }

@@ -26,11 +26,15 @@ package db
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type DBTX interface {
-	ExecContext(context.Context, string, ...any) (sql.Result, error)
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
 }
 
 func New(db DBTX) *Queries {
@@ -46,7 +50,7 @@ INSERT INTO authors (bio) VALUES ($1)
 `
 
 func (q *Queries) CreateAuthor(ctx context.Context, bio string) error {
-	_, err := q.db.ExecContext(ctx, createAuthor, bio)
+	_, err := q.db.Exec(ctx, createAuthor, bio)
 	return err
 }
 ```
@@ -109,7 +113,8 @@ package db
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createAuthor = `-- name: CreateAuthor :one
@@ -123,11 +128,11 @@ RETURNING id, name, bio
 
 type CreateAuthorParams struct {
 	Name string
-	Bio  sql.NullString
+	Bio  pgtype.Text
 }
 
 func (q *Queries) CreateAuthor(ctx context.Context, arg CreateAuthorParams) (Author, error) {
-	row := q.db.QueryRowContext(ctx, createAuthor, arg.Name, arg.Bio)
+	row := q.db.QueryRow(ctx, createAuthor, arg.Name, arg.Bio)
 	var i Author
 	err := row.Scan(&i.ID, &i.Name, &i.Bio)
 	return i, err
@@ -144,11 +149,11 @@ RETURNING id
 
 type CreateAuthorAndReturnIdParams struct {
 	Name string
-	Bio  sql.NullString
+	Bio  pgtype.Text
 }
 
 func (q *Queries) CreateAuthorAndReturnId(ctx context.Context, arg CreateAuthorAndReturnIdParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, createAuthorAndReturnId, arg.Name, arg.Bio)
+	row := q.db.QueryRow(ctx, createAuthorAndReturnId, arg.Name, arg.Bio)
 	var id int64
 	err := row.Scan(&id)
 	return id, err
@@ -183,7 +188,7 @@ func (q *Queries) CreateAuthors(ctx context.Context, arg []CreateAuthorsParams) 
 }
 ```
 
-The `:copyfrom` command requires either `pgx/v4` or `pgx/v5`.
+The `:copyfrom` command requires `pgx/v5`, which is the default `sql_package`.
 
 ```yaml
 version: "2"
@@ -195,44 +200,5 @@ sql:
       go:
         package: "db"
         sql_package: "pgx/v5"
-        out: "db"
-```
-
-### MySQL
-
-MySQL supports a similar feature using [LOAD DATA](https://dev.mysql.com/doc/refman/8.0/en/load-data.html).
-
-Errors and duplicate keys are treated as warnings and insertion will
-continue, even without an error for some cases. Use this in a transaction
-and use SHOW WARNINGS to check for any problems and roll back if necessary.
-
-Check the [error handling](https://dev.mysql.com/doc/refman/8.0/en/load-data.html#load-data-error-handling) documentation for more information.
-
-```sql
-CREATE TABLE foo (a text, b integer, c DATETIME, d DATE);
-
--- name: InsertValues :copyfrom
-INSERT INTO foo (a, b, c, d) VALUES (?, ?, ?, ?);
-```
-
-```go
-func (q *Queries) InsertValues(ctx context.Context, arg []InsertValuesParams) (int64, error) {
-	...
-}
-```
-
-The `:copyfrom` command requires setting the `sql_package` and `sql_driver` options.
-
-```yaml
-version: "2"
-sql:
-  - engine: "mysql"
-    queries: "query.sql"
-    schema: "query.sql"
-    gen:
-      go:
-        package: "db"
-        sql_package: "database/sql"
-        sql_driver: "github.com/go-sql-driver/mysql"
         out: "db"
 ```

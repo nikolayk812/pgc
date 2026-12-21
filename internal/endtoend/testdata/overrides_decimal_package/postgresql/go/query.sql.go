@@ -14,7 +14,7 @@ SELECT id, amount FROM prices WHERE id = $1
 `
 
 func (q *Queries) GetPrice(ctx context.Context, id int64) (Price, error) {
-	row := q.db.QueryRowContext(ctx, getPrice, id)
+	row := q.db.QueryRow(ctx, getPrice, id)
 	var i Price
 	err := row.Scan(&i.ID, &i.Amount)
 	return i, err

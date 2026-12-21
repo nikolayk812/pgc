@@ -35,8 +35,8 @@ ORDER BY id;
 ```
 
 A few new pieces of code are generated beyond the `Author` struct. An interface
-for the underlying database is generated. The `*sql.DB` and `*sql.Tx` types
-satisfy this interface.
+for the underlying database is generated. The `*pgx.Conn`, `*pgxpool.Pool` and
+`pgx.Tx` types satisfy this interface.
 
 The database access methods are added to a `Queries` struct, which is created
 using the `New` method.
@@ -48,7 +48,7 @@ Our query was annotated with `:one`, meaning that it should only return a
 single row. We scan the data from that one into a `Author` struct.
 
 Since the get query has a single parameter, the `GetAuthor` method takes a single
-`int` as an argument.
+`int32` as an argument.
 
 Since the list query has no parameters, the `ListAuthors` method accepts no
 arguments.
@@ -59,18 +59,21 @@ package db
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type Author struct {
-	ID        int
+	ID        int32
 	Bio       string
-	BirthYear int
+	BirthYear int32
 }
 
 type DBTX interface {
-	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
-	QueryRowContext(context.Context, string, ...any) *sql.Row
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
 }
 
 func New(db DBTX) *Queries {
@@ -86,8 +89,8 @@ SELECT id, bio, birth_year FROM authors
 WHERE id = $1
 `
 
-func (q *Queries) GetAuthor(ctx context.Context, id int) (Author, error) {
-	row := q.db.QueryRowContext(ctx, getAuthor, id)
+func (q *Queries) GetAuthor(ctx context.Context, id int32) (Author, error) {
+	row := q.db.QueryRow(ctx, getAuthor, id)
 	var i Author
 	err := row.Scan(&i.ID, &i.Bio, &i.BirthYear)
 	return i, err
@@ -99,7 +102,7 @@ ORDER BY id
 `
 
 func (q *Queries) ListAuthors(ctx context.Context) ([]Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthors)
+	rows, err := q.db.Query(ctx, listAuthors)
 	if err != nil {
 		return nil, err
 	}
@@ -111,9 +114,6 @@ func (q *Queries) ListAuthors(ctx context.Context) ([]Author, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -141,7 +141,7 @@ WHERE id = $1;
 ```
 
 When selecting a single column, only that value is returned. The `GetBioForAuthor`
-method takes a single `int` as an argument and returns a `string` and an
+method takes a single `int32` as an argument and returns a `string` and an
 `error`.
 
 When selecting multiple columns, a row record (method-specific struct) is
@@ -157,11 +157,15 @@ package db
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type DBTX interface {
-	QueryRowContext(context.Context, string, ...any) *sql.Row
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
 }
 
 func New(db DBTX) *Queries {
@@ -177,11 +181,11 @@ SELECT bio FROM authors
 WHERE id = $1
 `
 
-func (q *Queries) GetBioForAuthor(ctx context.Context, id int) (string, error) {
-	row := q.db.QueryRowContext(ctx, getBioForAuthor, id)
-	var i string
-	err := row.Scan(&i)
-	return i, err
+func (q *Queries) GetBioForAuthor(ctx context.Context, id int32) (string, error) {
+	row := q.db.QueryRow(ctx, getBioForAuthor, id)
+	var bio string
+	err := row.Scan(&bio)
+	return bio, err
 }
 
 const getInfoForAuthor = `-- name: GetInfoForAuthor :one
@@ -191,11 +195,11 @@ WHERE id = $1
 
 type GetInfoForAuthorRow struct {
 	Bio       string
-	BirthYear int
+	BirthYear int32
 }
 
-func (q *Queries) GetInfoForAuthor(ctx context.Context, id int) (GetInfoForAuthorRow, error) {
-	row := q.db.QueryRowContext(ctx, getInfoForAuthor, id)
+func (q *Queries) GetInfoForAuthor(ctx context.Context, id int32) (GetInfoForAuthorRow, error) {
+	row := q.db.QueryRow(ctx, getInfoForAuthor, id)
 	var i GetInfoForAuthorRow
 	err := row.Scan(&i.Bio, &i.BirthYear)
 	return i, err
@@ -231,20 +235,21 @@ package db
 
 import (
 	"context"
-	"database/sql"
 
-	"github.com/lib/pq"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type Author struct {
-	ID        int
+	ID        int32
 	Bio       string
-	BirthYear int
+	BirthYear int32
 }
 
 type DBTX interface {
-	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
-	QueryRowContext(context.Context, string, ...any) *sql.Row
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
 }
 
 func New(db DBTX) *Queries {
@@ -253,123 +258,15 @@ func New(db DBTX) *Queries {
 
 type Queries struct {
 	db DBTX
-}
-
-const listAuthors = `-- name: ListAuthorsByIDs :many
-SELECT id, bio, birth_year FROM authors
-WHERE id = ANY($1::int[])
-`
-
-func (q *Queries) ListAuthorsByIDs(ctx context.Context, ids []int) ([]Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthors, pq.Array(ids))
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Author
-	for rows.Next() {
-		var i Author
-		if err := rows.Scan(&i.ID, &i.Bio, &i.BirthYear); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-```
-
-### MySQL and SQLite
-
-MySQL and SQLite differ from PostgreSQL in that placeholders must be generated based on
-the number of elements in the slice you pass in. Though trivial it is still
-something of a nuisance. The passed in slice must not be nil or empty or an
-error will be returned (ie not a panic). The placeholder insertion location is
-marked by the meta-function `sqlc.slice()` (which is similar to `sqlc.arg()`
-that you see documented under [Naming parameters](named_parameters.md)).
-
-To rephrase, the `sqlc.slice('param')` behaves identically to `sqlc.arg()` it
-terms of how it maps the explicit argument to the function signature, eg:
-
-  * `sqlc.slice('ids')` maps to `ids []GoType` in the function signature
-  * `sqlc.slice(cust_ids)` maps to `custIds []GoType` in the function signature
-    (like `sqlc.arg()`, the parameter does not have to be quoted)
-
-This feature is not compatible with `emit_prepared_queries` statement found in the
-[Configuration file](../reference/config.md).
-
-```sql
-CREATE TABLE authors (
-  id         SERIAL PRIMARY KEY,
-  bio        text   NOT NULL,
-  birth_year int    NOT NULL
-);
-
--- name: ListAuthorsByIDs :many
-SELECT * FROM authors
-WHERE id IN (sqlc.slice('ids'));
-```
-
-The above SQL will generate the following code:
-
-```go
-package db
-
-import (
-	"context"
-	"database/sql"
-	"fmt"
-	"strings"
-)
-
-type Author struct {
-	ID        int
-	Bio       string
-	BirthYear int
-}
-
-type DBTX interface {
-	ExecContext(context.Context, string, ...any) (sql.Result, error)
-	PrepareContext(context.Context, string) (*sql.Stmt, error)
-	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
-	QueryRowContext(context.Context, string, ...any) *sql.Row
-}
-
-func New(db DBTX) *Queries {
-	return &Queries{db: db}
-}
-
-type Queries struct {
-	db DBTX
-}
-
-func (q *Queries) WithTx(tx *sql.Tx) *Queries {
-	return &Queries{
-		db: tx,
-	}
 }
 
 const listAuthorsByIDs = `-- name: ListAuthorsByIDs :many
 SELECT id, bio, birth_year FROM authors
-WHERE id IN (/*SLICE:ids*/?)
+WHERE id = ANY($1::int[])
 `
 
-func (q *Queries) ListAuthorsByIDs(ctx context.Context, ids []int64) ([]Author, error) {
-	sql := listAuthorsByIDs
-	var queryParams []any
-	if len(ids) == 0 {
-		return nil, fmt.Errorf("slice ids must have at least one element")
-	}
-	for _, v := range ids {
-		queryParams = append(queryParams, v)
-	}
-	sql = strings.Replace(sql, "/*SLICE:ids*/?", strings.Repeat(",?", len(ids))[1:], 1)
-	rows, err := q.db.QueryContext(ctx, sql, queryParams...)
+func (q *Queries) ListAuthorsByIDs(ctx context.Context, dollar_1 []int32) ([]Author, error) {
+	rows, err := q.db.Query(ctx, listAuthorsByIDs, dollar_1)
 	if err != nil {
 		return nil, err
 	}
@@ -381,9 +278,6 @@ func (q *Queries) ListAuthorsByIDs(ctx context.Context, ids []int64) ([]Author, 
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

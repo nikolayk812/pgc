@@ -7,7 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const subquery = `-- name: Subquery :many
@@ -19,18 +20,18 @@ FROM FOO WHERE a = $2
 `
 
 type SubqueryParams struct {
-	Column1 sql.NullString
-	Column2 sql.NullInt32
+	Column1 pgtype.Text
+	Column2 pgtype.Int4
 }
 
 type SubqueryRow struct {
 	A     int32
-	Name  sql.NullString
-	Alias sql.NullString
+	Name  pgtype.Text
+	Alias pgtype.Text
 }
 
 func (q *Queries) Subquery(ctx context.Context, arg SubqueryParams) ([]SubqueryRow, error) {
-	rows, err := q.db.QueryContext(ctx, subquery, arg.Column1, arg.Column2)
+	rows, err := q.db.Query(ctx, subquery, arg.Column1, arg.Column2)
 	if err != nil {
 		return nil, err
 	}
@@ -42,9 +43,6 @@ func (q *Queries) Subquery(ctx context.Context, arg SubqueryParams) ([]SubqueryR
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

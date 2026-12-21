@@ -7,6 +7,8 @@ package querytest
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const abs = `-- name: Abs :one
@@ -14,7 +16,7 @@ SELECT abs(-17.4)
 `
 
 func (q *Queries) Abs(ctx context.Context) (int64, error) {
-	row := q.db.QueryRowContext(ctx, abs)
+	row := q.db.QueryRow(ctx, abs)
 	var abs int64
 	err := row.Scan(&abs)
 	return abs, err
@@ -25,7 +27,7 @@ SELECT cbrt(27.0)
 `
 
 func (q *Queries) Cbrt(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, cbrt)
+	row := q.db.QueryRow(ctx, cbrt)
 	var cbrt float64
 	err := row.Scan(&cbrt)
 	return cbrt, err
@@ -36,7 +38,7 @@ SELECT ceil(-42.8)
 `
 
 func (q *Queries) Ceil(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, ceil)
+	row := q.db.QueryRow(ctx, ceil)
 	var ceil float64
 	err := row.Scan(&ceil)
 	return ceil, err
@@ -47,7 +49,7 @@ SELECT ceiling(-95.3)
 `
 
 func (q *Queries) Ceiling(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, ceiling)
+	row := q.db.QueryRow(ctx, ceiling)
 	var ceiling float64
 	err := row.Scan(&ceiling)
 	return ceiling, err
@@ -58,7 +60,7 @@ SELECT degrees(0.5)
 `
 
 func (q *Queries) Degrees(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, degrees)
+	row := q.db.QueryRow(ctx, degrees)
 	var degrees float64
 	err := row.Scan(&degrees)
 	return degrees, err
@@ -68,9 +70,9 @@ const div = `-- name: Div :one
 SELECT div(9,4)
 `
 
-func (q *Queries) Div(ctx context.Context) (string, error) {
-	row := q.db.QueryRowContext(ctx, div)
-	var div string
+func (q *Queries) Div(ctx context.Context) (pgtype.Numeric, error) {
+	row := q.db.QueryRow(ctx, div)
+	var div pgtype.Numeric
 	err := row.Scan(&div)
 	return div, err
 }
@@ -80,7 +82,7 @@ SELECT exp(1.0)
 `
 
 func (q *Queries) Exp(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, exp)
+	row := q.db.QueryRow(ctx, exp)
 	var exp float64
 	err := row.Scan(&exp)
 	return exp, err
@@ -91,7 +93,7 @@ SELECT floor(-42.8)
 `
 
 func (q *Queries) Floor(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, floor)
+	row := q.db.QueryRow(ctx, floor)
 	var floor float64
 	err := row.Scan(&floor)
 	return floor, err
@@ -102,7 +104,7 @@ SELECT ln(2.0)
 `
 
 func (q *Queries) Ln(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, ln)
+	row := q.db.QueryRow(ctx, ln)
 	var ln float64
 	err := row.Scan(&ln)
 	return ln, err
@@ -113,7 +115,7 @@ SELECT log(100.0)
 `
 
 func (q *Queries) Log(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, log)
+	row := q.db.QueryRow(ctx, log)
 	var log float64
 	err := row.Scan(&log)
 	return log, err
@@ -123,9 +125,9 @@ const logs = `-- name: Logs :one
 SELECT log(2.0, 64.0)
 `
 
-func (q *Queries) Logs(ctx context.Context) (string, error) {
-	row := q.db.QueryRowContext(ctx, logs)
-	var log string
+func (q *Queries) Logs(ctx context.Context) (pgtype.Numeric, error) {
+	row := q.db.QueryRow(ctx, logs)
+	var log pgtype.Numeric
 	err := row.Scan(&log)
 	return log, err
 }
@@ -135,7 +137,7 @@ SELECT mod(9,4)
 `
 
 func (q *Queries) Mod(ctx context.Context) (int64, error) {
-	row := q.db.QueryRowContext(ctx, mod)
+	row := q.db.QueryRow(ctx, mod)
 	var mod int64
 	err := row.Scan(&mod)
 	return mod, err
@@ -146,7 +148,7 @@ SELECT pi()
 `
 
 func (q *Queries) Pi(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, pi)
+	row := q.db.QueryRow(ctx, pi)
 	var pi float64
 	err := row.Scan(&pi)
 	return pi, err
@@ -157,7 +159,7 @@ SELECT power(9.0, 3.0)
 `
 
 func (q *Queries) Power(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, power)
+	row := q.db.QueryRow(ctx, power)
 	var power float64
 	err := row.Scan(&power)
 	return power, err
@@ -168,7 +170,7 @@ SELECT radians(45.0)
 `
 
 func (q *Queries) Radians(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, radians)
+	row := q.db.QueryRow(ctx, radians)
 	var radians float64
 	err := row.Scan(&radians)
 	return radians, err
@@ -179,7 +181,7 @@ SELECT round(42.4)
 `
 
 func (q *Queries) Round(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, round)
+	row := q.db.QueryRow(ctx, round)
 	var round float64
 	err := row.Scan(&round)
 	return round, err
@@ -189,9 +191,9 @@ const rounds = `-- name: Rounds :one
 SELECT round(42.4382, 2)
 `
 
-func (q *Queries) Rounds(ctx context.Context) (string, error) {
-	row := q.db.QueryRowContext(ctx, rounds)
-	var round string
+func (q *Queries) Rounds(ctx context.Context) (pgtype.Numeric, error) {
+	row := q.db.QueryRow(ctx, rounds)
+	var round pgtype.Numeric
 	err := row.Scan(&round)
 	return round, err
 }
@@ -201,7 +203,7 @@ SELECT scale(8.41)
 `
 
 func (q *Queries) Scale(ctx context.Context) (int32, error) {
-	row := q.db.QueryRowContext(ctx, scale)
+	row := q.db.QueryRow(ctx, scale)
 	var scale int32
 	err := row.Scan(&scale)
 	return scale, err
@@ -212,7 +214,7 @@ SELECT sign(-8.4)
 `
 
 func (q *Queries) Sign(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, sign)
+	row := q.db.QueryRow(ctx, sign)
 	var sign float64
 	err := row.Scan(&sign)
 	return sign, err
@@ -223,7 +225,7 @@ SELECT sqrt(2.0)
 `
 
 func (q *Queries) Sqrt(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, sqrt)
+	row := q.db.QueryRow(ctx, sqrt)
 	var sqrt float64
 	err := row.Scan(&sqrt)
 	return sqrt, err
@@ -234,7 +236,7 @@ SELECT trunc(42.8)
 `
 
 func (q *Queries) Trunc(ctx context.Context) (float64, error) {
-	row := q.db.QueryRowContext(ctx, trunc)
+	row := q.db.QueryRow(ctx, trunc)
 	var trunc float64
 	err := row.Scan(&trunc)
 	return trunc, err
@@ -244,9 +246,9 @@ const truncs = `-- name: Truncs :one
 SELECT trunc(42.4382, 2)
 `
 
-func (q *Queries) Truncs(ctx context.Context) (string, error) {
-	row := q.db.QueryRowContext(ctx, truncs)
-	var trunc string
+func (q *Queries) Truncs(ctx context.Context) (pgtype.Numeric, error) {
+	row := q.db.QueryRow(ctx, truncs)
+	var trunc pgtype.Numeric
 	err := row.Scan(&trunc)
 	return trunc, err
 }
@@ -256,7 +258,7 @@ SELECT width_bucket(5.35, 0.024, 10.06, 5)
 `
 
 func (q *Queries) WidthBucketNumerics(ctx context.Context) (int32, error) {
-	row := q.db.QueryRowContext(ctx, widthBucketNumerics)
+	row := q.db.QueryRow(ctx, widthBucketNumerics)
 	var width_bucket int32
 	err := row.Scan(&width_bucket)
 	return width_bucket, err
@@ -267,7 +269,7 @@ SELECT width_bucket(now(), array['yesterday', 'today', 'tomorrow']::timestamptz[
 `
 
 func (q *Queries) WidthBucketTimestamps(ctx context.Context) (int32, error) {
-	row := q.db.QueryRowContext(ctx, widthBucketTimestamps)
+	row := q.db.QueryRow(ctx, widthBucketTimestamps)
 	var width_bucket int32
 	err := row.Scan(&width_bucket)
 	return width_bucket, err

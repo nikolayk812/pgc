@@ -7,7 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const getFirst = `-- name: GetFirst :many
@@ -15,7 +16,7 @@ SELECT val FROM first_view
 `
 
 func (q *Queries) GetFirst(ctx context.Context) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, getFirst)
+	rows, err := q.db.Query(ctx, getFirst)
 	if err != nil {
 		return nil, err
 	}
@@ -28,9 +29,6 @@ func (q *Queries) GetFirst(ctx context.Context) ([]string, error) {
 		}
 		items = append(items, val)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -41,8 +39,8 @@ const getSecond = `-- name: GetSecond :many
 SELECT val, val2 FROM second_view WHERE val2 = $1
 `
 
-func (q *Queries) GetSecond(ctx context.Context, val2 sql.NullInt32) ([]SecondView, error) {
-	rows, err := q.db.QueryContext(ctx, getSecond, val2)
+func (q *Queries) GetSecond(ctx context.Context, val2 pgtype.Int4) ([]SecondView, error) {
+	rows, err := q.db.Query(ctx, getSecond, val2)
 	if err != nil {
 		return nil, err
 	}
@@ -54,9 +52,6 @@ func (q *Queries) GetSecond(ctx context.Context, val2 sql.NullInt32) ([]SecondVi
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

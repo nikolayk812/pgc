@@ -26,11 +26,15 @@ package db
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type DBTX interface {
-	ExecContext(context.Context, string, ...any) (sql.Result, error)
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
 }
 
 func New(db DBTX) *Queries {
@@ -45,8 +49,8 @@ const deleteAuthor = `-- name: DeleteAuthor :exec
 DELETE FROM authors WHERE id = $1
 `
 
-func (q *Queries) DeleteAuthor(ctx context.Context, id int) error {
-	_, err := q.db.ExecContext(ctx, deleteAuthor, id)
+func (q *Queries) DeleteAuthor(ctx context.Context, id int32) error {
+	_, err := q.db.Exec(ctx, deleteAuthor, id)
 	return err
 }
 ```

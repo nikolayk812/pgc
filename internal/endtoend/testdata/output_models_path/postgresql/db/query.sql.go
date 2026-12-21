@@ -7,8 +7,8 @@ package db
 
 import (
 	"context"
-	"database/sql"
 
+	"github.com/jackc/pgx/v5/pgtype"
 	models "github.com/nikolayk812/pgc/endtoend/output_models_path/postgresql/model"
 )
 
@@ -18,12 +18,12 @@ INSERT INTO authors (name, bio, status) VALUES ($1, $2, $3) RETURNING id, name, 
 
 type CreateAuthorParams struct {
 	Name   string
-	Bio    sql.NullString
+	Bio    pgtype.Text
 	Status models.Status
 }
 
 func (q *Queries) CreateAuthor(ctx context.Context, arg CreateAuthorParams) (models.Author, error) {
-	row := q.db.QueryRowContext(ctx, createAuthor, arg.Name, arg.Bio, arg.Status)
+	row := q.db.QueryRow(ctx, createAuthor, arg.Name, arg.Bio, arg.Status)
 	var i models.Author
 	err := row.Scan(
 		&i.ID,
@@ -39,7 +39,7 @@ SELECT id, name, bio, status FROM authors WHERE id = $1 LIMIT 1
 `
 
 func (q *Queries) GetAuthor(ctx context.Context, id int64) (models.Author, error) {
-	row := q.db.QueryRowContext(ctx, getAuthor, id)
+	row := q.db.QueryRow(ctx, getAuthor, id)
 	var i models.Author
 	err := row.Scan(
 		&i.ID,
@@ -55,7 +55,7 @@ SELECT id, author_id, title FROM books WHERE id = $1 LIMIT 1
 `
 
 func (q *Queries) GetBook(ctx context.Context, id int64) (models.Book, error) {
-	row := q.db.QueryRowContext(ctx, getBook, id)
+	row := q.db.QueryRow(ctx, getBook, id)
 	var i models.Book
 	err := row.Scan(&i.ID, &i.AuthorID, &i.Title)
 	return i, err
@@ -66,7 +66,7 @@ SELECT id, name, bio, status FROM authors ORDER BY name
 `
 
 func (q *Queries) ListAuthors(ctx context.Context) ([]models.Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthors)
+	rows, err := q.db.Query(ctx, listAuthors)
 	if err != nil {
 		return nil, err
 	}
@@ -83,9 +83,6 @@ func (q *Queries) ListAuthors(ctx context.Context) ([]models.Author, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -98,7 +95,7 @@ SELECT id, name, bio, status FROM authors WHERE status = $1 ORDER BY name
 `
 
 func (q *Queries) ListAuthorsByStatus(ctx context.Context, status models.Status) ([]models.Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthorsByStatus, status)
+	rows, err := q.db.Query(ctx, listAuthorsByStatus, status)
 	if err != nil {
 		return nil, err
 	}
@@ -115,9 +112,6 @@ func (q *Queries) ListAuthorsByStatus(ctx context.Context, status models.Status)
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

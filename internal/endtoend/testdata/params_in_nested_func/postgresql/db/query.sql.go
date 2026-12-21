@@ -7,7 +7,8 @@ package db
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const getGroups = `-- name: GetGroups :many
@@ -22,8 +23,8 @@ WHERE
 `
 
 type GetGroupsParams struct {
-	GroupName sql.NullString
-	GroupId   sql.NullInt32
+	GroupName pgtype.Text
+	GroupId   pgtype.Int4
 }
 
 type GetGroupsRow struct {
@@ -32,7 +33,7 @@ type GetGroupsRow struct {
 }
 
 func (q *Queries) GetGroups(ctx context.Context, arg GetGroupsParams) ([]GetGroupsRow, error) {
-	rows, err := q.db.QueryContext(ctx, getGroups, arg.GroupName, arg.GroupId)
+	rows, err := q.db.Query(ctx, getGroups, arg.GroupName, arg.GroupId)
 	if err != nil {
 		return nil, err
 	}
@@ -44,9 +45,6 @@ func (q *Queries) GetGroups(ctx context.Context, arg GetGroupsParams) ([]GetGrou
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

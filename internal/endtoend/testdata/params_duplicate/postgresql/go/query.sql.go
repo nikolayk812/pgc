@@ -7,7 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const selectUserByID = `-- name: SelectUserByID :many
@@ -15,22 +16,19 @@ SELECT first_name from
 users where ($1 = id OR $1 = 0)
 `
 
-func (q *Queries) SelectUserByID(ctx context.Context, id int32) ([]sql.NullString, error) {
-	rows, err := q.db.QueryContext(ctx, selectUserByID, id)
+func (q *Queries) SelectUserByID(ctx context.Context, id int32) ([]pgtype.Text, error) {
+	rows, err := q.db.Query(ctx, selectUserByID, id)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []sql.NullString
+	var items []pgtype.Text
 	for rows.Next() {
-		var first_name sql.NullString
+		var first_name pgtype.Text
 		if err := rows.Scan(&first_name); err != nil {
 			return nil, err
 		}
 		items = append(items, first_name)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -45,22 +43,19 @@ WHERE first_name = $1
    OR last_name = $1
 `
 
-func (q *Queries) SelectUserByName(ctx context.Context, name sql.NullString) ([]sql.NullString, error) {
-	rows, err := q.db.QueryContext(ctx, selectUserByName, name)
+func (q *Queries) SelectUserByName(ctx context.Context, name pgtype.Text) ([]pgtype.Text, error) {
+	rows, err := q.db.Query(ctx, selectUserByName, name)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []sql.NullString
+	var items []pgtype.Text
 	for rows.Next() {
-		var first_name sql.NullString
+		var first_name pgtype.Text
 		if err := rows.Scan(&first_name); err != nil {
 			return nil, err
 		}
 		items = append(items, first_name)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -73,22 +68,19 @@ SELECT first_name from
 users where ($1 = id OR  $1 = 0)
 `
 
-func (q *Queries) SelectUserQuestion(ctx context.Context, id int32) ([]sql.NullString, error) {
-	rows, err := q.db.QueryContext(ctx, selectUserQuestion, id)
+func (q *Queries) SelectUserQuestion(ctx context.Context, id int32) ([]pgtype.Text, error) {
+	rows, err := q.db.Query(ctx, selectUserQuestion, id)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []sql.NullString
+	var items []pgtype.Text
 	for rows.Next() {
-		var first_name sql.NullString
+		var first_name pgtype.Text
 		if err := rows.Scan(&first_name); err != nil {
 			return nil, err
 		}
 		items = append(items, first_name)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

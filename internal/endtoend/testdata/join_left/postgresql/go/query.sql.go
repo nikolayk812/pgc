@@ -7,10 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
-	"time"
 
-	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const allAuthors = `-- name: AllAuthors :many
@@ -23,14 +21,14 @@ FROM    authors a
 type AllAuthorsRow struct {
 	ID         int32
 	Name       string
-	ParentID   sql.NullInt32
-	ID_2       sql.NullInt32
-	Name_2     sql.NullString
-	ParentID_2 sql.NullInt32
+	ParentID   pgtype.Int4
+	ID_2       pgtype.Int4
+	Name_2     pgtype.Text
+	ParentID_2 pgtype.Int4
 }
 
 func (q *Queries) AllAuthors(ctx context.Context) ([]AllAuthorsRow, error) {
-	rows, err := q.db.QueryContext(ctx, allAuthors)
+	rows, err := q.db.Query(ctx, allAuthors)
 	if err != nil {
 		return nil, err
 	}
@@ -50,9 +48,6 @@ func (q *Queries) AllAuthors(ctx context.Context) ([]AllAuthorsRow, error) {
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -69,14 +64,14 @@ FROM    authors a
 type AllAuthorsAliasesRow struct {
 	ID         int32
 	Name       string
-	ParentID   sql.NullInt32
-	ID_2       sql.NullInt32
-	Name_2     sql.NullString
-	ParentID_2 sql.NullInt32
+	ParentID   pgtype.Int4
+	ID_2       pgtype.Int4
+	Name_2     pgtype.Text
+	ParentID_2 pgtype.Int4
 }
 
 func (q *Queries) AllAuthorsAliases(ctx context.Context) ([]AllAuthorsAliasesRow, error) {
-	rows, err := q.db.QueryContext(ctx, allAuthorsAliases)
+	rows, err := q.db.Query(ctx, allAuthorsAliases)
 	if err != nil {
 		return nil, err
 	}
@@ -96,9 +91,6 @@ func (q *Queries) AllAuthorsAliases(ctx context.Context) ([]AllAuthorsAliasesRow
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -115,14 +107,14 @@ FROM    authors a
 type AllAuthorsAliases2Row struct {
 	ID         int32
 	Name       string
-	ParentID   sql.NullInt32
-	ID_2       sql.NullInt32
-	Name_2     sql.NullString
-	ParentID_2 sql.NullInt32
+	ParentID   pgtype.Int4
+	ID_2       pgtype.Int4
+	Name_2     pgtype.Text
+	ParentID_2 pgtype.Int4
 }
 
 func (q *Queries) AllAuthorsAliases2(ctx context.Context) ([]AllAuthorsAliases2Row, error) {
-	rows, err := q.db.QueryContext(ctx, allAuthorsAliases2)
+	rows, err := q.db.Query(ctx, allAuthorsAliases2)
 	if err != nil {
 		return nil, err
 	}
@@ -142,9 +134,6 @@ func (q *Queries) AllAuthorsAliases2(ctx context.Context) ([]AllAuthorsAliases2R
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -161,14 +150,14 @@ FROM    authors
 type AllSuperAuthorsRow struct {
 	ID            int32
 	Name          string
-	ParentID      sql.NullInt32
-	SuperID       sql.NullInt32
-	SuperName     sql.NullString
-	SuperParentID sql.NullInt32
+	ParentID      pgtype.Int4
+	SuperID       pgtype.Int4
+	SuperName     pgtype.Text
+	SuperParentID pgtype.Int4
 }
 
 func (q *Queries) AllSuperAuthors(ctx context.Context) ([]AllSuperAuthorsRow, error) {
-	rows, err := q.db.QueryContext(ctx, allSuperAuthors)
+	rows, err := q.db.Query(ctx, allSuperAuthors)
 	if err != nil {
 		return nil, err
 	}
@@ -188,9 +177,6 @@ func (q *Queries) AllSuperAuthors(ctx context.Context) ([]AllSuperAuthorsRow, er
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -207,14 +193,14 @@ FROM    authors a
 type AllSuperAuthorsAliasesRow struct {
 	ID            int32
 	Name          string
-	ParentID      sql.NullInt32
-	SuperID       sql.NullInt32
-	SuperName     sql.NullString
-	SuperParentID sql.NullInt32
+	ParentID      pgtype.Int4
+	SuperID       pgtype.Int4
+	SuperName     pgtype.Text
+	SuperParentID pgtype.Int4
 }
 
 func (q *Queries) AllSuperAuthorsAliases(ctx context.Context) ([]AllSuperAuthorsAliasesRow, error) {
-	rows, err := q.db.QueryContext(ctx, allSuperAuthorsAliases)
+	rows, err := q.db.Query(ctx, allSuperAuthorsAliases)
 	if err != nil {
 		return nil, err
 	}
@@ -234,9 +220,6 @@ func (q *Queries) AllSuperAuthorsAliases(ctx context.Context) ([]AllSuperAuthors
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -253,14 +236,14 @@ FROM    authors a
 type AllSuperAuthorsAliases2Row struct {
 	ID            int32
 	Name          string
-	ParentID      sql.NullInt32
-	SuperID       sql.NullInt32
-	SuperName     sql.NullString
-	SuperParentID sql.NullInt32
+	ParentID      pgtype.Int4
+	SuperID       pgtype.Int4
+	SuperName     pgtype.Text
+	SuperParentID pgtype.Int4
 }
 
 func (q *Queries) AllSuperAuthorsAliases2(ctx context.Context) ([]AllSuperAuthorsAliases2Row, error) {
-	rows, err := q.db.QueryContext(ctx, allSuperAuthorsAliases2)
+	rows, err := q.db.Query(ctx, allSuperAuthorsAliases2)
 	if err != nil {
 		return nil, err
 	}
@@ -279,9 +262,6 @@ func (q *Queries) AllSuperAuthorsAliases2(ctx context.Context) ([]AllSuperAuthor
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -304,7 +284,7 @@ type GetMayorsRow struct {
 }
 
 func (q *Queries) GetMayors(ctx context.Context) ([]GetMayorsRow, error) {
-	rows, err := q.db.QueryContext(ctx, getMayors)
+	rows, err := q.db.Query(ctx, getMayors)
 	if err != nil {
 		return nil, err
 	}
@@ -316,9 +296,6 @@ func (q *Queries) GetMayors(ctx context.Context) ([]GetMayorsRow, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -337,11 +314,11 @@ LEFT JOIN mayors USING (mayor_id)
 
 type GetMayorsOptionalRow struct {
 	UserID   int32
-	FullName sql.NullString
+	FullName pgtype.Text
 }
 
 func (q *Queries) GetMayorsOptional(ctx context.Context) ([]GetMayorsOptionalRow, error) {
-	rows, err := q.db.QueryContext(ctx, getMayorsOptional)
+	rows, err := q.db.Query(ctx, getMayorsOptional)
 	if err != nil {
 		return nil, err
 	}
@@ -353,9 +330,6 @@ func (q *Queries) GetMayorsOptional(ctx context.Context) ([]GetMayorsOptionalRow
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -373,32 +347,32 @@ LIMIT   $2
 `
 
 type GetSuggestedUsersByIDParams struct {
-	UserID   uuid.UUID
+	UserID   pgtype.UUID
 	UserImit int32
 }
 
 type GetSuggestedUsersByIDRow struct {
-	UserID          uuid.UUID
+	UserID          pgtype.UUID
 	UserNickname    string
 	UserEmail       string
 	UserDisplayName string
-	UserPassword    sql.NullString
-	UserGoogleID    sql.NullString
-	UserAppleID     sql.NullString
+	UserPassword    pgtype.Text
+	UserGoogleID    pgtype.Text
+	UserAppleID     pgtype.Text
 	UserBio         string
-	UserCreatedAt   time.Time
-	UserAvatarID    uuid.NullUUID
-	MediaID         uuid.NullUUID
-	MediaCreatedAt  sql.NullTime
-	MediaHash       sql.NullString
-	MediaDirectory  sql.NullString
-	MediaAuthorID   uuid.NullUUID
-	MediaWidth      sql.NullInt32
-	MediaHeight     sql.NullInt32
+	UserCreatedAt   pgtype.Timestamp
+	UserAvatarID    pgtype.UUID
+	MediaID         pgtype.UUID
+	MediaCreatedAt  pgtype.Timestamp
+	MediaHash       pgtype.Text
+	MediaDirectory  pgtype.Text
+	MediaAuthorID   pgtype.UUID
+	MediaWidth      pgtype.Int4
+	MediaHeight     pgtype.Int4
 }
 
 func (q *Queries) GetSuggestedUsersByID(ctx context.Context, arg GetSuggestedUsersByIDParams) ([]GetSuggestedUsersByIDRow, error) {
-	rows, err := q.db.QueryContext(ctx, getSuggestedUsersByID, arg.UserID, arg.UserImit)
+	rows, err := q.db.Query(ctx, getSuggestedUsersByID, arg.UserID, arg.UserImit)
 	if err != nil {
 		return nil, err
 	}
@@ -428,9 +402,6 @@ func (q *Queries) GetSuggestedUsersByID(ctx context.Context, arg GetSuggestedUse
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

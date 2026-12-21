@@ -8,7 +8,7 @@ package override
 import (
 	"context"
 
-	t "github.com/jackc/pgtype"
+	t "github.com/jackc/pgx/v5/pgtype"
 )
 
 const test = `-- name: test :exec

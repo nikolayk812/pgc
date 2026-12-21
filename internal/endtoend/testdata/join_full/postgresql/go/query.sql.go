@@ -7,7 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const fullJoin = `-- name: FullJoin :many
@@ -18,13 +19,13 @@ WHERE f.id = $1
 `
 
 type FullJoinRow struct {
-	ID    sql.NullInt32
-	BarID sql.NullInt32
-	ID_2  sql.NullInt32
+	ID    pgtype.Int4
+	BarID pgtype.Int4
+	ID_2  pgtype.Int4
 }
 
 func (q *Queries) FullJoin(ctx context.Context, id int32) ([]FullJoinRow, error) {
-	rows, err := q.db.QueryContext(ctx, fullJoin, id)
+	rows, err := q.db.Query(ctx, fullJoin, id)
 	if err != nil {
 		return nil, err
 	}
@@ -36,9 +37,6 @@ func (q *Queries) FullJoin(ctx context.Context, id int32) ([]FullJoinRow, error)
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

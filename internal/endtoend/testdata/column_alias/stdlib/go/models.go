@@ -5,7 +5,7 @@
 package querytest
 
 import (
-	"time"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type User struct {
@@ -14,5 +14,5 @@ type User struct {
 	Lname     string
 	Email     string
 	EncPasswd string
-	CreatedAt time.Time
+	CreatedAt pgtype.Timestamptz
 }

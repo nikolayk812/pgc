@@ -7,7 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const starExpansion = `-- name: StarExpansion :many
@@ -15,19 +16,19 @@ SELECT a, b, "group", a, b, "group", foo.a, foo.b, foo."group" FROM foo
 `
 
 type StarExpansionRow struct {
-	A       sql.NullString
-	B       sql.NullString
-	Group   sql.NullString
-	A_2     sql.NullString
-	B_2     sql.NullString
-	Group_2 sql.NullString
-	A_3     sql.NullString
-	B_3     sql.NullString
-	Group_3 sql.NullString
+	A       pgtype.Text
+	B       pgtype.Text
+	Group   pgtype.Text
+	A_2     pgtype.Text
+	B_2     pgtype.Text
+	Group_2 pgtype.Text
+	A_3     pgtype.Text
+	B_3     pgtype.Text
+	Group_3 pgtype.Text
 }
 
 func (q *Queries) StarExpansion(ctx context.Context) ([]StarExpansionRow, error) {
-	rows, err := q.db.QueryContext(ctx, starExpansion)
+	rows, err := q.db.Query(ctx, starExpansion)
 	if err != nil {
 		return nil, err
 	}
@@ -50,9 +51,6 @@ func (q *Queries) StarExpansion(ctx context.Context) ([]StarExpansionRow, error)
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -63,22 +61,19 @@ const starExpansionAliasedSubquery = `-- name: StarExpansionAliasedSubquery :man
 SELECT (SELECT z FROM baz LIMIT 1) AS x FROM foo GROUP BY x
 `
 
-func (q *Queries) StarExpansionAliasedSubquery(ctx context.Context) ([]sql.NullString, error) {
-	rows, err := q.db.QueryContext(ctx, starExpansionAliasedSubquery)
+func (q *Queries) StarExpansionAliasedSubquery(ctx context.Context) ([]pgtype.Text, error) {
+	rows, err := q.db.Query(ctx, starExpansionAliasedSubquery)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []sql.NullString
+	var items []pgtype.Text
 	for rows.Next() {
-		var x sql.NullString
+		var x pgtype.Text
 		if err := rows.Scan(&x); err != nil {
 			return nil, err
 		}
 		items = append(items, x)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -91,7 +86,7 @@ WITH t AS (SELECT a, c FROM bar) SELECT a, c FROM t
 `
 
 func (q *Queries) StarExpansionCTE(ctx context.Context) ([]Bar, error) {
-	rows, err := q.db.QueryContext(ctx, starExpansionCTE)
+	rows, err := q.db.Query(ctx, starExpansionCTE)
 	if err != nil {
 		return nil, err
 	}
@@ -104,9 +99,6 @@ func (q *Queries) StarExpansionCTE(ctx context.Context) ([]Bar, error) {
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -118,15 +110,15 @@ SELECT foo.a, b, "group", bar.a, c FROM foo, bar
 `
 
 type StarExpansionJoinRow struct {
-	A     sql.NullString
-	B     sql.NullString
-	Group sql.NullString
-	A_2   sql.NullString
-	C     sql.NullString
+	A     pgtype.Text
+	B     pgtype.Text
+	Group pgtype.Text
+	A_2   pgtype.Text
+	C     pgtype.Text
 }
 
 func (q *Queries) StarExpansionJoin(ctx context.Context) ([]StarExpansionJoinRow, error) {
-	rows, err := q.db.QueryContext(ctx, starExpansionJoin)
+	rows, err := q.db.Query(ctx, starExpansionJoin)
 	if err != nil {
 		return nil, err
 	}
@@ -145,9 +137,6 @@ func (q *Queries) StarExpansionJoin(ctx context.Context) ([]StarExpansionJoinRow
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -159,12 +148,12 @@ INSERT INTO bar (a, c) VALUES ($1, $2) RETURNING a, c
 `
 
 type StarExpansionReturningParams struct {
-	A sql.NullString
-	C sql.NullString
+	A pgtype.Text
+	C pgtype.Text
 }
 
 func (q *Queries) StarExpansionReturning(ctx context.Context, arg StarExpansionReturningParams) (Bar, error) {
-	row := q.db.QueryRowContext(ctx, starExpansionReturning, arg.A, arg.C)
+	row := q.db.QueryRow(ctx, starExpansionReturning, arg.A, arg.C)
 	var i Bar
 	err := row.Scan(&i.A, &i.C)
 	return i, err
@@ -175,7 +164,7 @@ SELECT a, c FROM (SELECT a, c FROM bar) sub
 `
 
 func (q *Queries) StarExpansionSubquery(ctx context.Context) ([]Bar, error) {
-	rows, err := q.db.QueryContext(ctx, starExpansionSubquery)
+	rows, err := q.db.Query(ctx, starExpansionSubquery)
 	if err != nil {
 		return nil, err
 	}
@@ -188,9 +177,6 @@ func (q *Queries) StarExpansionSubquery(ctx context.Context) ([]Bar, error) {
 		}
 		items = append(items, i)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -202,7 +188,7 @@ SELECT t.a, t.b, t."group" FROM foo "t"
 `
 
 func (q *Queries) StarQuotedExpansion(ctx context.Context) ([]Foo, error) {
-	rows, err := q.db.QueryContext(ctx, starQuotedExpansion)
+	rows, err := q.db.Query(ctx, starQuotedExpansion)
 	if err != nil {
 		return nil, err
 	}
@@ -214,9 +200,6 @@ func (q *Queries) StarQuotedExpansion(ctx context.Context) ([]Foo, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

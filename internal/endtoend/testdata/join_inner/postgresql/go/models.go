@@ -5,14 +5,14 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Event struct {
-	ID sql.NullInt32
+	ID pgtype.Int4
 }
 
 type HandledEvent struct {
-	LastHandledID sql.NullInt32
-	Handler       sql.NullString
+	LastHandledID pgtype.Int4
+	Handler       pgtype.Text
 }

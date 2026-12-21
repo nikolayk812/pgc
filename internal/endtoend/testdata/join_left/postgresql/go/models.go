@@ -5,16 +5,13 @@
 package querytest
 
 import (
-	"database/sql"
-	"time"
-
-	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Author struct {
 	ID       int32
 	Name     string
-	ParentID sql.NullInt32
+	ParentID pgtype.Int4
 }
 
 type City struct {
@@ -28,11 +25,11 @@ type Mayor struct {
 }
 
 type Medium struct {
-	MediaID        uuid.UUID
-	MediaCreatedAt time.Time
+	MediaID        pgtype.UUID
+	MediaCreatedAt pgtype.Timestamp
 	MediaHash      string
 	MediaDirectory string
-	MediaAuthorID  uuid.UUID
+	MediaAuthorID  pgtype.UUID
 	MediaWidth     int32
 	MediaHeight    int32
 }
@@ -40,23 +37,23 @@ type Medium struct {
 type SuperAuthor struct {
 	SuperID       int32
 	SuperName     string
-	SuperParentID sql.NullInt32
+	SuperParentID pgtype.Int4
 }
 
 type User struct {
 	UserID int32
-	CityID sql.NullInt32
+	CityID pgtype.Int4
 }
 
 type Users2 struct {
-	UserID          uuid.UUID
+	UserID          pgtype.UUID
 	UserNickname    string
 	UserEmail       string
 	UserDisplayName string
-	UserPassword    sql.NullString
-	UserGoogleID    sql.NullString
-	UserAppleID     sql.NullString
+	UserPassword    pgtype.Text
+	UserGoogleID    pgtype.Text
+	UserAppleID     pgtype.Text
 	UserBio         string
-	UserCreatedAt   time.Time
-	UserAvatarID    uuid.NullUUID
+	UserCreatedAt   pgtype.Timestamp
+	UserAvatarID    pgtype.UUID
 }

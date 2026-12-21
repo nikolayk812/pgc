@@ -1,2 +1,2 @@
-# package 
-error generating code: invalid options: unknown SQL driver: github.com/unknown/driver
+# package db
+error generating code: invalid options: unknown SQL package: database/sql

@@ -5,7 +5,7 @@
 package override
 
 import (
-	t "github.com/jackc/pgtype"
+	t "github.com/jackc/pgx/v5/pgtype"
 )
 
 type Foo struct {

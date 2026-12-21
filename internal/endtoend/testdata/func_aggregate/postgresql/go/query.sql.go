@@ -15,7 +15,7 @@ from authors
 `
 
 func (q *Queries) Percentile(ctx context.Context) (any, error) {
-	row := q.db.QueryRowContext(ctx, percentile)
+	row := q.db.QueryRow(ctx, percentile)
 	var percentile_disc any
 	err := row.Scan(&percentile_disc)
 	return percentile_disc, err

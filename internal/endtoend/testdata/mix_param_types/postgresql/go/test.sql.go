@@ -20,7 +20,7 @@ type CountOneParams struct {
 }
 
 func (q *Queries) CountOne(ctx context.Context, arg CountOneParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, countOne, arg.Name, arg.ID, arg.Limit)
+	row := q.db.QueryRow(ctx, countOne, arg.Name, arg.ID, arg.Limit)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -37,7 +37,7 @@ type CountThreeParams struct {
 }
 
 func (q *Queries) CountThree(ctx context.Context, arg CountThreeParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, countThree, arg.Name, arg.ID, arg.Phone)
+	row := q.db.QueryRow(ctx, countThree, arg.Name, arg.ID, arg.Phone)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -53,7 +53,7 @@ type CountTwoParams struct {
 }
 
 func (q *Queries) CountTwo(ctx context.Context, arg CountTwoParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, countTwo, arg.ID, arg.Name)
+	row := q.db.QueryRow(ctx, countTwo, arg.ID, arg.Name)
 	var count int64
 	err := row.Scan(&count)
 	return count, err

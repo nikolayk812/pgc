@@ -5,10 +5,10 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Foo struct {
 	Bar      string
-	MaybeBar sql.NullString
+	MaybeBar pgtype.Text
 }

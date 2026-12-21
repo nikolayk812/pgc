@@ -21,7 +21,7 @@ type GetBarRow struct {
 }
 
 func (q *Queries) GetBar(ctx context.Context) ([]GetBarRow, error) {
-	rows, err := q.db.QueryContext(ctx, getBar)
+	rows, err := q.db.Query(ctx, getBar)
 	if err != nil {
 		return nil, err
 	}
@@ -33,9 +33,6 @@ func (q *Queries) GetBar(ctx context.Context) ([]GetBarRow, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

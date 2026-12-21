@@ -5,14 +5,13 @@
 package querytest
 
 import (
-	"database/sql"
-	"time"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Notice struct {
 	ID        int32
 	Cnt       int32
 	Status    string
-	NoticeAt  sql.NullTime
-	CreatedAt time.Time
+	NoticeAt  pgtype.Timestamp
+	CreatedAt pgtype.Timestamp
 }

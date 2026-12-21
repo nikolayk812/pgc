@@ -1,0 +1,32 @@
+{
+    "version": "2",
+    "sql": [
+        {
+            "engine": "postgresql",
+            "schema": "schema.sql",
+            "queries": "query.sql",
+            "gen": {
+                "go": {
+                    "package": "db",
+                    "out": "db",
+                    "emit_methods_with_db_argument": true,
+                    "emit_prepared_queries": true,
+                    "sql_driver": "github.com/lib/pq"
+                }
+            }
+        },
+        {
+            "engine": "postgresql",
+            "schema": "schema.sql",
+            "queries": "query.sql",
+            "gen": {
+                "go": {
+                    "package": "quiet",
+                    "out": "quiet",
+                    "emit_prepared_queries": false,
+                    "sql_driver": ""
+                }
+            }
+        }
+    ]
+}

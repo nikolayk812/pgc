@@ -7,29 +7,27 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const petsByName = `-- name: PetsByName :many
 SELECT name FROM pet WHERE name LIKE $1
 `
 
-func (q *Queries) PetsByName(ctx context.Context, name sql.NullString) ([]sql.NullString, error) {
-	rows, err := q.db.QueryContext(ctx, petsByName, name)
+func (q *Queries) PetsByName(ctx context.Context, name pgtype.Text) ([]pgtype.Text, error) {
+	rows, err := q.db.Query(ctx, petsByName, name)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []sql.NullString
+	var items []pgtype.Text
 	for rows.Next() {
-		var name sql.NullString
+		var name pgtype.Text
 		if err := rows.Scan(&name); err != nil {
 			return nil, err
 		}
 		items = append(items, name)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

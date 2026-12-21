@@ -11,7 +11,7 @@
       "overrides": [
         {
           "go_type": {
-            "import": "github.com/jackc/pgtype",
+            "import": "github.com/jackc/pgx/v5/pgtype",
             "type": "Text",
             "package": "t",
             "pointer": true

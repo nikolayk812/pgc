@@ -7,15 +7,16 @@ package querytest_strict
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const identOnNonNullable = `-- name: IdentOnNonNullable :many
 SELECT bar FROM foo WHERE bar = $1
 `
 
-func (q *Queries) IdentOnNonNullable(ctx context.Context, bar sql.NullString) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, identOnNonNullable, bar)
+func (q *Queries) IdentOnNonNullable(ctx context.Context, bar pgtype.Text) ([]string, error) {
+	rows, err := q.db.Query(ctx, identOnNonNullable, bar)
 	if err != nil {
 		return nil, err
 	}
@@ -27,9 +28,6 @@ func (q *Queries) IdentOnNonNullable(ctx context.Context, bar sql.NullString) ([
 			return nil, err
 		}
 		items = append(items, bar)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -41,22 +39,19 @@ const identOnNullable = `-- name: IdentOnNullable :many
 SELECT maybe_bar FROM foo WHERE maybe_bar = $1
 `
 
-func (q *Queries) IdentOnNullable(ctx context.Context, maybeBar sql.NullString) ([]sql.NullString, error) {
-	rows, err := q.db.QueryContext(ctx, identOnNullable, maybeBar)
+func (q *Queries) IdentOnNullable(ctx context.Context, maybeBar pgtype.Text) ([]pgtype.Text, error) {
+	rows, err := q.db.Query(ctx, identOnNullable, maybeBar)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []sql.NullString
+	var items []pgtype.Text
 	for rows.Next() {
-		var maybe_bar sql.NullString
+		var maybe_bar pgtype.Text
 		if err := rows.Scan(&maybe_bar); err != nil {
 			return nil, err
 		}
 		items = append(items, maybe_bar)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -68,8 +63,8 @@ const stringOnNonNullable = `-- name: StringOnNonNullable :many
 SELECT bar FROM foo WHERE bar = $1
 `
 
-func (q *Queries) StringOnNonNullable(ctx context.Context, bar sql.NullString) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, stringOnNonNullable, bar)
+func (q *Queries) StringOnNonNullable(ctx context.Context, bar pgtype.Text) ([]string, error) {
+	rows, err := q.db.Query(ctx, stringOnNonNullable, bar)
 	if err != nil {
 		return nil, err
 	}
@@ -82,9 +77,6 @@ func (q *Queries) StringOnNonNullable(ctx context.Context, bar sql.NullString) (
 		}
 		items = append(items, bar)
 	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -95,22 +87,19 @@ const stringOnNullable = `-- name: StringOnNullable :many
 SELECT maybe_bar FROM foo WHERE maybe_bar = $1
 `
 
-func (q *Queries) StringOnNullable(ctx context.Context, maybeBar sql.NullString) ([]sql.NullString, error) {
-	rows, err := q.db.QueryContext(ctx, stringOnNullable, maybeBar)
+func (q *Queries) StringOnNullable(ctx context.Context, maybeBar pgtype.Text) ([]pgtype.Text, error) {
+	rows, err := q.db.Query(ctx, stringOnNullable, maybeBar)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []sql.NullString
+	var items []pgtype.Text
 	for rows.Next() {
-		var maybe_bar sql.NullString
+		var maybe_bar pgtype.Text
 		if err := rows.Scan(&maybe_bar); err != nil {
 			return nil, err
 		}
 		items = append(items, maybe_bar)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

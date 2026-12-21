@@ -17,7 +17,7 @@ FROM
 `
 
 func (q *Queries) GetRestrictedId(ctx context.Context, id int64) (int64, error) {
-	row := q.db.QueryRowContext(ctx, getRestrictedId, id)
+	row := q.db.QueryRow(ctx, getRestrictedId, id)
 	var restricted_id int64
 	err := row.Scan(&restricted_id)
 	return restricted_id, err

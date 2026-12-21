@@ -97,7 +97,9 @@
                                         "type": "boolean"
                                     },
                                     "emit_prepared_queries": {
-                                        "type": "boolean"
+                                        "type": "boolean",
+                                        "deprecated": true,
+                                        "description": "Deprecated: has no effect, pgc generates pgx/v5 only. Remove it."
                                     },
                                     "emit_exact_table_names": {
                                         "type": "boolean"
@@ -217,10 +219,15 @@
                                     }
                                 },
                                 "sql_package": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "enum": [
+                                        "pgx/v5"
+                                    ]
                                 },
                                 "sql_driver": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "deprecated": true,
+                                    "description": "Deprecated: has no effect, pgc generates pgx/v5 only. Remove it."
                                 },
                                 "output_batch_file_name": {
                                     "type": "string"

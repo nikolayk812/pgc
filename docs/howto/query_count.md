@@ -20,12 +20,15 @@ package db
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type DBTX interface {
-	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
-	QueryRowContext(context.Context, string, ...any) *sql.Row
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
 }
 
 func New(db DBTX) *Queries {
@@ -40,11 +43,11 @@ const countAuthors = `-- name: CountAuthors :one
 SELECT count(*) FROM authors
 `
 
-func (q *Queries) CountAuthors(ctx context.Context) (int, error) {
-	row := q.db.QueryRowContext(ctx, countAuthors)
-	var i int
-	err := row.Scan(&i)
-	return i, err
+func (q *Queries) CountAuthors(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, countAuthors)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
 }
 
 const countAuthorsByTown = `-- name: CountAuthorsByTown :many
@@ -55,25 +58,22 @@ ORDER BY 1
 
 type CountAuthorsByTownRow struct {
 	Hometown string
-	Count    int
+	Count    int64
 }
 
 func (q *Queries) CountAuthorsByTown(ctx context.Context) ([]CountAuthorsByTownRow, error) {
-	rows, err := q.db.QueryContext(ctx, countAuthorsByTown)
+	rows, err := q.db.Query(ctx, countAuthorsByTown)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []CountAuthorsByTownRow{}
+	var items []CountAuthorsByTownRow
 	for rows.Next() {
 		var i CountAuthorsByTownRow
 		if err := rows.Scan(&i.Hometown, &i.Count); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

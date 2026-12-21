@@ -125,20 +125,8 @@ func (i *importer) dbImports() fileImports {
 		{Path: "context"},
 	}
 
-	sqlpkg := parseDriver(i.Options.SqlPackage)
-	switch sqlpkg {
-	case opts.SQLDriverPGXV4:
-		pkg = append(pkg, ImportSpec{Path: "github.com/jackc/pgconn"})
-		pkg = append(pkg, ImportSpec{Path: "github.com/jackc/pgx/v4"})
-	case opts.SQLDriverPGXV5:
-		pkg = append(pkg, ImportSpec{Path: "github.com/jackc/pgx/v5/pgconn"})
-		pkg = append(pkg, ImportSpec{Path: "github.com/jackc/pgx/v5"})
-	default:
-		std = append(std, ImportSpec{Path: "database/sql"})
-		if i.Options.EmitPreparedQueries {
-			std = append(std, ImportSpec{Path: "fmt"})
-		}
-	}
+	pkg = append(pkg, ImportSpec{Path: "github.com/jackc/pgx/v5/pgconn"})
+	pkg = append(pkg, ImportSpec{Path: "github.com/jackc/pgx/v5"})
 
 	sort.Slice(std, func(i, j int) bool { return std[i].Path < std[j].Path })
 	sort.Slice(pkg, func(i, j int) bool { return pkg[i].Path < pkg[j].Path })
@@ -157,13 +145,6 @@ var stdlibTypes = map[string]string{
 	"big.Rat":          "math/big",
 }
 
-var pqtypeTypes = map[string]struct{}{
-	"pqtype.CIDR":           {},
-	"pqtype.Inet":           {},
-	"pqtype.Macaddr":        {},
-	"pqtype.NullRawMessage": {},
-}
-
 func buildImports(options *opts.Options, engine string, queries []Query, uses func(string) bool) (map[string]struct{}, map[ImportSpec]struct{}) {
 	pkg := make(map[ImportSpec]struct{})
 	std := make(map[string]struct{})
@@ -172,17 +153,9 @@ func buildImports(options *opts.Options, engine string, queries []Query, uses fu
 		std["database/sql"] = struct{}{}
 	}
 
-	sqlpkg := parseDriver(options.SqlPackage)
 	for _, q := range queries {
 		if q.Cmd == metadata.CmdExecResult {
-			switch sqlpkg {
-			case opts.SQLDriverPGXV4:
-				pkg[ImportSpec{Path: "github.com/jackc/pgconn"}] = struct{}{}
-			case opts.SQLDriverPGXV5:
-				pkg[ImportSpec{Path: "github.com/jackc/pgx/v5/pgconn"}] = struct{}{}
-			default:
-				std["database/sql"] = struct{}{}
-			}
+			pkg[ImportSpec{Path: "github.com/jackc/pgx/v5/pgconn"}] = struct{}{}
 		}
 	}
 
@@ -193,18 +166,7 @@ func buildImports(options *opts.Options, engine string, queries []Query, uses fu
 	}
 
 	if uses("pgtype.") {
-		if sqlpkg == opts.SQLDriverPGXV5 {
-			pkg[ImportSpec{Path: "github.com/jackc/pgx/v5/pgtype"}] = struct{}{}
-		} else {
-			pkg[ImportSpec{Path: "github.com/jackc/pgtype"}] = struct{}{}
-		}
-	}
-
-	for typeName := range pqtypeTypes {
-		if uses(typeName) {
-			pkg[ImportSpec{Path: "github.com/sqlc-dev/pqtype"}] = struct{}{}
-			break
-		}
+		pkg[ImportSpec{Path: "github.com/jackc/pgx/v5/pgtype"}] = struct{}{}
 	}
 
 	overrideTypes := map[string]string{}
@@ -216,18 +178,6 @@ func buildImports(options *opts.Options, engine string, queries []Query, uses fu
 		overrideTypes[o.GoType.TypeName] = o.GoType.ImportPath
 	}
 
-	_, overrideNullTime := overrideTypes["pq.NullTime"]
-	if uses("pq.NullTime") && !overrideNullTime {
-		pkg[ImportSpec{Path: "github.com/lib/pq"}] = struct{}{}
-	}
-	_, overrideUUID := overrideTypes["uuid.UUID"]
-	if uses("uuid.UUID") && !overrideUUID {
-		pkg[ImportSpec{Path: "github.com/google/uuid"}] = struct{}{}
-	}
-	_, overrideNullUUID := overrideTypes["uuid.NullUUID"]
-	if uses("uuid.NullUUID") && !overrideNullUUID {
-		pkg[ImportSpec{Path: "github.com/google/uuid"}] = struct{}{}
-	}
 	_, overrideVector := overrideTypes["pgvector.Vector"]
 	if uses("pgvector.Vector") && !overrideVector {
 		pkg[ImportSpec{Path: "github.com/pgvector/pgvector-go"}] = struct{}{}
@@ -358,53 +308,6 @@ func (i *importer) queryImports(filename string) fileImports {
 		return false
 	})
 
-	sliceScan := func() bool {
-		for _, q := range gq {
-			if q.hasRetType() {
-				if q.Ret.IsStruct() {
-					for _, f := range q.Ret.Struct.Fields {
-						if strings.HasPrefix(f.Type, "[]") && f.Type != "[]byte" {
-							return true
-						}
-						for _, embed := range f.EmbedFields {
-							if strings.HasPrefix(embed.Type, "[]") && embed.Type != "[]byte" {
-								return true
-							}
-						}
-					}
-				} else {
-					if strings.HasPrefix(q.Ret.Type(), "[]") && q.Ret.Type() != "[]byte" {
-						return true
-					}
-				}
-			}
-			if !q.Arg.isEmpty() {
-				if q.Arg.IsStruct() {
-					for _, f := range q.Arg.Struct.Fields {
-						if strings.HasPrefix(f.Type, "[]") && f.Type != "[]byte" && !f.HasSqlcSlice() {
-							return true
-						}
-					}
-				} else {
-					if strings.HasPrefix(q.Arg.Type(), "[]") && q.Arg.Type() != "[]byte" && !q.Arg.HasSqlcSlices() {
-						return true
-					}
-				}
-			}
-		}
-		return false
-	}
-
-	// Search for sqlc.slice() calls
-	sqlcSliceScan := func() bool {
-		for _, q := range gq {
-			if q.Arg.HasSqlcSlices() {
-				return true
-			}
-		}
-		return false
-	}
-
 	// A query bound by name passes sql.Named arguments.
 	for _, q := range gq {
 		if q.Arg.NamedArgs && !q.Arg.isEmpty() {
@@ -414,14 +317,6 @@ func (i *importer) queryImports(filename string) fileImports {
 
 	if anyNonCopyFrom {
 		std["context"] = struct{}{}
-	}
-
-	sqlpkg := parseDriver(i.Options.SqlPackage)
-	if sqlcSliceScan() && !sqlpkg.IsPGX() {
-		std["strings"] = struct{}{}
-	}
-	if sliceScan() && usesPqArrays(i.Engine, sqlpkg) {
-		pkg[ImportSpec{Path: "github.com/lib/pq"}] = struct{}{}
 	}
 
 	if i.Options.WrapErrors {
@@ -455,13 +350,6 @@ func (i *importer) copyfromImports() fileImports {
 	})
 
 	std["context"] = struct{}{}
-	if i.Options.SqlDriver == opts.SQLDriverGoSQLDriverMySQL {
-		std["io"] = struct{}{}
-		std["fmt"] = struct{}{}
-		std["sync/atomic"] = struct{}{}
-		pkg[ImportSpec{Path: "github.com/go-sql-driver/mysql"}] = struct{}{}
-		pkg[ImportSpec{Path: "github.com/hexon/mysqltsv"}] = struct{}{}
-	}
 
 	return sortedImports(std, pkg)
 }
@@ -505,13 +393,7 @@ func (i *importer) batchImports() fileImports {
 
 	std["context"] = struct{}{}
 	std["errors"] = struct{}{}
-	sqlpkg := parseDriver(i.Options.SqlPackage)
-	switch sqlpkg {
-	case opts.SQLDriverPGXV4:
-		pkg[ImportSpec{Path: "github.com/jackc/pgx/v4"}] = struct{}{}
-	case opts.SQLDriverPGXV5:
-		pkg[ImportSpec{Path: "github.com/jackc/pgx/v5"}] = struct{}{}
-	}
+	pkg[ImportSpec{Path: "github.com/jackc/pgx/v5"}] = struct{}{}
 
 	return sortedImports(std, pkg)
 }

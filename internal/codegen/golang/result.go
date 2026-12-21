@@ -223,14 +223,12 @@ func buildQueries(req *plugin.GenerateRequest, options *opts.Options, enums []En
 		gq := Query{
 			Cmd:          query.Cmd,
 			ConstantName: constantName,
-			FieldName:    sdk.LowerTitle(query.Name) + "Stmt",
 			MethodName:   query.Name,
 			SourceName:   query.Filename,
 			SQL:          query.Text,
 			Comments:     comments,
 			Table:        query.InsertIntoTable,
 		}
-		sqlpkg := parseDriver(options.SqlPackage)
 
 		qpl := int(*options.QueryParameterLimit)
 
@@ -243,11 +241,8 @@ func buildQueries(req *plugin.GenerateRequest, options *opts.Options, enums []En
 				DBName:         p.Column.GetName(),
 				ParamName:      p.Name,
 				Typ:            qualifyType(goParamType(req, options, p.Column), models, qualifier),
-				SQLDriver:      sqlpkg,
-				Engine:         req.Settings.Engine,
 				NamedArgs:      namedArgs,
 				ModelQualifier: qualifier,
-				Column:         p.Column,
 			}
 		} else if len(query.Params) >= 1 {
 			var cols []goColumn
@@ -266,8 +261,6 @@ func buildQueries(req *plugin.GenerateRequest, options *opts.Options, enums []En
 				Emit:           true,
 				Name:           "arg",
 				Struct:         s,
-				SQLDriver:      sqlpkg,
-				Engine:         req.Settings.Engine,
 				NamedArgs:      namedArgs,
 				EmitPointer:    options.EmitParamsStructPointers,
 				ModelQualifier: qualifier,
@@ -306,8 +299,6 @@ func buildQueries(req *plugin.GenerateRequest, options *opts.Options, enums []En
 				Name:           retName,
 				DBName:         name,
 				Typ:            qualifyType(goType(req, options, c), models, qualifier),
-				SQLDriver:      sqlpkg,
-				Engine:         req.Settings.Engine,
 				ModelQualifier: qualifier,
 			}
 		} else if putOutColumns(query) {
@@ -354,8 +345,6 @@ func buildQueries(req *plugin.GenerateRequest, options *opts.Options, enums []En
 				Emit:           emit,
 				Name:           "i",
 				Struct:         gs,
-				SQLDriver:      sqlpkg,
-				Engine:         req.Settings.Engine,
 				EmitPointer:    options.EmitResultStructPointers,
 				ModelQualifier: qualifier,
 			}

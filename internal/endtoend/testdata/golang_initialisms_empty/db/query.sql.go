@@ -7,29 +7,27 @@ package db
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const selectFoo = `-- name: SelectFoo :many
 SELECT bar_id FROM foo
 `
 
-func (q *Queries) SelectFoo(ctx context.Context) ([]sql.NullString, error) {
-	rows, err := q.db.QueryContext(ctx, selectFoo)
+func (q *Queries) SelectFoo(ctx context.Context) ([]pgtype.Text, error) {
+	rows, err := q.db.Query(ctx, selectFoo)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []sql.NullString
+	var items []pgtype.Text
 	for rows.Next() {
-		var bar_id sql.NullString
+		var bar_id pgtype.Text
 		if err := rows.Scan(&bar_id); err != nil {
 			return nil, err
 		}
 		items = append(items, bar_id)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

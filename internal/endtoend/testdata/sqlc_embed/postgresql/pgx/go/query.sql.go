@@ -7,7 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const duplicate = `-- name: Duplicate :one
@@ -91,10 +92,10 @@ SELECT users.id, users.name, users.age, id, name, age FROM users
 `
 
 type WithAsteriskRow struct {
-	User User          `db:"user" json:"user"`
-	ID   int32         `db:"id" json:"id"`
-	Name string        `db:"name" json:"name"`
-	Age  sql.NullInt32 `db:"age" json:"age"`
+	User User        `db:"user" json:"user"`
+	ID   int32       `db:"id" json:"id"`
+	Name string      `db:"name" json:"name"`
+	Age  pgtype.Int4 `db:"age" json:"age"`
 }
 
 func (q *Queries) WithAsterisk(ctx context.Context) (WithAsteriskRow, error) {

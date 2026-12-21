@@ -23,7 +23,7 @@ type ListAuthorsParams struct {
 }
 
 func (q *Queries) ListAuthors(ctx context.Context, arg ListAuthorsParams) (Author, error) {
-	row := q.db.QueryRowContext(ctx, listAuthors, arg.Email, arg.Username)
+	row := q.db.QueryRow(ctx, listAuthors, arg.Email, arg.Username)
 	var i Author
 	err := row.Scan(
 		&i.ID,

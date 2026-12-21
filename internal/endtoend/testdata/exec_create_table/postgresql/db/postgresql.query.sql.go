@@ -14,6 +14,6 @@ CREATE TABLE test (id INTEGER NOT NULL)
 `
 
 func (q *Queries) CreateTable(ctx context.Context) error {
-	_, err := q.db.ExecContext(ctx, createTable)
+	_, err := q.db.Exec(ctx, createTable)
 	return err
 }

@@ -7,9 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
 
-	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const findAccount = `-- name: FindAccount :one
@@ -25,13 +24,13 @@ WHERE
 `
 
 type FindAccountRow struct {
-	ID    uuid.UUID `sometagtype:"some_value"`
-	State sql.NullString
-	Name  sql.NullString
+	ID    pgtype.UUID `sometagtype:"some_value"`
+	State pgtype.Text
+	Name  pgtype.Text
 }
 
-func (q *Queries) FindAccount(ctx context.Context, accountID uuid.UUID) (FindAccountRow, error) {
-	row := q.db.QueryRowContext(ctx, findAccount, accountID)
+func (q *Queries) FindAccount(ctx context.Context, accountID pgtype.UUID) (FindAccountRow, error) {
+	row := q.db.QueryRow(ctx, findAccount, accountID)
 	var i FindAccountRow
 	err := row.Scan(&i.ID, &i.State, &i.Name)
 	return i, err

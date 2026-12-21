@@ -5,15 +5,15 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Bar struct {
 	A     int32
-	Alias sql.NullString
+	Alias pgtype.Text
 }
 
 type Foo struct {
 	A    int32
-	Name sql.NullString
+	Name pgtype.Text
 }

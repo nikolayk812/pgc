@@ -7,8 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
-	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const listAuthors = `-- name: ListAuthors :many
@@ -17,7 +17,7 @@ FROM     authors
 `
 
 func (q *Queries) ListAuthors(ctx context.Context) ([]Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthors)
+	rows, err := q.db.Query(ctx, listAuthors)
 	if err != nil {
 		return nil, err
 	}
@@ -29,9 +29,6 @@ func (q *Queries) ListAuthors(ctx context.Context) ([]Author, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -45,7 +42,7 @@ FROM     authors
 `
 
 func (q *Queries) ListAuthorsIdenticalAlias(ctx context.Context) ([]Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthorsIdenticalAlias)
+	rows, err := q.db.Query(ctx, listAuthorsIdenticalAlias)
 	if err != nil {
 		return nil, err
 	}
@@ -57,9 +54,6 @@ func (q *Queries) ListAuthorsIdenticalAlias(ctx context.Context) ([]Author, erro
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -76,13 +70,13 @@ ORDER BY bucket DESC
 `
 
 type ListMetricsRow struct {
-	Bucket   time.Time
-	CityName sql.NullString
+	Bucket   pgtype.Timestamp
+	CityName pgtype.Text
 	Avg      float64
 }
 
 func (q *Queries) ListMetrics(ctx context.Context) ([]ListMetricsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listMetrics)
+	rows, err := q.db.Query(ctx, listMetrics)
 	if err != nil {
 		return nil, err
 	}
@@ -94,9 +88,6 @@ func (q *Queries) ListMetrics(ctx context.Context) ([]ListMetricsRow, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

@@ -5,7 +5,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/nikolayk812/pgc/internal/codegen/golang/opts"
 	"github.com/nikolayk812/pgc/internal/metadata"
 	"github.com/nikolayk812/pgc/internal/plugin"
 )
@@ -18,8 +17,6 @@ type QueryValue struct {
 	ParamName   string // The name of the placeholder a parameter is bound by, when the query names it. Only set if Struct==nil.
 	Struct      *Struct
 	Typ         string
-	SQLDriver   opts.SQLDriver
-	Engine      string
 
 	// NamedArgs is set when the query's placeholders name their parameters,
 	// as SQL Server's and Spanner's @name and ClickHouse's {name:Type} do,
@@ -29,10 +26,6 @@ type QueryValue struct {
 	// ModelQualifier prefixes references to model types when the models file
 	// lives in a different Go package (e.g. "model."). Empty otherwise.
 	ModelQualifier string
-
-	// Column is kept so late in the generation process around to differentiate
-	// between mysql slices and pg arrays
-	Column *plugin.Column
 }
 
 func (v QueryValue) EmitStruct() bool {
@@ -128,26 +121,6 @@ func (v *QueryValue) ReturnName() string {
 	return escape(v.Name)
 }
 
-func (v QueryValue) UniqueFields() []Field {
-	seen := map[string]struct{}{}
-	fields := make([]Field, 0, len(v.Struct.Fields))
-
-	for _, field := range v.Struct.Fields {
-		if _, found := seen[field.Name]; found {
-			continue
-		}
-		seen[field.Name] = struct{}{}
-		fields = append(fields, field)
-	}
-
-	return fields
-}
-
-// pqArrays reports whether the value's slices go through pq.Array.
-func (v QueryValue) pqArrays() bool {
-	return usesPqArrays(v.Engine, v.SQLDriver)
-}
-
 // namedArg is the argument expr passed for the parameter the query names
 // name, wrapped in sql.Named when the query's placeholders are named.
 func (v QueryValue) namedArg(name, expr string) string {
@@ -163,18 +136,10 @@ func (v QueryValue) Params() string {
 	}
 	var out []string
 	if v.Struct == nil {
-		if !v.Column.IsSqlcSlice && strings.HasPrefix(v.Typ, "[]") && v.Typ != "[]byte" && v.pqArrays() {
-			out = append(out, "pq.Array("+escape(v.Name)+")")
-		} else {
-			out = append(out, v.namedArg(v.ParamName, escape(v.Name)))
-		}
+		out = append(out, v.namedArg(v.ParamName, escape(v.Name)))
 	} else {
 		for _, f := range v.Struct.Fields {
-			if !f.HasSqlcSlice() && strings.HasPrefix(f.Type, "[]") && f.Type != "[]byte" && v.pqArrays() {
-				out = append(out, "pq.Array("+escape(v.VariableForField(f))+")")
-			} else {
-				out = append(out, v.namedArg(f.ParamName, escape(v.VariableForField(f))))
-			}
+			out = append(out, v.namedArg(f.ParamName, escape(v.VariableForField(f))))
 		}
 	}
 	if len(out) <= 3 {
@@ -210,48 +175,22 @@ func (v QueryValue) ColumnNamesAsGoSlice() string {
 	return "[]string{" + strings.Join(escapedNames, ", ") + "}"
 }
 
-// When true, we have to build the arguments to q.db.QueryContext in addition to
-// munging the SQL
-func (v QueryValue) HasSqlcSlices() bool {
-	if v.Struct == nil {
-		return v.Column != nil && v.Column.IsSqlcSlice
-	}
-	for _, v := range v.Struct.Fields {
-		if v.Column.IsSqlcSlice {
-			return true
-		}
-	}
-	return false
-}
-
 func (v QueryValue) Scan() string {
 	var out []string
 	if v.Struct == nil {
-		if strings.HasPrefix(v.Typ, "[]") && v.Typ != "[]byte" && v.pqArrays() {
-			out = append(out, "pq.Array(&"+v.Name+")")
-		} else {
-			out = append(out, "&"+v.Name)
-		}
+		out = append(out, "&"+v.Name)
 	} else {
 		for _, f := range v.Struct.Fields {
 
 			// append any embedded fields
 			if len(f.EmbedFields) > 0 {
 				for _, embed := range f.EmbedFields {
-					if strings.HasPrefix(embed.Type, "[]") && embed.Type != "[]byte" && v.pqArrays() {
-						out = append(out, "pq.Array(&"+v.Name+"."+f.Name+"."+embed.Name+")")
-					} else {
-						out = append(out, "&"+v.Name+"."+f.Name+"."+embed.Name)
-					}
+					out = append(out, "&"+v.Name+"."+f.Name+"."+embed.Name)
 				}
 				continue
 			}
 
-			if strings.HasPrefix(f.Type, "[]") && f.Type != "[]byte" && v.pqArrays() {
-				out = append(out, "pq.Array(&"+v.Name+"."+f.Name+")")
-			} else {
-				out = append(out, "&"+v.Name+"."+f.Name)
-			}
+			out = append(out, "&"+v.Name+"."+f.Name)
 		}
 	}
 	if len(out) <= 3 {
@@ -259,23 +198,6 @@ func (v QueryValue) Scan() string {
 	}
 	out = append(out, "")
 	return "\n" + strings.Join(out, ",\n")
-}
-
-// Deprecated: This method does not respect the Emit field set on the
-// QueryValue. It's used by the go-sql-driver-mysql/copyfromCopy.tmpl and should
-// not be used other places.
-func (v QueryValue) CopyFromMySQLFields() []Field {
-	// fmt.Printf("%#v\n", v)
-	if v.Struct != nil {
-		return v.Struct.Fields
-	}
-	return []Field{
-		{
-			Name:   v.Name,
-			DBName: v.DBName,
-			Type:   v.Typ,
-		},
-	}
 }
 
 func (v QueryValue) VariableForField(f Field) string {
@@ -293,7 +215,6 @@ type Query struct {
 	Cmd          string
 	Comments     []string
 	MethodName   string
-	FieldName    string
 	ConstantName string
 	SQL          string
 	SourceName   string
@@ -317,14 +238,4 @@ func (q Query) TableIdentifierAsGoSlice() string {
 		}
 	}
 	return "[]string{" + strings.Join(escapedNames, ", ") + "}"
-}
-
-func (q Query) TableIdentifierForMySQL() string {
-	escapedNames := make([]string, 0, 3)
-	for _, p := range []string{q.Table.Catalog, q.Table.Schema, q.Table.Name} {
-		if p != "" {
-			escapedNames = append(escapedNames, fmt.Sprintf("`%s`", p))
-		}
-	}
-	return strings.Join(escapedNames, ".")
 }

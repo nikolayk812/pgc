@@ -14,7 +14,7 @@ SELECT id FROM foo
 `
 
 func (q *Queries) GetAll(ctx context.Context) ([]int32, error) {
-	rows, err := q.db.QueryContext(ctx, getAll)
+	rows, err := q.db.Query(ctx, getAll)
 	if err != nil {
 		return nil, err
 	}
@@ -26,9 +26,6 @@ func (q *Queries) GetAll(ctx context.Context) ([]int32, error) {
 			return nil, err
 		}
 		items = append(items, id)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

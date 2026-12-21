@@ -30,7 +30,7 @@ type v1PackageSettings struct {
 	EmitJSONTags                 bool              `json:"emit_json_tags" yaml:"emit_json_tags"`
 	JsonTagsIDUppercase          bool              `json:"json_tags_id_uppercase" yaml:"json_tags_id_uppercase"`
 	EmitDBTags                   bool              `json:"emit_db_tags" yaml:"emit_db_tags"`
-	EmitPreparedQueries          bool              `json:"emit_prepared_queries" yaml:"emit_prepared_queries"`
+	EmitPreparedQueries          bool              `json:"emit_prepared_queries" yaml:"emit_prepared_queries"` // Deprecated: has no effect; pgc generates pgx/v5 only.
 	EmitExactTableNames          bool              `json:"emit_exact_table_names,omitempty" yaml:"emit_exact_table_names"`
 	EmitEmptySlices              bool              `json:"emit_empty_slices,omitempty" yaml:"emit_empty_slices"`
 	EmitExportedQueries          bool              `json:"emit_exported_queries,omitempty" yaml:"emit_exported_queries"`
@@ -44,7 +44,7 @@ type v1PackageSettings struct {
 	EmitSqlAsComment             bool              `json:"emit_sql_as_comment,omitempty" yaml:"emit_sql_as_comment"`
 	JSONTagsCaseStyle            string            `json:"json_tags_case_style,omitempty" yaml:"json_tags_case_style"`
 	SQLPackage                   string            `json:"sql_package" yaml:"sql_package"`
-	SQLDriver                    string            `json:"sql_driver" yaml:"sql_driver"`
+	SQLDriver                    string            `json:"sql_driver" yaml:"sql_driver"` // Deprecated: has no effect; pgc generates pgx/v5 only.
 	Overrides                    []golang.Override `json:"overrides" yaml:"overrides"`
 	OutputBatchFileName          string            `json:"output_batch_file_name,omitempty" yaml:"output_batch_file_name"`
 	OutputDBFileName             string            `json:"output_db_file_name,omitempty" yaml:"output_db_file_name"`

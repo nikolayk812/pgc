@@ -86,8 +86,8 @@ The following code is generated:
 
 ```go
 type UpdateAuthorParams struct {
-	Name sql.NullString
-	Bio  sql.NullString
+	Name pgtype.Text
+	Bio  pgtype.Text
 	ID   int64
 }
 ```

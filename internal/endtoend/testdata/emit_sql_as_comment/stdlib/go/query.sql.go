@@ -21,7 +21,7 @@ SELECT id FROM (
 //	  SELECT id FROM bar
 //	) bar
 func (q *Queries) ListBar(ctx context.Context) ([]int32, error) {
-	rows, err := q.db.QueryContext(ctx, listBar)
+	rows, err := q.db.Query(ctx, listBar)
 	if err != nil {
 		return nil, err
 	}
@@ -33,9 +33,6 @@ func (q *Queries) ListBar(ctx context.Context) ([]int32, error) {
 			return nil, err
 		}
 		items = append(items, id)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -51,6 +48,6 @@ DELETE FROM bar WHERE id = $1
 //
 //	DELETE FROM bar WHERE id = $1
 func (q *Queries) RemoveBar(ctx context.Context, id int32) error {
-	_, err := q.db.ExecContext(ctx, removeBar, id)
+	_, err := q.db.Exec(ctx, removeBar, id)
 	return err
 }

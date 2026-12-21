@@ -98,13 +98,13 @@ The `gen` mapping supports the following keys:
 - `out`:
   - Output directory for generated code.
 - `sql_package`:
-  - Either `pgx/v4`, `pgx/v5` or `database/sql`. Defaults to `database/sql`.
+  - Only `pgx/v5` is supported, and it is the default.
 - `sql_driver`:
-  - Either `github.com/jackc/pgx/v4`, `github.com/jackc/pgx/v5`, `github.com/lib/pq` or `github.com/go-sql-driver/mysql`. No defaults. Required if query annotation `:copyfrom` is used.
+  - Deprecated. Accepted for compatibility with sqlc configs and has no effect: pgc generates `pgx/v5` only. sqlc prints a warning when it is not empty; remove it.
 - `emit_db_tags`:
   - If true, add DB tags to generated structs. Defaults to `false`.
 - `emit_prepared_queries`:
-  - If true, include support for prepared queries. Defaults to `false`.
+  - Deprecated. Accepted for compatibility with sqlc configs and has no effect: pgc generates `pgx/v5` only. sqlc prints a warning when it is `true`; remove it.
 - `emit_interface`:
   - If true, output a `Querier` interface in the generated package. Defaults to `false`.
 - `emit_exact_table_names`:
@@ -122,9 +122,9 @@ The `gen` mapping supports the following keys:
 - `emit_methods_with_db_argument`:
   - If true, generated methods will accept a DBTX argument instead of storing a DBTX on the `*Queries` struct. Defaults to `false`.
 - `emit_pointers_for_null_types`:
-  - If true, generated types for nullable columns are emitted as pointers (ie. `*string`) instead of `database/sql` null types (ie. `NullString`). Currently only supported for PostgreSQL if `sql_package` is `pgx/v4` or `pgx/v5`, and for SQLite. Defaults to `false`. Nullable enum columns also follow this setting unless `emit_pointers_for_null_enum_types` is set.
+  - If true, generated types for nullable columns are emitted as pointers (ie. `*string`) instead of `pgtype` types (ie. `pgtype.Text`). Defaults to `false`. Nullable enum columns also follow this setting unless `emit_pointers_for_null_enum_types` is set.
 - `emit_pointers_for_null_enum_types`:
-  - Overrides `emit_pointers_for_null_types` for nullable enum columns only. When `true`, nullable enum columns are emitted as pointers (ie. `*UserRole`). When `false`, nullable enum columns use the generated `NullUserRole` wrapper struct even if `emit_pointers_for_null_types` is true. Set this to `false` to keep the pre-v1.31 behavior when upgrading. Only applies to PostgreSQL with `sql_package` `pgx/v4` or `pgx/v5`.
+  - Overrides `emit_pointers_for_null_types` for nullable enum columns only. When `true`, nullable enum columns are emitted as pointers (ie. `*UserRole`). When `false`, nullable enum columns use the generated `NullUserRole` wrapper struct even if `emit_pointers_for_null_types` is true. Set this to `false` to keep the pre-v1.31 behavior when upgrading.
 - `emit_enum_valid_method`:
   - If true, generate a Valid method on enum types,
     indicating whether a string is a valid enum value.
@@ -284,7 +284,6 @@ packages:
     schema: "./sql/schema/"
     engine: "postgresql"
     emit_db_tags: false
-    emit_prepared_queries: true
     emit_interface: false
     emit_exact_table_names: false
     emit_empty_slices: false
@@ -322,13 +321,15 @@ Each mapping in the `packages` collection has the following keys:
 - `engine`:
   - Either `postgresql` or `mysql`. Defaults to `postgresql`.
 - `sql_package`:
-  - Either `pgx/v4`, `pgx/v5` or `database/sql`. Defaults to `database/sql`.
+  - Only `pgx/v5` is supported, and it is the default.
+- `sql_driver`:
+  - Deprecated. Accepted for compatibility with sqlc configs and has no effect: pgc generates `pgx/v5` only. sqlc prints a warning when it is not empty; remove it.
 - `overrides`:
   - A list of type override configurations. See the [Overriding types](../howto/overrides.md) guide for details.
 - `emit_db_tags`:
   - If true, add DB tags to generated structs. Defaults to `false`.
 - `emit_prepared_queries`:
-  - If true, include support for prepared queries. Defaults to `false`.
+  - Deprecated. Accepted for compatibility with sqlc configs and has no effect: pgc generates `pgx/v5` only. sqlc prints a warning when it is `true`; remove it.
 - `emit_interface`:
   - If true, output a `Querier` interface in the generated package. Defaults to `false`.
 - `emit_exact_table_names`:
@@ -346,9 +347,9 @@ Each mapping in the `packages` collection has the following keys:
 - `emit_methods_with_db_argument`:
   - If true, generated methods will accept a DBTX argument instead of storing a DBTX on the `*Queries` struct. Defaults to `false`.
 - `emit_pointers_for_null_types`:
-  - If true and `sql_package` is set to `pgx/v4` or `pgx/v5`, generated types for nullable columns are emitted as pointers (ie. `*string`) instead of `database/sql` null types (ie. `NullString`). Defaults to `false`. Nullable enum columns also follow this setting unless `emit_pointers_for_null_enum_types` is set.
+  - If true, generated types for nullable columns are emitted as pointers (ie. `*string`) instead of `pgtype` types (ie. `pgtype.Text`). Defaults to `false`. Nullable enum columns also follow this setting unless `emit_pointers_for_null_enum_types` is set.
 - `emit_pointers_for_null_enum_types`:
-  - Overrides `emit_pointers_for_null_types` for nullable enum columns only. When `true`, nullable enum columns are emitted as pointers (ie. `*UserRole`). When `false`, nullable enum columns use the generated `NullUserRole` wrapper struct even if `emit_pointers_for_null_types` is true. Set this to `false` to keep the pre-v1.31 behavior when upgrading. Only applies to PostgreSQL with `sql_package` `pgx/v4` or `pgx/v5`.
+  - Overrides `emit_pointers_for_null_types` for nullable enum columns only. When `true`, nullable enum columns are emitted as pointers (ie. `*UserRole`). When `false`, nullable enum columns use the generated `NullUserRole` wrapper struct even if `emit_pointers_for_null_types` is true. Set this to `false` to keep the pre-v1.31 behavior when upgrading.
 - `emit_enum_valid_method`:
   - If true, generate a Valid method on enum types,
     indicating whether a string is a valid enum value.

@@ -5,9 +5,10 @@
 package db
 
 import (
-	"database/sql"
 	"database/sql/driver"
 	"fmt"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type JobPostLocationType string
@@ -57,5 +58,5 @@ type Author struct {
 	ID   int64                   `json:"id"`
 	Type NullJobPostLocationType `json:"type"`
 	Name string                  `json:"name"`
-	Bio  sql.NullString          `json:"bio"`
+	Bio  pgtype.Text             `json:"bio"`
 }

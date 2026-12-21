@@ -28,14 +28,15 @@ package tutorial
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type DBTX interface {
-	ExecContext(context.Context, string, ...any) (sql.Result, error)
-	PrepareContext(context.Context, string) (*sql.Stmt, error)
-	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
-	QueryRowContext(context.Context, string, ...any) *sql.Row
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
 }
 
 func New(db DBTX) *Queries {
@@ -46,38 +47,16 @@ type Queries struct {
 	db DBTX
 }
 
-func (q *Queries) WithTx(tx *sql.Tx) *Queries {
+func (q *Queries) WithTx(tx pgx.Tx) *Queries {
 	return &Queries{
 		db: tx,
 	}
 }
-
 ```
 
 You'd use it like this:
 
 ```go
-// Using `github/lib/pq` as the driver.
-func bumpCounter(ctx context.Context, db *sql.DB, queries *tutorial.Queries, id int32) error {
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	qtx := queries.WithTx(tx)
-	r, err := qtx.GetRecord(ctx, id)
-	if err != nil {
-		return err
-	}
-	if err := qtx.UpdateRecord(ctx, tutorial.UpdateRecordParams{
-		ID:      r.ID,
-		Counter: r.Counter + 1,
-	}); err != nil {
-		return err
-	}
-	return tx.Commit()
-}
-
 // Using `github.com/jackc/pgx/v5` as the driver.
 func bumpCounter(ctx context.Context, db *pgx.Conn, queries *tutorial.Queries, id int32) error {
 	tx, err := db.Begin(ctx)

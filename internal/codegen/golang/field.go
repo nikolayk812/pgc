@@ -28,10 +28,6 @@ func (gf Field) Tag() string {
 	return TagsToString(gf.Tags)
 }
 
-func (gf Field) HasSqlcSlice() bool {
-	return gf.Column.IsSqlcSlice
-}
-
 func TagsToString(tags map[string]string) string {
 	if len(tags) == 0 {
 		return ""

@@ -4,8 +4,8 @@
 > Type overrides and field renaming are only fully-supported for Go.
 
 In many cases it's useful to tell `sqlc` explicitly what Go type you want it to
-use for a query input or output. For instance, by default when you use
-`pgx/v5`, `sqlc` will map a PostgreSQL UUID type to `UUID` from `github.com/jackc/pgx/pgtype`.
+use for a query input or output. For instance, by default `sqlc` will map a
+PostgreSQL UUID type to `UUID` from `github.com/jackc/pgx/v5/pgtype`.
 But you may want `sqlc` to use `UUID` from `github.com/google/uuid` instead.
 
 To tell `sqlc` to use a different Go type, add an entry to the `overrides` list in your

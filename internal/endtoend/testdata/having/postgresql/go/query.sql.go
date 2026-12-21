@@ -17,7 +17,7 @@ HAVING max(temp_lo) < $1
 `
 
 func (q *Queries) ColdCities(ctx context.Context, tempLo int32) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, coldCities, tempLo)
+	rows, err := q.db.Query(ctx, coldCities, tempLo)
 	if err != nil {
 		return nil, err
 	}
@@ -29,9 +29,6 @@ func (q *Queries) ColdCities(ctx context.Context, tempLo int32) ([]string, error
 			return nil, err
 		}
 		items = append(items, city)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

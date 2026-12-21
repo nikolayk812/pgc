@@ -7,8 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
-	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createNotice = `-- name: CreateNotice :exec
@@ -16,8 +16,8 @@ INSERT INTO notice (cnt, created_at)
 VALUES ($1, $2)
 `
 
-func (q *Queries) CreateNotice(ctx context.Context, cnt int32, createdAt time.Time) error {
-	_, err := q.db.ExecContext(ctx, createNotice, cnt, createdAt)
+func (q *Queries) CreateNotice(ctx context.Context, cnt int32, createdAt pgtype.Timestamp) error {
+	_, err := q.db.Exec(ctx, createNotice, cnt, createdAt)
 	return err
 }
 
@@ -27,7 +27,7 @@ SET status='done', notice_at=$1
 WHERE id=$2
 `
 
-func (q *Queries) MarkNoticeDone(ctx context.Context, noticeAt sql.NullTime, iD int32) error {
-	_, err := q.db.ExecContext(ctx, markNoticeDone, noticeAt, iD)
+func (q *Queries) MarkNoticeDone(ctx context.Context, noticeAt pgtype.Timestamp, iD int32) error {
+	_, err := q.db.Exec(ctx, markNoticeDone, noticeAt, iD)
 	return err
 }

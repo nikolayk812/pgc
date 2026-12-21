@@ -7,7 +7,7 @@
       "schema": "postgresql/schema",
       "queries": "postgresql/query",
       "engine": "postgresql",
-      "sql_package": "database/sql",
+      "sql_package": "pgx/v5",
       "database": {
         "uri": "${VET_TEST_EXAMPLES_POSTGRES_ONDECK}"
       },
@@ -19,7 +19,6 @@
       ],
       "build_tags": "examples",
       "emit_json_tags": true,
-      "emit_prepared_queries": true,
       "emit_interface": true
     }
   ]

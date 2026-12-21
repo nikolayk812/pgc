@@ -7,7 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const getAuthorsWithBooksCount = `-- name: GetAuthorsWithBooksCount :many
@@ -21,12 +22,12 @@ FROM authors
 type GetAuthorsWithBooksCountRow struct {
 	ID         int64
 	Name       string
-	Bio        sql.NullString
+	Bio        pgtype.Text
 	BooksCount int64
 }
 
 func (q *Queries) GetAuthorsWithBooksCount(ctx context.Context) ([]GetAuthorsWithBooksCountRow, error) {
-	rows, err := q.db.QueryContext(ctx, getAuthorsWithBooksCount)
+	rows, err := q.db.Query(ctx, getAuthorsWithBooksCount)
 	if err != nil {
 		return nil, err
 	}
@@ -43,9 +44,6 @@ func (q *Queries) GetAuthorsWithBooksCount(ctx context.Context) ([]GetAuthorsWit
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

@@ -4,11 +4,10 @@ package ondeck
 
 import (
 	"context"
-	"database/sql"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
-	_ "github.com/lib/pq"
+	"github.com/jackc/pgx/v5"
 
 	"github.com/nikolayk812/pgc/internal/sqltest/local"
 )
@@ -122,33 +121,26 @@ func runOnDeckQueries(t *testing.T, q *Queries) {
 	}
 }
 
-func TestPrepared(t *testing.T) {
-	t.Parallel()
-
-	uri := local.PostgreSQL(t, []string{"schema"})
-	db, err := sql.Open("postgres", uri)
-	if err != nil {
-		t.Fatalf("%s: %s", uri, err)
-	}
-	defer db.Close()
-
-	q, err := Prepare(context.Background(), db)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	runOnDeckQueries(t, q)
-}
-
 func TestQueries(t *testing.T) {
 	t.Parallel()
 
+	ctx := context.Background()
 	uri := local.PostgreSQL(t, []string{"schema"})
-	db, err := sql.Open("postgres", uri)
+	db, err := pgx.Connect(ctx, uri)
 	if err != nil {
 		t.Fatalf("%s: %s", uri, err)
 	}
-	defer db.Close()
+	defer db.Close(ctx)
+
+	// pgx/v5 encodes and scans an enum array only once the enum and its
+	// array type are registered on the connection.
+	for _, name := range []string{"status", "_status"} {
+		typ, err := db.LoadType(ctx, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		db.TypeMap().RegisterType(typ)
+	}
 
 	runOnDeckQueries(t, New(db))
 }

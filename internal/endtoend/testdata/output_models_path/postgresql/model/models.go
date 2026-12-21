@@ -5,9 +5,10 @@
 package model
 
 import (
-	"database/sql"
 	"database/sql/driver"
 	"fmt"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Status string
@@ -56,7 +57,7 @@ func (ns NullStatus) Value() (driver.Value, error) {
 type Author struct {
 	ID     int64
 	Name   string
-	Bio    sql.NullString
+	Bio    pgtype.Text
 	Status Status
 }
 

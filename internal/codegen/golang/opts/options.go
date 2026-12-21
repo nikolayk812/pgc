@@ -14,7 +14,7 @@ type Options struct {
 	EmitJsonTags              bool `json:"emit_json_tags" yaml:"emit_json_tags"`
 	JsonTagsIdUppercase       bool `json:"json_tags_id_uppercase" yaml:"json_tags_id_uppercase"`
 	EmitDbTags                bool `json:"emit_db_tags" yaml:"emit_db_tags"`
-	EmitPreparedQueries       bool `json:"emit_prepared_queries" yaml:"emit_prepared_queries"`
+	EmitPreparedQueries       bool `json:"emit_prepared_queries" yaml:"emit_prepared_queries"` // Deprecated: has no effect; pgc generates pgx/v5 only.
 	EmitExactTableNames       bool `json:"emit_exact_table_names,omitempty" yaml:"emit_exact_table_names"`
 	EmitEmptySlices           bool `json:"emit_empty_slices,omitempty" yaml:"emit_empty_slices"`
 	EmitExportedQueries       bool `json:"emit_exported_queries" yaml:"emit_exported_queries"`
@@ -33,7 +33,7 @@ type Options struct {
 	Overrides                    []Override        `json:"overrides,omitempty" yaml:"overrides"`
 	Rename                       map[string]string `json:"rename,omitempty" yaml:"rename"`
 	SqlPackage                   string            `json:"sql_package" yaml:"sql_package"`
-	SqlDriver                    string            `json:"sql_driver" yaml:"sql_driver"`
+	SqlDriver                    string            `json:"sql_driver" yaml:"sql_driver"` // Deprecated: has no effect; pgc generates pgx/v5 only.
 	OutputBatchFileName          string            `json:"output_batch_file_name,omitempty" yaml:"output_batch_file_name"`
 	OutputDbFileName             string            `json:"output_db_file_name,omitempty" yaml:"output_db_file_name"`
 	OutputModelsFileName         string            `json:"output_models_file_name,omitempty" yaml:"output_models_file_name"`
@@ -121,12 +121,6 @@ func parseOpts(req *plugin.GenerateRequest) (*Options, error) {
 		}
 	}
 
-	if options.SqlDriver != "" {
-		if err := validateDriver(options.SqlDriver); err != nil {
-			return nil, fmt.Errorf("invalid options: %s", err)
-		}
-	}
-
 	if options.QueryParameterLimit == nil {
 		options.QueryParameterLimit = new(int32)
 		*options.QueryParameterLimit = 1
@@ -170,9 +164,6 @@ func parseGlobalOpts(req *plugin.GenerateRequest) (*GlobalOptions, error) {
 }
 
 func ValidateOpts(opts *Options) error {
-	if opts.EmitMethodsWithDbArgument && opts.EmitPreparedQueries {
-		return fmt.Errorf("invalid options: emit_methods_with_db_argument and emit_prepared_queries options are mutually exclusive")
-	}
 	if *opts.QueryParameterLimit < 0 {
 		return fmt.Errorf("invalid options: query parameter limit must not be negative")
 	}

@@ -5,11 +5,11 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Author struct {
 	ID       int32
 	Name     string
-	ParentID sql.NullInt32
+	ParentID pgtype.Int4
 }

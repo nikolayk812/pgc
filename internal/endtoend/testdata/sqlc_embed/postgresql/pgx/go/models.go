@@ -5,7 +5,7 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type BazUser struct {
@@ -19,7 +19,7 @@ type Post struct {
 }
 
 type User struct {
-	ID   int32         `db:"id" json:"id"`
-	Name string        `db:"name" json:"name"`
-	Age  sql.NullInt32 `db:"age" json:"age"`
+	ID   int32       `db:"id" json:"id"`
+	Name string      `db:"name" json:"name"`
+	Age  pgtype.Int4 `db:"age" json:"age"`
 }

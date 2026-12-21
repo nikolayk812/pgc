@@ -5,11 +5,11 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type User struct {
 	ID        int32
-	FirstName sql.NullString
-	LastName  sql.NullString
+	FirstName pgtype.Text
+	LastName  pgtype.Text
 }

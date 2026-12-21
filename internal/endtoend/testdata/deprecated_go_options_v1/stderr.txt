@@ -1,0 +1,2 @@
+warning: package db: emit_prepared_queries no longer has any effect and can be removed
+warning: package db: sql_driver no longer has any effect and can be removed

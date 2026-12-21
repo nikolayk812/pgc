@@ -5,7 +5,7 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Bar struct {
@@ -14,5 +14,5 @@ type Bar struct {
 
 type Foo struct {
 	ID    int32
-	BarID sql.NullInt32
+	BarID pgtype.Int4
 }

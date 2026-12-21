@@ -5,18 +5,18 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type SuperUser struct {
 	ID          int32
 	FirstName   string
-	LastName    sql.NullString
-	DateOfBirth sql.NullTime
+	LastName    pgtype.Text
+	DateOfBirth pgtype.Timestamp
 }
 
 type User struct {
 	ID       int32
-	LastName sql.NullString
+	LastName pgtype.Text
 	Age      int32
 }

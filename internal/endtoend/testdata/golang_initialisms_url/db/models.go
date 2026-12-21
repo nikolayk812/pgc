@@ -5,10 +5,10 @@
 package db
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Foo struct {
-	BarID   sql.NullString
-	SiteURL sql.NullString
+	BarID   pgtype.Text
+	SiteURL pgtype.Text
 }

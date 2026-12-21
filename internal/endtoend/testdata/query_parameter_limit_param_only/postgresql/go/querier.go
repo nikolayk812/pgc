@@ -6,13 +6,13 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
-	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Querier interface {
-	CreateNotice(ctx context.Context, cnt int32, createdAt time.Time) error
-	MarkNoticeDone(ctx context.Context, noticeAt sql.NullTime, iD int32) error
+	CreateNotice(ctx context.Context, cnt int32, createdAt pgtype.Timestamp) error
+	MarkNoticeDone(ctx context.Context, noticeAt pgtype.Timestamp, iD int32) error
 }
 
 var _ Querier = (*Queries)(nil)

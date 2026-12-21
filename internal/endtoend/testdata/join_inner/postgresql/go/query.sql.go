@@ -7,7 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const selectAllJoined = `-- name: SelectAllJoined :many
@@ -18,22 +19,19 @@ where handled_events.handler = $1
     for update of handled_events skip locked
 `
 
-func (q *Queries) SelectAllJoined(ctx context.Context, handler sql.NullString) ([]sql.NullInt32, error) {
-	rows, err := q.db.QueryContext(ctx, selectAllJoined, handler)
+func (q *Queries) SelectAllJoined(ctx context.Context, handler pgtype.Text) ([]pgtype.Int4, error) {
+	rows, err := q.db.Query(ctx, selectAllJoined, handler)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []sql.NullInt32
+	var items []pgtype.Int4
 	for rows.Next() {
-		var id sql.NullInt32
+		var id pgtype.Int4
 		if err := rows.Scan(&id); err != nil {
 			return nil, err
 		}
 		items = append(items, id)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -49,22 +47,19 @@ where he.handler = $1
     for update of he skip locked
 `
 
-func (q *Queries) SelectAllJoinedAlias(ctx context.Context, handler sql.NullString) ([]sql.NullInt32, error) {
-	rows, err := q.db.QueryContext(ctx, selectAllJoinedAlias, handler)
+func (q *Queries) SelectAllJoinedAlias(ctx context.Context, handler pgtype.Text) ([]pgtype.Int4, error) {
+	rows, err := q.db.Query(ctx, selectAllJoinedAlias, handler)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []sql.NullInt32
+	var items []pgtype.Int4
 	for rows.Next() {
-		var id sql.NullInt32
+		var id pgtype.Int4
 		if err := rows.Scan(&id); err != nil {
 			return nil, err
 		}
 		items = append(items, id)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

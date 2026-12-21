@@ -5,14 +5,12 @@
 package db
 
 import (
-	"time"
-
-	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Foo struct {
-	Time  time.Time
-	Time2 time.Time
-	Uuid  uuid.UUID
-	Uuid2 uuid.UUID
+	Time  pgtype.Date
+	Time2 pgtype.Date
+	Uuid  pgtype.UUID
+	Uuid2 pgtype.UUID
 }

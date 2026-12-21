@@ -7,8 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
-	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const getUsers = `-- name: GetUsers :many
@@ -39,15 +39,15 @@ type GetUsersRow struct {
 	Fname      string
 	Lname      string
 	Email      string
-	CreatedAt  time.Time
-	RankEmail  sql.NullFloat64
-	RankFname  sql.NullFloat64
-	RankLname  sql.NullFloat64
-	Similarity sql.NullFloat64
+	CreatedAt  pgtype.Timestamptz
+	RankEmail  pgtype.Float4
+	RankFname  pgtype.Float4
+	RankLname  pgtype.Float4
+	Similarity pgtype.Float4
 }
 
 func (q *Queries) GetUsers(ctx context.Context, searchTerm string) ([]GetUsersRow, error) {
-	rows, err := q.db.QueryContext(ctx, getUsers, searchTerm)
+	rows, err := q.db.Query(ctx, getUsers, searchTerm)
 	if err != nil {
 		return nil, err
 	}
@@ -69,9 +69,6 @@ func (q *Queries) GetUsers(ctx context.Context, searchTerm string) ([]GetUsersRo
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

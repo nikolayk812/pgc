@@ -7,9 +7,8 @@ package db
 
 import (
 	"context"
-	"database/sql"
 
-	"github.com/lib/pq"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const query_enum_array_table = `-- name: query_enum_array_table :many
@@ -17,7 +16,7 @@ SELECT id, value FROM array_enum_table
 `
 
 func (q *Queries) query_enum_array_table(ctx context.Context) ([]ArrayEnumTable, error) {
-	rows, err := q.db.QueryContext(ctx, query_enum_array_table)
+	rows, err := q.db.Query(ctx, query_enum_array_table)
 	if err != nil {
 		return nil, err
 	}
@@ -25,13 +24,10 @@ func (q *Queries) query_enum_array_table(ctx context.Context) ([]ArrayEnumTable,
 	var items []ArrayEnumTable
 	for rows.Next() {
 		var i ArrayEnumTable
-		if err := rows.Scan(&i.ID, pq.Array(&i.Value)); err != nil {
+		if err := rows.Scan(&i.ID, &i.Value); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -44,7 +40,7 @@ SELECT id, other, value FROM query_param_enum_table WHERE value = $1
 `
 
 func (q *Queries) query_param_enum_table(ctx context.Context, value NullQueryParamEnumTableEnum) (QueryParamEnumTable, error) {
-	row := q.db.QueryRowContext(ctx, query_param_enum_table, value)
+	row := q.db.QueryRow(ctx, query_param_enum_table, value)
 	var i QueryParamEnumTable
 	err := row.Scan(&i.ID, &i.Other, &i.Value)
 	return i, err
@@ -60,7 +56,7 @@ type query_param_struct_enum_tableParams struct {
 }
 
 func (q *Queries) query_param_struct_enum_table(ctx context.Context, arg query_param_struct_enum_tableParams) (int32, error) {
-	row := q.db.QueryRowContext(ctx, query_param_struct_enum_table, arg.ID, arg.Value)
+	row := q.db.QueryRow(ctx, query_param_struct_enum_table, arg.ID, arg.Value)
 	var id int32
 	err := row.Scan(&id)
 	return id, err
@@ -71,7 +67,7 @@ SELECT value FROM query_return_enum_table WHERE id = $1
 `
 
 func (q *Queries) query_return_enum_table(ctx context.Context, id int32) (NullQueryReturnEnumTableEnum, error) {
-	row := q.db.QueryRowContext(ctx, query_return_enum_table, id)
+	row := q.db.QueryRow(ctx, query_return_enum_table, id)
 	var value NullQueryReturnEnumTableEnum
 	err := row.Scan(&value)
 	return value, err
@@ -82,7 +78,7 @@ SELECT id, value FROM query_return_full_table
 `
 
 func (q *Queries) query_return_full_table(ctx context.Context) ([]QueryReturnFullTable, error) {
-	rows, err := q.db.QueryContext(ctx, query_return_full_table)
+	rows, err := q.db.Query(ctx, query_return_full_table)
 	if err != nil {
 		return nil, err
 	}
@@ -94,9 +90,6 @@ func (q *Queries) query_return_full_table(ctx context.Context) ([]QueryReturnFul
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -110,11 +103,11 @@ SELECT value, another FROM query_return_struct_enum_table WHERE id = $1
 
 type query_return_struct_enum_tableRow struct {
 	Value   NullQueryReturnStructEnumTableEnum
-	Another sql.NullInt32
+	Another pgtype.Int4
 }
 
 func (q *Queries) query_return_struct_enum_table(ctx context.Context, id int32) (query_return_struct_enum_tableRow, error) {
-	row := q.db.QueryRowContext(ctx, query_return_struct_enum_table, id)
+	row := q.db.QueryRow(ctx, query_return_struct_enum_table, id)
 	var i query_return_struct_enum_tableRow
 	err := row.Scan(&i.Value, &i.Another)
 	return i, err
@@ -129,7 +122,7 @@ type query_sqlc_embed_tableRow struct {
 }
 
 func (q *Queries) query_sqlc_embed_table(ctx context.Context, id int32) (query_sqlc_embed_tableRow, error) {
-	row := q.db.QueryRowContext(ctx, query_sqlc_embed_table, id)
+	row := q.db.QueryRow(ctx, query_sqlc_embed_table, id)
 	var i query_sqlc_embed_tableRow
 	err := row.Scan(&i.QuerySqlcEmbedTable.ID, &i.QuerySqlcEmbedTable.Value)
 	return i, err

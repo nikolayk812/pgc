@@ -7,7 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const updateJ = `-- name: UpdateJ :exec
@@ -24,11 +25,11 @@ type UpdateJParams struct {
 	Column2 string
 	Column3 string
 	Column4 string
-	ID      sql.NullInt32
+	ID      pgtype.Int4
 }
 
 func (q *Queries) UpdateJ(ctx context.Context, arg UpdateJParams) error {
-	_, err := q.db.ExecContext(ctx, updateJ,
+	_, err := q.db.Exec(ctx, updateJ,
 		arg.Column1,
 		arg.Column2,
 		arg.Column3,

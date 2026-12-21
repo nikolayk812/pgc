@@ -16,7 +16,7 @@ SELECT id, name, status FROM authors ORDER BY name
 `
 
 func (q *Queries) ListAuthors(ctx context.Context) ([]models.Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthors)
+	rows, err := q.db.Query(ctx, listAuthors)
 	if err != nil {
 		return nil, err
 	}
@@ -28,9 +28,6 @@ func (q *Queries) ListAuthors(ctx context.Context) ([]models.Author, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -43,7 +40,7 @@ SELECT id, name, status FROM authors WHERE status = $1 ORDER BY name
 `
 
 func (q *Queries) ListAuthorsByStatus(ctx context.Context, status models.Status) ([]models.Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthorsByStatus, status)
+	rows, err := q.db.Query(ctx, listAuthorsByStatus, status)
 	if err != nil {
 		return nil, err
 	}
@@ -55,9 +52,6 @@ func (q *Queries) ListAuthorsByStatus(ctx context.Context, status models.Status)
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

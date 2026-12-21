@@ -22,7 +22,7 @@ type AuthorPagesRow struct {
 }
 
 func (q *Queries) AuthorPages(ctx context.Context) ([]AuthorPagesRow, error) {
-	rows, err := q.db.QueryContext(ctx, authorPages)
+	rows, err := q.db.Query(ctx, authorPages)
 	if err != nil {
 		return nil, err
 	}
@@ -34,9 +34,6 @@ func (q *Queries) AuthorPages(ctx context.Context) ([]AuthorPagesRow, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

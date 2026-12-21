@@ -5,9 +5,9 @@
 package db
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Foo struct {
-	BarId sql.NullString
+	BarId pgtype.Text
 }

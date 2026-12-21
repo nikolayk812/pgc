@@ -7,4 +7,4 @@ sql:
       go:
         package: "querytest"
         out: "go"
-        sql_package: "database/sql"
+        sql_package: "pgx/v5"

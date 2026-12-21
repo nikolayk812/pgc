@@ -14,7 +14,7 @@ SELECT val FROM second_table
 `
 
 func (q *Queries) GetFirst(ctx context.Context) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, getFirst)
+	rows, err := q.db.Query(ctx, getFirst)
 	if err != nil {
 		return nil, err
 	}
@@ -26,9 +26,6 @@ func (q *Queries) GetFirst(ctx context.Context) ([]string, error) {
 			return nil, err
 		}
 		items = append(items, val)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

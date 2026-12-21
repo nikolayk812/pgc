@@ -21,7 +21,7 @@ type ListAuthorsColumnSortParams struct {
 }
 
 func (q *Queries) ListAuthorsColumnSort(ctx context.Context, arg ListAuthorsColumnSortParams) ([]Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthorsColumnSort, arg.MinID, arg.SortColumn)
+	rows, err := q.db.Query(ctx, listAuthorsColumnSort, arg.MinID, arg.SortColumn)
 	if err != nil {
 		return nil, err
 	}
@@ -33,9 +33,6 @@ func (q *Queries) ListAuthorsColumnSort(ctx context.Context, arg ListAuthorsColu
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -49,7 +46,7 @@ ORDER   BY MOD(id, $1)
 `
 
 func (q *Queries) ListAuthorsColumnSortFnWtihArg(ctx context.Context, mod int64) ([]Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthorsColumnSortFnWtihArg, mod)
+	rows, err := q.db.Query(ctx, listAuthorsColumnSortFnWtihArg, mod)
 	if err != nil {
 		return nil, err
 	}
@@ -61,9 +58,6 @@ func (q *Queries) ListAuthorsColumnSortFnWtihArg(ctx context.Context, mod int64)
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -78,7 +72,7 @@ ORDER   BY name ASC
 `
 
 func (q *Queries) ListAuthorsNameSort(ctx context.Context, minID int64) ([]Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthorsNameSort, minID)
+	rows, err := q.db.Query(ctx, listAuthorsNameSort, minID)
 	if err != nil {
 		return nil, err
 	}
@@ -90,9 +84,6 @@ func (q *Queries) ListAuthorsNameSort(ctx context.Context, minID int64) ([]Autho
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

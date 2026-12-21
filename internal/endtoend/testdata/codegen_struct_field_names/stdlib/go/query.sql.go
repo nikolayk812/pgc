@@ -14,7 +14,7 @@ SELECT id, "!!!nobody,_,-would-believe---this-...?!", "parent        id" from ba
 `
 
 func (q *Queries) test(ctx context.Context) (Bar, error) {
-	row := q.db.QueryRowContext(ctx, test)
+	row := q.db.QueryRow(ctx, test)
 	var i Bar
 	err := row.Scan(&i.ID, &i.NobodyWouldBelieveThis, &i.ParentID)
 	return i, err

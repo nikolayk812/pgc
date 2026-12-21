@@ -5,17 +5,15 @@
 package querytest
 
 import (
-	"database/sql"
-
-	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Account struct {
-	ID    uuid.UUID `sometagtype:"some_value"`
-	State sql.NullString
+	ID    pgtype.UUID `sometagtype:"some_value"`
+	State pgtype.Text
 }
 
 type UsersAccount struct {
-	Id2  uuid.UUID
-	Name sql.NullString
+	Id2  pgtype.UUID
+	Name pgtype.Text
 }

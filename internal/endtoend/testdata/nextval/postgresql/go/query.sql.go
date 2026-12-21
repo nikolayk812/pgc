@@ -20,7 +20,7 @@ type GetNextIDRow struct {
 }
 
 func (q *Queries) GetNextID(ctx context.Context) (GetNextIDRow, error) {
-	row := q.db.QueryRowContext(ctx, getNextID)
+	row := q.db.QueryRow(ctx, getNextID)
 	var i GetNextIDRow
 	err := row.Scan(&i.Pk, &i.Pk_2)
 	return i, err

@@ -5,11 +5,11 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Bar struct {
 	ID                     int32
-	NobodyWouldBelieveThis sql.NullInt32
-	ParentID               sql.NullInt32
+	NobodyWouldBelieveThis pgtype.Int4
+	ParentID               pgtype.Int4
 }

@@ -25,6 +25,6 @@ type UpdateJoinParams struct {
 }
 
 func (q *Queries) UpdateJoin(ctx context.Context, arg UpdateJoinParams) error {
-	_, err := q.db.ExecContext(ctx, updateJoin, arg.IsActive, arg.ID, arg.UserID)
+	_, err := q.db.Exec(ctx, updateJoin, arg.IsActive, arg.ID, arg.UserID)
 	return err
 }

@@ -7,7 +7,8 @@ package querytest
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createAuthor = `-- name: CreateAuthor :one
@@ -21,12 +22,12 @@ RETURNING id, name, bio, country_code
 
 type CreateAuthorParams struct {
 	Name        string
-	Bio         sql.NullString
+	Bio         pgtype.Text
 	CountryCode string
 }
 
 func (q *Queries) CreateAuthor(ctx context.Context, arg CreateAuthorParams) (Author, error) {
-	row := q.db.QueryRowContext(ctx, createAuthor, arg.Name, arg.Bio, arg.CountryCode)
+	row := q.db.QueryRow(ctx, createAuthor, arg.Name, arg.Bio, arg.CountryCode)
 	var i Author
 	err := row.Scan(
 		&i.ID,
@@ -47,7 +48,7 @@ type DeleteAuthorParams struct {
 }
 
 func (q *Queries) DeleteAuthor(ctx context.Context, arg DeleteAuthorParams) error {
-	_, err := q.db.ExecContext(ctx, deleteAuthor, arg.ID)
+	_, err := q.db.Exec(ctx, deleteAuthor, arg.ID)
 	return err
 }
 
@@ -62,7 +63,7 @@ type GetAuthorParams struct {
 }
 
 func (q *Queries) GetAuthor(ctx context.Context, arg GetAuthorParams) (Author, error) {
-	row := q.db.QueryRowContext(ctx, getAuthor, arg.Name, arg.CountryCode)
+	row := q.db.QueryRow(ctx, getAuthor, arg.Name, arg.CountryCode)
 	var i Author
 	err := row.Scan(
 		&i.ID,
@@ -79,7 +80,7 @@ ORDER BY name
 `
 
 func (q *Queries) ListAuthors(ctx context.Context) ([]Author, error) {
-	rows, err := q.db.QueryContext(ctx, listAuthors)
+	rows, err := q.db.Query(ctx, listAuthors)
 	if err != nil {
 		return nil, err
 	}
@@ -96,9 +97,6 @@ func (q *Queries) ListAuthors(ctx context.Context) ([]Author, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

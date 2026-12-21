@@ -7,7 +7,8 @@ package db
 
 import (
 	"context"
-	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const upsertAuthor = `-- name: UpsertAuthor :exec
@@ -19,11 +20,11 @@ SET bio = $2
 
 type UpsertAuthorParams struct {
 	Name string
-	Bio  sql.NullString
+	Bio  pgtype.Text
 }
 
 func (q *Queries) UpsertAuthor(ctx context.Context, arg UpsertAuthorParams) error {
-	_, err := q.db.ExecContext(ctx, upsertAuthor, arg.Name, arg.Bio)
+	_, err := q.db.Exec(ctx, upsertAuthor, arg.Name, arg.Bio)
 	return err
 }
 
@@ -36,10 +37,10 @@ SET bio = $2
 
 type UpsertAuthorNamedParams struct {
 	Name string
-	Bio  sql.NullString
+	Bio  pgtype.Text
 }
 
 func (q *Queries) UpsertAuthorNamed(ctx context.Context, arg UpsertAuthorNamedParams) error {
-	_, err := q.db.ExecContext(ctx, upsertAuthorNamed, arg.Name, arg.Bio)
+	_, err := q.db.Exec(ctx, upsertAuthorNamed, arg.Name, arg.Bio)
 	return err
 }

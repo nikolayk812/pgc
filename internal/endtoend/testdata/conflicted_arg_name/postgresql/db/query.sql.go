@@ -7,18 +7,17 @@ package db
 
 import (
 	"context"
-	"time"
 
-	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const time2ByTime = `-- name: Time2ByTime :one
 SELECT time2 FROM foo WHERE time=$1
 `
 
-func (q *Queries) Time2ByTime(ctx context.Context, argTime time.Time) (time.Time, error) {
-	row := q.db.QueryRowContext(ctx, time2ByTime, argTime)
-	var time2 time.Time
+func (q *Queries) Time2ByTime(ctx context.Context, time pgtype.Date) (pgtype.Date, error) {
+	row := q.db.QueryRow(ctx, time2ByTime, time)
+	var time2 pgtype.Date
 	err := row.Scan(&time2)
 	return time2, err
 }
@@ -27,9 +26,9 @@ const uuid2ByUuid = `-- name: Uuid2ByUuid :one
 SELECT uuid2 FROM foo WHERE uuid=$1
 `
 
-func (q *Queries) Uuid2ByUuid(ctx context.Context, argUuid uuid.UUID) (uuid.UUID, error) {
-	row := q.db.QueryRowContext(ctx, uuid2ByUuid, argUuid)
-	var uuid2 uuid.UUID
+func (q *Queries) Uuid2ByUuid(ctx context.Context, uuid pgtype.UUID) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, uuid2ByUuid, uuid)
+	var uuid2 pgtype.UUID
 	err := row.Scan(&uuid2)
 	return uuid2, err
 }

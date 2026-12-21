@@ -5,7 +5,7 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type FirstView struct {
@@ -14,10 +14,10 @@ type FirstView struct {
 
 type Foo struct {
 	Val  string
-	Val2 sql.NullInt32
+	Val2 pgtype.Int4
 }
 
 type SecondView struct {
 	Val  string
-	Val2 sql.NullInt32
+	Val2 pgtype.Int4
 }

@@ -29,13 +29,11 @@ type Place struct {
 
 ## Dates and times
 
-All date and time types are returned as `time.Time` structs. For
-null time or date values, the `NullTime` type from `database/sql` is used.
-
-The `pgx/v5` sql package uses the appropriate pgx types.
-
-For MySQL users relying on `github.com/go-sql-driver/mysql`, ensure that
-`parseTime=true` is added to your database connection string.
+`date`, `time`, `timestamp` and `timestamptz` columns are returned as the
+matching `pgtype` types from `github.com/jackc/pgx/v5/pgtype`: `pgtype.Date`,
+`pgtype.Time`, `pgtype.Timestamp` and `pgtype.Timestamptz`, whether the column
+is nullable or not. `timetz` columns become `time.Time`, or `sql.NullTime` from
+`database/sql` when nullable.
 
 ```sql
 CREATE TABLE authors (
@@ -49,14 +47,13 @@ CREATE TABLE authors (
 package db
 
 import (
-	"database/sql"
-	"time"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Author struct {
-	ID        int
-	CreatedAt time.Time
-	UpdatedAt sql.NullTime
+	ID        int32
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
 }
 ```
 
@@ -96,7 +93,7 @@ type Store struct {
 ## Null
 
 For structs, null values are represented using the appropriate type from the
-`database/sql` or `pgx` package.
+`github.com/jackc/pgx/v5/pgtype` package.
 
 ```sql
 CREATE TABLE authors (
@@ -110,20 +107,19 @@ CREATE TABLE authors (
 package db
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Author struct {
-	ID   int
+	ID   int32
 	Name string
-	Bio  sql.NullString
+	Bio  pgtype.Text
 }
 ```
 
 ## UUIDs
 
-For UUID support, sqlc uses the `github.com/google/uuid` package by default.
-The pgx/v5 sql package uses `pgtype.UUID`.
+For UUID support, sqlc uses `pgtype.UUID` by default.
 
 ```sql
 CREATE TABLE records (
@@ -135,11 +131,11 @@ CREATE TABLE records (
 package db
 
 import (
-	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type Author struct {
-	ID uuid.UUID
+type Record struct {
+	ID pgtype.UUID
 }
 ```
 
@@ -201,30 +197,14 @@ type Record struct {
 }
 ```
 
-These overrides work with both the `pgx/v5` and `database/sql` sql packages.
-pgx supports any type whose underlying type is `[16]byte`, and as of Go 1.27
-`database/sql` converts `uuid.UUID` values in both directions: parameters are
-bound via `driver.DefaultParameterConverter` and results are scanned into
-`uuid.UUID` and `*uuid.UUID` destinations, with `nil` representing `NULL`.
-
-For MySQL, there is no native `uuid` data type. When using `UUID_TO_BIN` to store a `UUID()`, the underlying field type is `BINARY(16)` which by default sqlc would map to `sql.NullString`. To have sqlc automatically convert these fields to a `uuid.UUID` type, use an overide on the column storing the `uuid`
-(see [Overriding types](../howto/overrides.md) for details).
-
-```json
-{
-  "overrides": [
-    {
-      "column": "*.uuid",
-      "go_type": "github.com/google/uuid.UUID"
-    }
-  ]
-}
-```
+These overrides work because pgx supports any type whose underlying type is
+`[16]byte`.
 
 ## JSON
 
-By default, sqlc will generate the `[]byte`, `pgtype.JSON` or `json.RawMessage` for JSON column type.
-But if you use the `pgx/v5` sql package then you can specify a struct instead of the default type
+By default, sqlc generates `[]byte` for `json` and `jsonb` columns, whether they
+are nullable or not (a `NULL` value scans into a nil slice). You can specify a
+struct instead of the default type
 (see [Overriding types](../howto/overrides.md) for details).
 The `pgx` implementation will marshal/unmarshal the struct automatically.
 

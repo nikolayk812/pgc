@@ -3,14 +3,14 @@
 > [!NOTE]
 > `pgx/v5` is supported starting from v1.18.0.
 
-pgx is a pure Go driver and toolkit for PostgreSQL. It's become the default
-PostgreSQL package for many Gophers since lib/pq was put into maintenance mode.
+pgx is a pure Go driver and toolkit for PostgreSQL. It is the only driver sqlc
+generates code for.
 
 ## Getting started
 
-To start generating code that uses pgx, set the `sql_package` field in
-your `sqlc.yaml` configuration file. Valid options are `pgx/v4` or
-`pgx/v5`
+sqlc generates code that uses pgx by default. The `sql_package` field in your
+`sqlc.yaml` configuration file accepts only `pgx/v5`, which is also the default,
+so you can leave it out.
 
 ```yaml
 version: "2"
@@ -64,9 +64,7 @@ sqlc generate
 
 ## Generated code walkthrough
 
-The generated code is very similar to the code generated when using
-`lib/pq`. However, instead of using `database/sql`, the code uses
-pgx types directly.
+The generated code uses pgx types directly.
 
 ```go
 package main

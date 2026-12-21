@@ -132,6 +132,8 @@ func Generate(ctx context.Context, dir, filename string, o *Options) (map[string
 		return nil, err
 	}
 
+	warnDeprecatedGoOptions(stderr, conf)
+
 	g := &generator{
 		dir:    dir,
 		output: map[string]string{},
@@ -142,6 +144,28 @@ func Generate(ctx context.Context, dir, filename string, o *Options) (map[string
 	}
 
 	return g.output, nil
+}
+
+// warnDeprecatedGoOptions prints one warning per query set for each Go
+// option that is still accepted but no longer read, because pgc generates
+// pgx/v5 code only.
+func warnDeprecatedGoOptions(stderr io.Writer, conf *config.Config) {
+	for _, sql := range conf.SQL {
+		gen := sql.Gen.Go
+		if gen == nil {
+			continue
+		}
+		name := gen.Package
+		if name == "" {
+			name = filepath.Base(gen.Out)
+		}
+		if gen.EmitPreparedQueries {
+			fmt.Fprintf(stderr, "warning: package %s: emit_prepared_queries no longer has any effect and can be removed\n", name)
+		}
+		if gen.SqlDriver != "" {
+			fmt.Fprintf(stderr, "warning: package %s: sql_driver no longer has any effect and can be removed\n", name)
+		}
+	}
 }
 
 type generator struct {

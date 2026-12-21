@@ -8,7 +8,8 @@
             "gen": {
                 "go": {
                     "out": "db",
-                    "sql_package": "pgx/5"
+                    "package": "db",
+                    "sql_package": "pgx/v4"
                 }
             }
         }

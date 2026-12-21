@@ -5,20 +5,20 @@
 package querytest
 
 import (
-	"database/sql"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Bar struct {
-	A sql.NullString
-	C sql.NullString
+	A pgtype.Text
+	C pgtype.Text
 }
 
 type Baz struct {
-	Z sql.NullString
+	Z pgtype.Text
 }
 
 type Foo struct {
-	A     sql.NullString
-	B     sql.NullString
-	Group sql.NullString
+	A     pgtype.Text
+	B     pgtype.Text
+	Group pgtype.Text
 }

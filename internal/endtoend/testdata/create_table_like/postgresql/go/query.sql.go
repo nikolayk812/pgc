@@ -14,7 +14,7 @@ SELECT id, first_name, last_name, date_of_birth FROM super_users
 `
 
 func (q *Queries) GetAll(ctx context.Context) ([]SuperUser, error) {
-	rows, err := q.db.QueryContext(ctx, getAll)
+	rows, err := q.db.Query(ctx, getAll)
 	if err != nil {
 		return nil, err
 	}
@@ -31,9 +31,6 @@ func (q *Queries) GetAll(ctx context.Context) ([]SuperUser, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

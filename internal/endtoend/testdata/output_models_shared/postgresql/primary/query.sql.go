@@ -21,7 +21,7 @@ type CreateAuthorParams struct {
 }
 
 func (q *Queries) CreateAuthor(ctx context.Context, arg CreateAuthorParams) (models.Author, error) {
-	row := q.db.QueryRowContext(ctx, createAuthor, arg.Name, arg.Status)
+	row := q.db.QueryRow(ctx, createAuthor, arg.Name, arg.Status)
 	var i models.Author
 	err := row.Scan(&i.ID, &i.Name, &i.Status)
 	return i, err
@@ -32,7 +32,7 @@ SELECT id, name, status FROM authors WHERE id = $1 LIMIT 1
 `
 
 func (q *Queries) GetAuthor(ctx context.Context, id int64) (models.Author, error) {
-	row := q.db.QueryRowContext(ctx, getAuthor, id)
+	row := q.db.QueryRow(ctx, getAuthor, id)
 	var i models.Author
 	err := row.Scan(&i.ID, &i.Name, &i.Status)
 	return i, err

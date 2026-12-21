@@ -34,6 +34,9 @@ sql:
         sql_package: "pgx/v5"
 ```
 
+`sql_package` accepts only `pgx/v5`, which is also the default, so that line
+can be left out.
+
 ## Schema and queries
 
 sqlc needs to know your database schema and queries in order to generate code.
@@ -178,9 +181,8 @@ func main() {
 }
 ```
 
-Before this code will compile you'll need to fetch the relevant PostgreSQL
-driver. You can use `lib/pq` with the standard library's `database/sql`
-package, but in this tutorial we've used `pgx/v5`:
+Before this code will compile you'll need to fetch `pgx/v5`, the PostgreSQL
+driver sqlc generates code for:
 
 ```shell
 go get github.com/jackc/pgx/v5

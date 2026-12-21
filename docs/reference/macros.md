@@ -96,24 +96,26 @@ See more examples in [Naming parameters](../howto/named_parameters.md).
 
 ## `sqlc.slice`
 
-For drivers that do not support passing slices to the IN operator, the
-`sqlc.slice` macro generates a dynamic query at runtime with the correct
-number of parameters.
+`sqlc.slice` is not expanded under `pgx/v5`: sqlc does not rewrite the query
+into one placeholder per element. The macro becomes a single placeholder bound
+to the whole slice, so `IN (sqlc.slice('ages'))` generates `IN ($1)`, which
+PostgreSQL does not match against the elements of an array.
+
+Pass the slice as an array and compare with `= ANY` instead. `pgx/v5` sends a
+Go slice as a PostgreSQL array, and `sqlc.arg()` keeps the parameter name:
 
 ```sql
-/* name: SelectStudents :many */
-SELECT * FROM students 
-WHERE age IN (sqlc.slice("ages"))
-
--- >>> EXPANDS TO >>>
-
-/* name: SelectStudents :many */
-SELECT id, name, age FROM authors 
-WHERE age IN (/*SLICE:ages*/?)
+-- name: SelectStudents :many
+SELECT * FROM students
+WHERE age = ANY(sqlc.arg('ages')::int[]);
 ```
 
-Since the `/*SLICE:ages*/` placeholder is dynamically replaced on a per-query
-basis, this macro can't be used with prepared statements.
+```go
+func (q *Queries) SelectStudents(ctx context.Context, ages []int32) ([]Student, error) {
+	rows, err := q.db.Query(ctx, selectStudents, ages)
+	// ...
+}
+```
 
-See a full example in [Passing a slice as a parameter to a
-query](../howto/select.md#mysql-and-sqlite).
+See [Passing a slice as a parameter to a
+query](../howto/select.md#passing-a-slice-as-a-parameter-to-a-query).
