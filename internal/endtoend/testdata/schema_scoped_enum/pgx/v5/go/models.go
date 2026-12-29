@@ -50,7 +50,3 @@ func (ns NullFooTypeUserRole) Value() (driver.Value, error) {
 	}
 	return string(ns.FooTypeUserRole), nil
 }
-
-type FooUser struct {
-	Role NullFooTypeUserRole
-}

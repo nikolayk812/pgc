@@ -143,13 +143,13 @@ The `gen` mapping supports the following keys:
 - `json_tags_case_style`:
   - `camel` for camelCase, `pascal` for PascalCase, `snake` for snake_case or `none` to use the column name in the DB. Defaults to `none`.
 - `omit_unused_structs`:
-  - If `true`, sqlc won't generate table and enum structs that aren't used in queries for a given package. Defaults to `false`.
+  - Accepted, but has no effect. The models file holds only the types that queries need. See [Which types are generated](../howto/structs.md#which-types-are-generated).
 - `output_batch_file_name`:
   - Customize the name of the batch file. Defaults to `batch.go`.
 - `output_db_file_name`:
   - Customize the name of the db file. Defaults to `db.go`.
 - `output_models_file_name`:
-  - Customize the name of the models file. Defaults to `models.go`.
+  - Customize the name of the models file. Defaults to `models.go`. The file is written only when a query needs an enum or a table struct.
 - `output_querier_file_name`:
   - Customize the name of the querier file. Defaults to `querier.go`.
 - `output_copyfrom_file_name`:

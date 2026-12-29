@@ -12,9 +12,3 @@ type L struct {
 	ID       int64
 	ParentID pgtype.Int4
 }
-
-type T struct {
-	ID  int64
-	LID pgtype.Int4
-	F   pgtype.Text
-}

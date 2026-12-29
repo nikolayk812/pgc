@@ -13,7 +13,3 @@ type Author struct {
 	Name string
 	Bio  pgtype.Text
 }
-
-type User struct {
-	Sub pgtype.UUID
-}

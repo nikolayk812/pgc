@@ -46,7 +46,7 @@ A query set's `sql_package` (`gen.go.sql_package`) SHALL accept only `pgx/v5`. A
 
 #### Scenario: pgx/v5 is accepted
 - **WHEN** `sqlc generate` runs in `internal/endtoend/testdata/alias/postgresql/pgx/v5`, whose `sqlc.json` sets `gen.go.sql_package` to `"pgx/v5"`
-- **THEN** it succeeds and writes `go/db.go`, `go/models.go` and `go/query.sql.go` byte for byte equal to the committed goldens, where `go/db.go` imports `github.com/jackc/pgx/v5` and `github.com/jackc/pgx/v5/pgconn`
+- **THEN** it succeeds and writes `go/db.go` and `go/query.sql.go` byte for byte equal to the committed goldens, where `go/db.go` imports `github.com/jackc/pgx/v5` and `github.com/jackc/pgx/v5/pgconn`, and no `go/models.go`, because its queries need no shared type (spec go-models-file)
 
 ### Requirement: An omitted sql_package generates pgx/v5 code
 A query set that does not set `sql_package` SHALL generate exactly the code it would generate with `sql_package: pgx/v5`. Every query command that `pgx/v5` supports, including `:copyfrom` and `:batchexec`, `:batchmany` and `:batchone`, SHALL generate under the default.
@@ -90,7 +90,7 @@ A query set that does not set `sql_package` SHALL generate exactly the code it w
 
 #### Scenario: :copyfrom generates under the default
 - **WHEN** `sqlc generate` runs in `internal/endtoend/testdata/copyfrom_default_sql_package`, where `schema.sql` holds `CREATE TABLE authors (id BIGSERIAL PRIMARY KEY, name text NOT NULL, bio text);`, `query.sql` holds `-- name: CreateAuthors :copyfrom` / `INSERT INTO authors (name, bio) VALUES ($1, $2);`, and the version 2 `sqlc.json` sets `gen.go` to `{"package": "db", "out": "db"}` with no `sql_package`
-- **THEN** it succeeds and writes `db/copyfrom.go`, `db/db.go`, `db/models.go` and `db/query.sql.go` equal to the committed goldens, where `db/db.go`'s `DBTX` declares `CopyFrom(ctx context.Context, tableName pgx.Identifier, columnNames []string, rowSrc pgx.CopyFromSource) (int64, error)`, `db/copyfrom.go` declares `func (q *Queries) CreateAuthors(ctx context.Context, arg []CreateAuthorsParams) (int64, error)`, and the error `:copyfrom is only supported by pgx and github.com/go-sql-driver/mysql` is no longer printed
+- **THEN** it succeeds and writes `db/copyfrom.go`, `db/db.go` and `db/query.sql.go`, and no `db/models.go` (spec go-models-file), equal to the committed goldens, where `db/db.go`'s `DBTX` declares `CopyFrom(ctx context.Context, tableName pgx.Identifier, columnNames []string, rowSrc pgx.CopyFromSource) (int64, error)`, `db/copyfrom.go` declares `func (q *Queries) CreateAuthors(ctx context.Context, arg []CreateAuthorsParams) (int64, error)`, and the error `:copyfrom is only supported by pgx and github.com/go-sql-driver/mysql` is no longer printed
 
 ### Requirement: pgx/v5 output is unchanged
 Restricting the generator to `pgx/v5` SHALL NOT change anything sqlc generates for a query set that sets `sql_package: pgx/v5` and neither `sql_driver` nor `emit_prepared_queries`.

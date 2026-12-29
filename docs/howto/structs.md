@@ -22,6 +22,16 @@ type Author struct {
 }
 ```
 
+## Which types are generated
+
+sqlc writes an enum or table struct to `models.go` only when a query needs it:
+the enum is used by a query, the query returns the full table row (for example
+`SELECT *`), or the table is named in `sqlc.embed`. When no query needs a type,
+the file is not written; delete an old one by hand.
+
+If several query sets share one models file, types that only some of them use
+may be missing. Use one query set instead.
+
 ## JSON tags
 
 ```sql

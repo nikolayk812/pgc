@@ -84,9 +84,8 @@ func Generate(ctx context.Context, req *plugin.GenerateRequest) (*plugin.Generat
 		return nil, err
 	}
 
-	if options.OmitUnusedStructs {
-		enums, structs = filterUnusedStructs(enums, structs, queries, options.ModelsTypeQualifier())
-	}
+	// TODO: query sets sharing one models file may miss each other's types.
+	enums, structs = filterUnusedStructs(enums, structs, queries, options.ModelsTypeQualifier())
 
 	if err := validate(options, enums, structs, queries); err != nil {
 		return nil, err
@@ -233,7 +232,7 @@ func generate(req *plugin.GenerateRequest, options *opts.Options, enums []Enum, 
 	if err := execute(dbFileName, "dbFile"); err != nil {
 		return nil, err
 	}
-	if options.ModelsEmitEnabled() {
+	if options.ModelsEmitEnabled() && len(enums)+len(structs) > 0 {
 		if err := execute(modelsFileName, "modelsFile"); err != nil {
 			return nil, err
 		}
@@ -298,6 +297,7 @@ func filterUnusedStructs(enums []Enum, structs []Struct, queries []Query, qualif
 	keepTypes := make(map[string]struct{})
 
 	keep := func(t string) {
+		t = trimSliceAndPointerPrefix(t) // []Status and *Status use Status
 		keepTypes[t] = struct{}{}
 		// Also store the bare type name so that lookups against
 		// bare struct/enum names match even when types have been

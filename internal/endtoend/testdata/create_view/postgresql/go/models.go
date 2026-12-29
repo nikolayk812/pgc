@@ -8,15 +8,6 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type FirstView struct {
-	Val string
-}
-
-type Foo struct {
-	Val  string
-	Val2 pgtype.Int4
-}
-
 type SecondView struct {
 	Val  string
 	Val2 pgtype.Int4

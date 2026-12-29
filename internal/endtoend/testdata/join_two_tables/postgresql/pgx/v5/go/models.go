@@ -4,14 +4,6 @@
 
 package querytest
 
-type Bar struct {
-	ID int32
-}
-
-type Baz struct {
-	ID int32
-}
-
 type Foo struct {
 	BarID int32
 	BazID int32

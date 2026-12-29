@@ -12,8 +12,3 @@ type Bar struct {
 	C pgtype.Text
 	D pgtype.Text
 }
-
-type Foo struct {
-	A pgtype.Text
-	B pgtype.Text
-}

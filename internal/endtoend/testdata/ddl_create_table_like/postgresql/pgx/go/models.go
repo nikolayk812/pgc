@@ -4,10 +4,6 @@
 
 package querytest
 
-type Change struct {
-	Ranked int32
-}
-
 type ChangesRanked struct {
 	Ranked                 int32
 	RankByEffectSize       int32

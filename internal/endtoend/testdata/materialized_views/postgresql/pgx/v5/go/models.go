@@ -14,7 +14,3 @@ type Author struct {
 	Bio    pgtype.Text
 	Gender pgtype.Int4
 }
-
-type AuthorsName struct {
-	Name string
-}

@@ -13,10 +13,6 @@ type Bar struct {
 	C pgtype.Text
 }
 
-type Baz struct {
-	Z pgtype.Text
-}
-
 type Foo struct {
 	A     pgtype.Text
 	B     pgtype.Text

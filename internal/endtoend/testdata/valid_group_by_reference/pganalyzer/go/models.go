@@ -13,23 +13,3 @@ type Author struct {
 	Name string
 	Bio  pgtype.Text
 }
-
-type WeatherMetric struct {
-	Time            pgtype.Timestamp
-	TimezoneShift   pgtype.Int4
-	CityName        pgtype.Text
-	TempC           pgtype.Float8
-	FeelsLikeC      pgtype.Float8
-	TempMinC        pgtype.Float8
-	TempMaxC        pgtype.Float8
-	PressureHpa     pgtype.Float8
-	HumidityPercent pgtype.Float8
-	WindSpeedMs     pgtype.Float8
-	WindDeg         pgtype.Int4
-	Rain1hMm        pgtype.Float8
-	Rain3hMm        pgtype.Float8
-	Snow1hMm        pgtype.Float8
-	Snow3hMm        pgtype.Float8
-	CloudsPercent   pgtype.Int4
-	WeatherTypeID   pgtype.Int4
-}

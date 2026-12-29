@@ -8,12 +8,6 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type Order struct {
-	ID     int32
-	Price  pgtype.Numeric
-	UserID int32
-}
-
 type User struct {
 	ID        int32
 	FirstName string

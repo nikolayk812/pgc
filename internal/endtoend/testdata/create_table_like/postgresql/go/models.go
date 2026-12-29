@@ -14,9 +14,3 @@ type SuperUser struct {
 	LastName    pgtype.Text
 	DateOfBirth pgtype.Timestamp
 }
-
-type User struct {
-	ID       int32
-	LastName pgtype.Text
-	Age      int32
-}

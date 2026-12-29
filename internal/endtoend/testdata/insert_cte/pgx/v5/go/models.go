@@ -8,17 +8,6 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type Td3Code struct {
-	ID        int32
-	TsCreated pgtype.Timestamptz
-	TsUpdated pgtype.Timestamptz
-	CreatedBy string
-	UpdatedBy string
-	Code      pgtype.Text
-	Hash      pgtype.Text
-	IsPrivate pgtype.Bool
-}
-
 type Td3TestCode struct {
 	ID        int32
 	TsCreated pgtype.Timestamptz

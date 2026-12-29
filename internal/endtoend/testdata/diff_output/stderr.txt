@@ -1,14 +1,3 @@
---- a/go/models.go
-+++ b/go/models.go
-@@ -13,3 +13,8 @@
- 	Name string
- 	Bio  pgtype.Text
- }
-+
-+type Book struct {
-+	ID    int64
-+	Title string
-+}
 --- a/go/query.sql.go
 +++ b/go/query.sql.go
 @@ -32,16 +32,6 @@
