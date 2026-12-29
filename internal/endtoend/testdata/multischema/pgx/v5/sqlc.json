@@ -1,11 +1,8 @@
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "path": "go",
       "engine": "postgresql",
-      "sql_package": "pgx/v5",
-      "name": "querytest",
       "schema": [
         "query.sql",
         "sql"
@@ -13,7 +10,14 @@
       "queries": [
         "query.sql",
         "sql"
-      ]
+      ],
+      "gen": {
+        "go": {
+          "package": "querytest",
+          "out": "go",
+          "sql_package": "pgx/v5"
+        }
+      }
     }
   ]
 }

@@ -1,12 +1,17 @@
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "path": "db",
       "engine": "postgresql",
       "schema": "schema.sql",
       "queries": "query.sql",
-      "sql_package": "pgx/v5"
+      "gen": {
+        "go": {
+          "package": "db",
+          "out": "db",
+          "sql_package": "pgx/v5"
+        }
+      }
     }
   ]
 }

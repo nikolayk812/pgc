@@ -153,32 +153,3 @@ Note that the mapping for global type overrides has a field called `engine` that
 is absent in per-package type overrides. This field is only used when there are
 multiple `sql` sections using different engines. If you're only generating code
 for a single database engine you can omit it.
-
-#### Version 1 configuration
-
-If you are using the older version 1 of the `sqlc` configuration format, override
-configurations themselves are unchanged but are nested differently.
-
-Per-package configurations are nested under the `overrides` key within an item
-in the `packages` list:
-
-```yaml
-version: "1"
-packages:
-  - name: "db"
-    path: "internal/db"
-    queries: "./sql/query/"
-    schema: "./sql/schema/"
-    engine: "postgresql"
-    overrides: [...]
-```
-
-And global configurations are nested under the top-level `overrides` key:
-
-```yaml
-version: "1"
-packages: [...]
-overrides:
-  - db_type: "uuid"
-    go_type: "github.com/gofrs/uuid.UUID"
-```

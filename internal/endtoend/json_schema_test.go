@@ -33,7 +33,6 @@ func loadSchema(t *testing.T, path string) *gojsonschema.Schema {
 func TestJsonSchema(t *testing.T) {
 	t.Parallel()
 
-	schemaOne := loadSchema(t, filepath.Join("..", "config", "v_one.json"))
 	schemaTwo := loadSchema(t, filepath.Join("..", "config", "v_two.json"))
 
 	srcs := []string{
@@ -61,10 +60,6 @@ func TestJsonSchema(t *testing.T) {
 				}
 				l := gojsonschema.NewStringLoader(string(contents))
 				switch c.Version {
-				case "1":
-					if _, err := schemaOne.Validate(l); err != nil {
-						t.Fatal(err)
-					}
 				case "2":
 					if _, err := schemaTwo.Validate(l); err != nil {
 						t.Fatal(err)

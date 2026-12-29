@@ -1,15 +1,19 @@
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "path": "go",
-      "name": "authors",
       "engine": "postgresql",
       "schema": "schema.sql",
       "queries": "query.sql",
-      "omit_unused_structs": true,
-      "emit_interface": true,
-      "build_tags": "some_tag"
+      "gen": {
+        "go": {
+          "package": "authors",
+          "out": "go",
+          "omit_unused_structs": true,
+          "emit_interface": true,
+          "build_tags": "some_tag"
+        }
+      }
     }
   ]
 }

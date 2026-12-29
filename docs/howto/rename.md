@@ -73,23 +73,15 @@ change the name of these struct to `Writer` and `BookPublisher` (note the
 camel-casing and the underscore for multi-worded tables).
 
 ```yaml
-version: '1'
-packages:
-- path: db
-  engine: postgresql
-  schema: query.sql
-  queries: query.sql
-rename:
-  author: Writer
-  book_publisher: Publisher
-```
-
-```yaml
 version: "2"
 sql:
   - engine: postgresql
     queries: query.sql
     schema: query.sql
+    gen:
+      go:
+        package: db
+        out: db
 overrides:
   go:
     rename:

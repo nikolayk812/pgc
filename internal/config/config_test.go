@@ -11,15 +11,15 @@ const missingVersion = `{
 }`
 
 const missingPackages = `{
-  "version": "1"
+  "version": "2"
 }`
 
 const unknownVersion = `{
-  "version": "foo"
+  "version": "1"
 }`
 
 const unknownFields = `{
-  "version": "1",
+  "version": "2",
   "foo": "bar"
 }`
 
@@ -47,7 +47,7 @@ func TestBadConfigs(t *testing.T) {
 		{
 			"unknown fields",
 			`yaml: unmarshal errors:
-  line 3: field foo not found in type config.V1GenerateSettings`,
+  line 3: field foo not found in type config.Config`,
 			unknownFields,
 		},
 	} {

@@ -1,22 +1,30 @@
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "path": "go",
       "engine": "postgresql",
-      "sql_package": "pgx/v5",
-      "name": "querytest",
       "schema": "schema.sql",
       "queries": "query.sql",
-      "emit_enum_valid_method": true,
-      "emit_all_enum_values": true
+      "gen": {
+        "go": {
+          "package": "querytest",
+          "out": "go",
+          "sql_package": "pgx/v5",
+          "emit_enum_valid_method": true,
+          "emit_all_enum_values": true
+        }
+      }
     }
   ],
-  "rename": {
-    "id_old": "IDNew",
-    "bar_old": "BarNew",
-    "foo_old": "FooNew",
-    "ip_protocol": "IPProtocol",
-    "ip_protocol_tcp": "IPProtocolTCP"
+  "overrides": {
+    "go": {
+      "rename": {
+        "id_old": "IDNew",
+        "bar_old": "BarNew",
+        "foo_old": "FooNew",
+        "ip_protocol": "IPProtocol",
+        "ip_protocol_tcp": "IPProtocolTCP"
+      }
+    }
   }
 }

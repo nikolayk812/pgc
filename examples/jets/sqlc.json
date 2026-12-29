@@ -1,13 +1,10 @@
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "path": "postgresql",
-      "name": "jets",
+      "engine": "postgresql",
       "schema": "postgresql/schema.sql",
       "queries": "postgresql/query-building.sql",
-      "engine": "postgresql",
-      "sql_package": "pgx/v5",
       "database": {
         "uri": "${VET_TEST_EXAMPLES_POSTGRES_JETS}"
       },
@@ -16,7 +13,14 @@
       },
       "rules": [
         "sqlc/db-prepare"
-      ]
+      ],
+      "gen": {
+        "go": {
+          "package": "jets",
+          "out": "postgresql",
+          "sql_package": "pgx/v5"
+        }
+      }
     }
   ]
 }

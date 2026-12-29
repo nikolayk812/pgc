@@ -38,7 +38,7 @@ The CLI SHALL NOT offer the `push` command, its `upload` alias, or the `verify` 
 - **THEN** its list of available commands has neither `push` nor `verify`
 
 ### Requirement: The cloud config block is rejected
-A version 1 or version 2 config that declares a top-level `cloud` key SHALL fail while it is parsed. sqlc SHALL print its unknown-field error naming the key and its line, exit non-zero and generate nothing.
+A version 2 config that declares a top-level `cloud` key SHALL fail while it is parsed. sqlc SHALL print its unknown-field error naming the key and its line, exit non-zero and generate nothing.
 
 #### Scenario: A cloud block in a version 2 config fails to parse
 - **WHEN** `sqlc generate` runs on this `sqlc.yaml`, with `query.sql` holding `-- name: Test :exec` / `SELECT 1;`:
@@ -62,22 +62,8 @@ A version 1 or version 2 config that declares a top-level `cloud` key SHALL fail
   ```
 
 #### Scenario: A cloud block in a version 1 config fails to parse
-- **WHEN** `sqlc generate` runs on this `sqlc.yaml`, with `query.sql` holding `-- name: Test :exec` / `SELECT 1;`:
-  ```yaml
-  version: "1"
-  cloud:
-    project: "01HAQMMECEYQYKFJN8MP16QC41"
-  packages:
-  - path: db
-    engine: postgresql
-    schema: query.sql
-    queries: query.sql
-  ```
-- **THEN** it exits non-zero, writes nothing, and its stderr is exactly:
-  ```
-  error parsing sqlc.yaml: yaml: unmarshal errors:
-    line 2: field cloud not found in type config.V1GenerateSettings
-  ```
+- **WHEN** `sqlc generate` runs on a `sqlc.yaml` with `version: "1"` and a top-level `cloud` key
+- **THEN** it exits non-zero, writes nothing, and fails on its version before the `cloud` key is checked: its stderr is the invalid-version error (spec config-version), ending in `error parsing sqlc.yaml: invalid version number`
 
 ### Requirement: SQLC_AUTH_TOKEN is ignored
 pgc SHALL NOT read the `SQLC_AUTH_TOKEN` environment variable. Its value, including one that does not start with `sqlc_`, SHALL NOT change what any command does or prints.

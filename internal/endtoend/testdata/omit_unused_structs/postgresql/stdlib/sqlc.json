@@ -1,13 +1,17 @@
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "path": "go",
-      "name": "db",
       "engine": "postgresql",
       "schema": "schema.sql",
       "queries": "query.sql",
-      "omit_unused_structs": true
+      "gen": {
+        "go": {
+          "package": "db",
+          "out": "go",
+          "omit_unused_structs": true
+        }
+      }
     }
   ]
 }

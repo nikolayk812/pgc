@@ -29,16 +29,16 @@ import (
 var debugDumpCatalog = sqlcdebug.New("dumpcatalog")
 
 const errMessageNoVersion = `The configuration file must have a version number.
-Set the version to 1 or 2 at the top of sqlc.json:
+Set the version to 2 at the top of sqlc.json:
 
 {
-  "version": "1"
+  "version": "2"
   ...
 }
 `
 
 const errMessageUnknownVersion = `The configuration file has an invalid version number.
-The supported version can only be "1" or "2".
+The supported version can only be "2".
 `
 
 const errMessageNoPackages = `No packages are configured`

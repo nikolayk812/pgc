@@ -1,13 +1,17 @@
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "path": "go",
       "engine": "postgresql",
-      "sql_package": "pgx/v5",
-      "name": "primary_key_later",
       "schema": "schema.sql",
-      "queries": "queries.sql"
+      "queries": "queries.sql",
+      "gen": {
+        "go": {
+          "package": "primary_key_later",
+          "out": "go",
+          "sql_package": "pgx/v5"
+        }
+      }
     }
   ]
 }

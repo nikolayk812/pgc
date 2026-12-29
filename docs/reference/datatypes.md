@@ -344,25 +344,34 @@ SELECT * FROM shapes;
 
 ```json
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "path": "db",
       "engine": "postgresql",
       "schema": "query.sql",
-      "queries": "query.sql"
+      "queries": "query.sql",
+      "gen": {
+        "go": {
+          "package": "db",
+          "out": "db"
+        }
+      }
     }
   ],
-  "overrides": [
-    {
-      "db_type": "geometry",
-      "go_type": "github.com/twpayne/go-geom.MultiPolygon"
-    },
-    {
-      "db_type": "geometry",
-      "go_type": "github.com/twpayne/go-geom.MultiPolygon",
-      "nullable": true
+  "overrides": {
+    "go": {
+      "overrides": [
+        {
+          "db_type": "geometry",
+          "go_type": "github.com/twpayne/go-geom.MultiPolygon"
+        },
+        {
+          "db_type": "geometry",
+          "go_type": "github.com/twpayne/go-geom.MultiPolygon",
+          "nullable": true
+        }
+      ]
     }
-  ]
+  }
 }
 ```

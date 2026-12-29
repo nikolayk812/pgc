@@ -1,11 +1,16 @@
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "path": "go",
-      "name": "querytest",
+      "engine": "postgresql",
       "schema": "schema.sql",
-      "queries": "query.sql"
+      "queries": "query.sql",
+      "gen": {
+        "go": {
+          "package": "querytest",
+          "out": "go"
+        }
+      }
     }
   ]
 }

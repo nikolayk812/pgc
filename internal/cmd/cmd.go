@@ -24,9 +24,7 @@ import (
 
 func init() {
 	createDBCmd.Flags().StringP("queryset", "", "", "name of the queryset to use")
-	initCmd.Flags().BoolP("v1", "", false, "generate v1 config yaml file")
 	initCmd.Flags().BoolP("v2", "", true, "generate v2 config yaml file")
-	initCmd.MarkFlagsMutuallyExclusive("v1", "v2")
 }
 
 // Do runs the command logic.
@@ -90,16 +88,7 @@ var initCmd = &cobra.Command{
 	Use:   "init",
 	Short: "Create an empty sqlc.yaml settings file",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		useV1, err := cmd.Flags().GetBool("v1")
-		if err != nil {
-			return err
-		}
-		var yamlConfig any
-		if useV1 {
-			yamlConfig = config.V1GenerateSettings{Version: "1"}
-		} else {
-			yamlConfig = config.Config{Version: "2"}
-		}
+		yamlConfig := config.Config{Version: "2"}
 
 		defer trace.StartRegion(cmd.Context(), "init").End()
 		file := "sqlc.yaml"

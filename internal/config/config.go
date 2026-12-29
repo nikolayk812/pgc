@@ -143,11 +143,6 @@ func ParseConfig(rd io.Reader) (Config, error) {
 	}
 	var err error
 	switch version.Number {
-	case "1":
-		config, err = v1ParseConfig(&buf)
-		if err != nil {
-			return config, err
-		}
 	case "2":
 		config, err = v2ParseConfig(&buf)
 		if err != nil {

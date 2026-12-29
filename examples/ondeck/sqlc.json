@@ -1,13 +1,10 @@
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "path": "postgresql",
-      "name": "ondeck",
+      "engine": "postgresql",
       "schema": "postgresql/schema",
       "queries": "postgresql/query",
-      "engine": "postgresql",
-      "sql_package": "pgx/v5",
       "database": {
         "uri": "${VET_TEST_EXAMPLES_POSTGRES_ONDECK}"
       },
@@ -17,9 +14,16 @@
       "rules": [
         "sqlc/db-prepare"
       ],
-      "build_tags": "examples",
-      "emit_json_tags": true,
-      "emit_interface": true
+      "gen": {
+        "go": {
+          "package": "ondeck",
+          "out": "postgresql",
+          "sql_package": "pgx/v5",
+          "build_tags": "examples",
+          "emit_json_tags": true,
+          "emit_interface": true
+        }
+      }
     }
   ]
 }

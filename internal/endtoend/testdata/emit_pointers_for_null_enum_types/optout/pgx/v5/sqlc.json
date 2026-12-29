@@ -1,15 +1,19 @@
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "path": "go",
       "engine": "postgresql",
-      "sql_package": "pgx/v5",
-      "name": "querytest",
       "schema": "schema.sql",
       "queries": "query.sql",
-      "emit_pointers_for_null_types": true,
-      "emit_pointers_for_null_enum_types": false
+      "gen": {
+        "go": {
+          "package": "querytest",
+          "out": "go",
+          "sql_package": "pgx/v5",
+          "emit_pointers_for_null_types": true,
+          "emit_pointers_for_null_enum_types": false
+        }
+      }
     }
   ]
 }

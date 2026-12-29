@@ -1,13 +1,10 @@
 {
-  "version": "1",
-  "packages": [
+  "version": "2",
+  "sql": [
     {
-      "name": "booktest",
-      "path": "postgresql",
+      "engine": "postgresql",
       "schema": "postgresql/schema.sql",
       "queries": "postgresql/query.sql",
-      "engine": "postgresql",
-      "sql_package": "pgx/v5",
       "database": {
         "uri": "${VET_TEST_EXAMPLES_POSTGRES_BOOKTEST}"
       },
@@ -16,7 +13,14 @@
       },
       "rules": [
         "sqlc/db-prepare"
-      ]
+      ],
+      "gen": {
+        "go": {
+          "package": "booktest",
+          "out": "postgresql",
+          "sql_package": "pgx/v5"
+        }
+      }
     }
   ]
 }
