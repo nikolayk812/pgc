@@ -123,7 +123,6 @@ type formatKey struct {
 	Modified int32
 }
 
-// TODO: Use PGX to do the lookup for basic OID types
 func (a *Analyzer) formatType(ctx context.Context, oid uint32, modifier int32) (string, error) {
 	key := formatKey{oid, modifier}
 	ftyp, ok := a.formats.Load(key)

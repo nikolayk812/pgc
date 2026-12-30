@@ -40,9 +40,9 @@ func StartPostgreSQLServer(c context.Context) (string, error) {
 
 func startPostgreSQLServer(c context.Context) (string, error) {
 	{
-		_, err := exec.Command("docker", "pull", "postgres:16").CombinedOutput()
+		_, err := exec.Command("docker", "pull", "postgres:18.7").CombinedOutput()
 		if err != nil {
-			return "", fmt.Errorf("docker pull: postgres:16 %w", err)
+			return "", fmt.Errorf("docker pull: postgres:18.7 %w", err)
 		}
 	}
 
@@ -62,7 +62,7 @@ func startPostgreSQLServer(c context.Context) (string, error) {
 			"-e", "POSTGRES_USER=postgres",
 			"-p", "5432:5432",
 			"-d",
-			"postgres:16",
+			"postgres:18.7",
 			"-c", "max_connections=200",
 		)
 

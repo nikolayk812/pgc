@@ -33,6 +33,11 @@ Install `sqlc` using the [suggested instructions](../overview/install.md).
 
 Create two steps in your pipeline for `sqlc diff` and `sqlc vet`.
 
+Both need a PostgreSQL database with your migrations applied. The workflows below
+start one, and expect `uri: ${POSTGRESQL_SERVER_URI}` in the
+[database](../reference/config.md#database) section of your `sqlc` configuration.
+Replace the `psql` step with your migration tool of choice.
+
 ## GitHub Actions
 
 We provide the [setup-sqlc](https://github.com/marketplace/actions/setup-sqlc)
@@ -55,14 +60,23 @@ jobs:
     - uses: sqlc-dev/setup-sqlc@v3
       with:
         sqlc-version: '1.31.1'
+    # Start a PostgreSQL server
+    - uses: sqlc-dev/action-setup-postgres@master
+      with:
+        postgres-version: "18"
+      id: postgres
+    # Apply your migrations
+    - run: psql "$POSTGRESQL_SERVER_URI" -v ON_ERROR_STOP=1 -f schema.sql
+      env:
+        POSTGRESQL_SERVER_URI: ${{ steps.postgres.outputs.connection-uri }}?sslmode=disable
     - run: sqlc diff
+      env:
+        POSTGRESQL_SERVER_URI: ${{ steps.postgres.outputs.connection-uri }}?sslmode=disable
 ```
 
 ### vet
 
 The following GitHub Workflow configuration runs [sqlc vet](vet.md) on every push.
-You can use `sqlc vet` without a database connection, but you'll need one if your
-`sqlc` configuration references the built-in `sqlc/db-prepare` lint rule.
 
 ```yaml
 name: sqlc
@@ -78,8 +92,12 @@ jobs:
     # Start a PostgreSQL server
     - uses: sqlc-dev/action-setup-postgres@master
       with:
-        postgres-version: "16"
+        postgres-version: "18"
       id: postgres
+    # Apply your migrations
+    - run: psql "$POSTGRESQL_SERVER_URI" -v ON_ERROR_STOP=1 -f schema.sql
+      env:
+        POSTGRESQL_SERVER_URI: ${{ steps.postgres.outputs.connection-uri }}?sslmode=disable
     - run: sqlc vet
       env:
         POSTGRESQL_SERVER_URI: ${{ steps.postgres.outputs.connection-uri }}?sslmode=disable

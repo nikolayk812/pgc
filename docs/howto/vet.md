@@ -230,7 +230,9 @@ example](https://github.com/sqlc-dev/sqlc/blob/main/examples/authors/sqlc.yaml).
 
 This rule reports a table that a query filters by equality when no index on the
 table starts with one of the filtered columns. It compares each query with the
-indexes defined in your schema files, so it doesn't need a database connection.
+indexes defined in your schema files, so the rule itself opens no database
+connection. `sqlc vet` still needs a [database](../reference/config.md#database)
+to analyze your queries.
 
 ```yaml
 version: "2"

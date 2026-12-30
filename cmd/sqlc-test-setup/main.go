@@ -17,7 +17,7 @@ import (
 
 const (
 	// pgVersion is the PostgreSQL version to install.
-	pgVersion = "18.2.0"
+	pgVersion = "18.7.0"
 )
 
 // pgBinary contains the download information for a PostgreSQL binary release.
@@ -30,11 +30,11 @@ type pgBinary struct {
 var pgBinaries = map[string]pgBinary{
 	"linux/amd64": {
 		URL:    "https://github.com/theseus-rs/postgresql-binaries/releases/download/" + pgVersion + "/postgresql-" + pgVersion + "-x86_64-unknown-linux-gnu.tar.gz",
-		SHA256: "cc2674e1641aa2a62b478971a22c131a768eb783f313e6a3385888f58a604074",
+		SHA256: "53ca01952cb581145e4fb16b6b3b675da345a82879f350707b9f65863a0642f4",
 	},
 	"linux/arm64": {
 		URL:    "https://github.com/theseus-rs/postgresql-binaries/releases/download/" + pgVersion + "/postgresql-" + pgVersion + "-aarch64-unknown-linux-gnu.tar.gz",
-		SHA256: "8b415a11c7a5484e5fbf7a57fca71554d2d1d7acd34faf066606d2fee1261854",
+		SHA256: "6fcf45163aa044fe58597885b0e27c4b1614c53ad088d4d0ebbbfdf5df510eaf",
 	},
 }
 
@@ -246,7 +246,7 @@ func installPostgreSQL() error {
 	}
 
 	// Extract the tarball - it contains a top-level directory like
-	// postgresql-18.2.0-x86_64-unknown-linux-gnu/ with bin/, lib/, share/ inside.
+	// postgresql-18.7.0-x86_64-unknown-linux-gnu/ with bin/, lib/, share/ inside.
 	// We strip that top-level directory and extract directly into the base dir.
 	log.Printf("extracting postgresql to %s", baseDir)
 	if err := run("tar", "-xzf", tarball, "-C", baseDir, "--strip-components=1"); err != nil {

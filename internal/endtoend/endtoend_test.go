@@ -119,6 +119,16 @@ func BenchmarkExamples(b *testing.B) {
 	}
 }
 
+// withoutDatabase opts every query set that has no database out of needing one.
+func withoutDatabase(c *config.Config) {
+	disabled := false
+	for i := range c.SQL {
+		if c.SQL[i].Database == nil && c.SQL[i].Analyzer.Database == nil {
+			c.SQL[i].Analyzer.Database = &disabled
+		}
+	}
+}
+
 type textContext struct {
 	Mutate  func(*testing.T, string) func(*config.Config)
 	Enabled func() bool
@@ -172,7 +182,7 @@ func TestReplay(t *testing.T) {
 
 	contexts := map[string]textContext{
 		"base": {
-			Mutate:  func(t *testing.T, path string) func(*config.Config) { return func(c *config.Config) {} },
+			Mutate:  func(t *testing.T, path string) func(*config.Config) { return withoutDatabase },
 			Enabled: func() bool { return true },
 		},
 		"managed-db": {
@@ -397,8 +407,9 @@ func BenchmarkReplay(b *testing.B) {
 			for i := 0; i < b.N; i++ {
 				var stderr bytes.Buffer
 				opts := &cmd.Options{
-					Env:    cmd.Env{},
-					Stderr: &stderr,
+					Env:          cmd.Env{},
+					Stderr:       &stderr,
+					MutateConfig: withoutDatabase,
 				}
 				cmd.Generate(ctx, path, "", opts)
 			}

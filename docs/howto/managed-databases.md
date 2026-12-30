@@ -3,10 +3,9 @@
 *Added in v1.22.0*
 
 `sqlc` can automatically create read-only databases to power query analysis
-and linting. These databases are immediately useful for powering
-sqlc's database-connected query analyzer, an opt-in feature that improves upon
-sqlc's built-in query analysis engine. PostgreSQL support is available today,
-with MySQL on the way.
+and linting. sqlc requires a PostgreSQL database to analyze your queries, and
+managed databases are an alternative to running and migrating
+[your own](generate.md#using-your-own-database).
 
 Once configured, `sqlc` will also use managed databases when linting queries
 with [`sqlc vet`](vet.md) in cases where your lint rules require a connection
@@ -49,14 +48,10 @@ sql:
     managed: true
 ```
 
-## Improving codegen
-
-Without a database connection, sqlc does its best to parse, analyze and compile your queries just using
-the schema you pass it and what it knows about the various database engines it supports. In many cases
-this works just fine, but for more advanced queries sqlc might not have enough information to produce good code.
+## Generating code
 
 With managed databases configured, `sqlc generate` will automatically create an ephemeral database on the configured server with your
-schema and use that database to improve its query analysis. And sqlc will cache its analysis locally
+schema and use that database to analyze your queries. And sqlc will cache its analysis locally
 on a per-query basis to speed up future codegen runs. Here's a minimal working configuration:
 
 ```yaml

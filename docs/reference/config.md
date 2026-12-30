@@ -44,7 +44,7 @@ Each mapping in the `sql` collection has the following keys:
 - `gen`:
   - A mapping to configure built-in code generators. See [gen](#gen) for the supported keys.
 - `database`:
-  - A mapping to configure database connections. See [database](#database) for the supported keys.
+  - A mapping to configure the PostgreSQL database that analyzes your queries. Required, unless `analyzer.database` is `false`. See [database](#database) for the supported keys.
 - `rules`:
   - A collection of rule names to run via `sqlc vet`. See [rules](#rules) for configuration options.
 - `analyzer`:
@@ -56,12 +56,14 @@ Each mapping in the `sql` collection has the following keys:
 
 ### database
 
-The `database` mapping supports the following keys:
+`generate`, `compile`, `diff` and `vet` send every query to this database. Set
+either `uri` or `managed`. The mapping supports the following keys:
 
 - `managed`:
   - If true, connect to a [managed database](../howto/managed-databases.md). Defaults to `false`.
 - `uri`:
-  - Database connection URI
+  - Connection URI of a PostgreSQL database with your schema applied. sqlc never
+    applies migrations to it, so apply them before running sqlc.
 
 The `uri` string can contain references to environment variables using the `${...}`
 syntax. In the following example, the connection string will have the value of
@@ -86,7 +88,7 @@ sql:
 The `analyzer` mapping supports the following keys:
 
 - `database`:
-  -  If false, do not use the configured database for query analysis. Defaults to `true`.
+  -  If false, use the older in-memory analysis instead of the database, which is then not required. Defaults to `true`. This option is planned for removal.
   
 ### gen
 

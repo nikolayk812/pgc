@@ -81,17 +81,20 @@ func (c *Compiler) parseQuery(stmt ast.Node, pp *preprocess.Result, o opts.Parse
 
 	var anlys *analysis
 	if c.analyzer != nil {
+		// 1. PostgreSQL checks the query and reports its types. If it rejects the
+		// query, stop here.
+		result, err := c.analyzer.Analyze(ctx, raw, rawSQL, c.schema, pre.Params)
+		if err != nil {
+			return nil, err
+		}
+
+		// 2. The AST gives parameter names and nullability, and expands stars.
 		inference, _ := c.inferQuery(raw, rawSQL, pre)
 		if inference == nil {
 			inference = &analysis{}
 		}
 		if inference.Query == "" {
 			inference.Query = rawSQL
-		}
-
-		result, err := c.analyzer.Analyze(ctx, raw, inference.Query, c.schema, inference.Named)
-		if err != nil {
-			return nil, err
 		}
 
 		// If the query uses star expansion, verify that it was edited. If not,
@@ -106,6 +109,16 @@ func (c *Compiler) parseQuery(stmt ast.Node, pp *preprocess.Result, o opts.Parse
 			return nil, fmt.Errorf("star expansion failed for query")
 		}
 
+		// 3. The generated code holds the expanded query, so PostgreSQL checks
+		// that one too.
+		if hasStars {
+			result, err = c.analyzer.Analyze(ctx, raw, inference.Query, c.schema, pre.Params)
+			if err != nil {
+				return nil, err
+			}
+		}
+
+		// 4. Merge the two.
 		// FOOTGUN: combineAnalysis mutates inference
 		anlys = combineAnalysis(inference, result)
 	} else {

@@ -2,6 +2,7 @@ package compiler
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/nikolayk812/pgc/internal/analyzer"
@@ -40,14 +41,15 @@ func NewCompiler(conf config.SQL, combo config.CombinedSettings, parserOpts opts
 		c.catalog = postgresql.NewCatalog()
 		c.selector = newDefaultSelector()
 
-		if conf.Database != nil {
-			if conf.Analyzer.Database == nil || *conf.Analyzer.Database {
-				c.analyzer = analyzer.Cached(
-					pganalyze.New(c.client, *conf.Database),
-					combo.Global,
-					*conf.Database,
-				)
+		if conf.Analyzer.Database == nil || *conf.Analyzer.Database {
+			if conf.Database == nil {
+				return nil, errors.New("no database configured: set database.uri to a PostgreSQL database with your schema applied, or set database.managed to true")
 			}
+			c.analyzer = analyzer.Cached(
+				pganalyze.New(c.client, *conf.Database),
+				combo.Global,
+				*conf.Database,
+			)
 		}
 	default:
 		return nil, fmt.Errorf("unknown engine: %s", conf.Engine)

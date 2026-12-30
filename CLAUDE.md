@@ -122,8 +122,9 @@ stdout against `stdout.txt`. A case that is expected to fail commits its
 `stderr.txt`. Regenerate a golden by running the command in its directory and
 writing the output back over the committed file.
 
-`TestReplay` runs the whole corpus once per *context*. `base` runs each case as
-committed and `managed-db` reruns it against a live database, so a context can
+`TestReplay` runs the whole corpus once per *context*. `base` runs each case with
+`analyzer.database: false` unless its config has a `database`, and `managed-db`
+reruns it against a live database, which covers the default, so a context can
 change the config a case is generated with. A case restricts itself to some of
 them with `"contexts": [...]` in its `exec.json`, and commits per-context
 expected errors as `stderr/<context>.txt`. There is only one set of committed
@@ -158,7 +159,7 @@ them as an artifact.
 
 The `docker-compose.yml` provides test databases:
 
-- **PostgreSQL 16** - Port 5432
+- **PostgreSQL 18.7** - Port 5432
   - User: `postgres`
   - Password: `mysecretpassword`
   - Database: `postgres`

@@ -72,7 +72,7 @@ func NewCmdVet() *cobra.Command {
 
 func Vet(ctx context.Context, dir, filename string, opts *Options) error {
 	stderr := opts.Stderr
-	configPath, conf, err := readConfig(stderr, dir, filename)
+	configPath, conf, err := opts.ReadConfig(dir, filename)
 	if err != nil {
 		return err
 	}

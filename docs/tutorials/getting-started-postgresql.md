@@ -5,7 +5,8 @@ This tutorial assumes that the latest version of sqlc is
 
 We'll generate Go code here. You'll
 naturally need the Go toolchain if you want to build and run a program with the
-code sqlc generates, but sqlc itself has no dependencies.
+code sqlc generates. sqlc itself needs a PostgreSQL database to analyze your
+queries, which we'll run in [Docker](https://docs.docker.com/get-docker/).
 
 ## Setting up
 
@@ -27,6 +28,8 @@ sql:
   - engine: "postgresql"
     queries: "query.sql"
     schema: "schema.sql"
+    database:
+      uri: "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
     gen:
       go:
         package: "tutorial"
@@ -91,6 +94,24 @@ UPDATE authors
   bio = $3
 WHERE id = $1
 RETURNING *;
+```
+
+## Starting the database
+
+sqlc asks PostgreSQL to check each query and report its types, so the database
+in `database.uri` must be running and have your schema applied. sqlc never
+applies the schema to it for you.
+
+Start PostgreSQL:
+
+```shell
+docker run --name sqlc-tutorial -e POSTGRES_PASSWORD=postgres -p 5432:5432 -d postgres:18.7
+```
+
+Once it accepts connections, load `schema.sql` with `psql`:
+
+```shell
+docker exec -i sqlc-tutorial psql -h localhost -U postgres < schema.sql
 ```
 
 ## Generating code
