@@ -6,7 +6,6 @@ import (
 
 	"github.com/nikolayk812/pgc/internal/analyzer"
 	"github.com/nikolayk812/pgc/internal/config"
-	"github.com/nikolayk812/pgc/internal/core"
 	"github.com/nikolayk812/pgc/internal/dbmanager"
 	"github.com/nikolayk812/pgc/internal/engine/postgresql"
 	pganalyze "github.com/nikolayk812/pgc/internal/engine/postgresql/analyzer"
@@ -24,53 +23,11 @@ type Compiler struct {
 	client   dbmanager.Client
 	selector selector
 
-	coreCatalog *core.Catalog
-
-	// coreAnalysis routes every engine through the core catalog and analyzer,
-	// and coreDialect seeds the catalog it does so with. The catalog itself is
-	// not built until the schema is loaded, because the two are cached
-	// together.
-	coreAnalysis bool
-	coreDialect  core.Option
-
-	// newParser builds a parser for the configured engine, and is set for
-	// every engine either path supports. The core path analyzes statements
-	// concurrently, and a parser holds enough state that two goroutines cannot
-	// share one, so a goroutine that has to parse something of its own — the
-	// query text it just rewrote — builds its own rather than taking c.parser.
-	newParser func() Parser
-
 	schema []string
 }
 
-// Option configures a Compiler.
-type Option func(*Compiler)
-
-// WithCoreAnalysis analyzes queries with the core catalog and analyzer rather
-// than each engine's own analysis path. ClickHouse and GoogleSQL always do;
-// this opts the remaining engines in.
-func WithCoreAnalysis() Option {
-	return func(c *Compiler) { c.coreAnalysis = true }
-}
-
-func NewCompiler(conf config.SQL, combo config.CombinedSettings, parserOpts opts.Parser, options ...Option) (*Compiler, error) {
+func NewCompiler(conf config.SQL, combo config.CombinedSettings, parserOpts opts.Parser) (*Compiler, error) {
 	c := &Compiler{conf: conf, combo: combo}
-	for _, o := range options {
-		o(c)
-	}
-
-	// ClickHouse, GoogleSQL, SQL Server and DuckDB have no legacy analysis
-	// path to fall back to.
-	switch conf.Engine {
-	case config.EngineClickHouse, config.EngineGoogleSQL, config.EngineMSSQL, config.EngineDuckDB:
-		c.coreAnalysis = true
-	}
-	if c.coreAnalysis {
-		if err := c.initCore(); err != nil {
-			return nil, err
-		}
-		return c, nil
-	}
 
 	if conf.Database != nil && conf.Database.Managed {
 		client := dbmanager.NewClient(combo.Global.Servers)
@@ -79,7 +36,7 @@ func NewCompiler(conf config.SQL, combo config.CombinedSettings, parserOpts opts
 
 	switch conf.Engine {
 	case config.EnginePostgreSQL:
-		c.newParser = func() Parser { return postgresql.NewParser() }
+		c.parser = postgresql.NewParser()
 		c.catalog = postgresql.NewCatalog()
 		c.selector = newDefaultSelector()
 
@@ -95,25 +52,7 @@ func NewCompiler(conf config.SQL, combo config.CombinedSettings, parserOpts opts
 	default:
 		return nil, fmt.Errorf("unknown engine: %s", conf.Engine)
 	}
-	c.parser = c.newParser()
 	return c, nil
-}
-
-// initCore wires up the engine's parser and a core catalog seeded with its
-// dialect. No legacy catalog and no analyzer connection are involved.
-func (c *Compiler) initCore() error {
-	var dialect core.Option
-	switch c.conf.Engine {
-	case config.EnginePostgreSQL:
-		c.newParser = func() Parser { return postgresql.NewParser() }
-		c.selector = newDefaultSelector()
-		dialect = postgresql.Dialect()
-	default:
-		return fmt.Errorf("unknown engine: %s", c.conf.Engine)
-	}
-	c.parser = c.newParser()
-	c.coreDialect = dialect
-	return nil
 }
 
 func (c *Compiler) Catalog() *catalog.Catalog {
@@ -143,8 +82,5 @@ func (c *Compiler) Close(ctx context.Context) {
 	}
 	if c.client != nil {
 		c.client.Close(ctx)
-	}
-	if c.coreCatalog != nil {
-		c.coreCatalog.Close()
 	}
 }

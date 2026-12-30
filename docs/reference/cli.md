@@ -5,7 +5,6 @@ Usage:
   sqlc [command]
 
 Available Commands:
-  analyze     Analyze a query against a schema and output the result columns and parameters
   compile     Statically check SQL for syntax and type errors
   completion  Generate the autocompletion script for the specified shell
   createdb    Create an ephemeral database

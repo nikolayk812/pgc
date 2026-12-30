@@ -14,7 +14,7 @@ pgc SHALL accept `postgresql` as the only value of a query set's `engine`. A que
 - **THEN** it exits non-zero, writes nothing, and its stderr is exactly `error creating compiler: unknown engine: mysql`
 
 ### Requirement: PostgreSQL output is unchanged
-Removing the other engines SHALL NOT change anything sqlc produces for a PostgreSQL configuration: generated code, `vet`, `parse`, `analyze` and `fmt` output, and error messages.
+Removing the other engines SHALL NOT change anything sqlc produces for a PostgreSQL configuration: generated code, `vet`, `parse` and `fmt` output, and error messages.
 
 #### Scenario: Existing PostgreSQL cases pass unchanged
 - **WHEN** `go test ./internal/endtoend -run 'TestReplay/base'` runs

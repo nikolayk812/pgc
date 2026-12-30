@@ -1,11 +1,11 @@
 // Package dialect describes the files a dialect seed is made of — the JSONL
 // records under internal/engine/<engine>/dialect that give an engine its
-// type system and standard library — and provides what a generator needs to
+// standard library and system relations — and provides what a generator needs to
 // write them and a check needs to compare them with what is committed.
 //
 // The record types mirror the ones in internal/core/seed, which reads the
 // files. They are repeated here rather than imported so that this module
-// never shares code with the analysis it checks: the files are the contract,
+// never shares code with the reader it checks: the files are the contract,
 // and a change to their shape has to be made on both sides.
 package dialect
 
@@ -23,43 +23,13 @@ import (
 
 // The files a dialect directory is made of.
 const (
-	SettingsFile  = "dialect.json"
-	TypesFile     = "types.jsonl"
-	OperatorsFile = "operators.jsonl"
-	CastsFile     = "casts.jsonl"
 	FunctionsFile = "functions.jsonl"
 	RelationsFile = "relations.jsonl"
 )
 
 // ExtensionsDir is the directory under a dialect holding one directory per
-// extension the dialect knows, each a smaller bundle of the same files.
+// extension the dialect knows, each holding the functions it adds.
 const ExtensionsDir = "extensions"
-
-// Type is a type the dialect defines. Aliases are spellings of the same type
-// that a schema may use in a column definition. Base names the type this
-// one stands on, which is listed before it.
-type Type struct {
-	Name     string   `json:"name"`
-	Category string   `json:"category"`
-	Aliases  []string `json:"aliases,omitempty"`
-	Base     string   `json:"base,omitempty"`
-}
-
-// Operator is a single operator overload.
-type Operator struct {
-	Name   string `json:"name"`
-	Left   string `json:"left"`
-	Right  string `json:"right"`
-	Result string `json:"result"`
-}
-
-// Cast is a single cast between two types. Context is 'i'mplicit,
-// 'a'ssignment or 'e'xplicit.
-type Cast struct {
-	Source  string `json:"source"`
-	Target  string `json:"target"`
-	Context string `json:"context,omitempty"`
-}
 
 // Function is a function the dialect ships with. Kind is 'f'unction,
 // 'a'ggregate, 'w'indow or 'p'rocedure.
@@ -105,9 +75,8 @@ type Column struct {
 
 // Files is what a generator produces: the content of each file it writes,
 // keyed by slash-separated path relative to the dialect directory, such as
-// "functions.jsonl" or "extensions/hstore/types.jsonl". A generator owns
-// only the files it produces; the rest of a dialect, dialect.json above all,
-// is written by hand and is neither generated nor checked.
+// "functions.jsonl" or "extensions/hstore/functions.jsonl". A generator owns
+// only the files it produces; any other file is neither generated nor checked.
 type Files map[string][]byte
 
 // JSONL encodes records one per line, the way the committed files are
@@ -121,25 +90,6 @@ func JSONL[T any](records []T) ([]byte, error) {
 		}
 	}
 	return buf.Bytes(), nil
-}
-
-// ReadTypes reads the hand-written types.jsonl of a dialect directory, for
-// a generator that writes a function once per spelling of a type.
-func ReadTypes(dir string) ([]Type, error) {
-	blob, err := os.ReadFile(filepath.Join(dir, TypesFile))
-	if err != nil {
-		return nil, err
-	}
-	var types []Type
-	dec := json.NewDecoder(bytes.NewReader(blob))
-	for dec.More() {
-		var t Type
-		if err := dec.Decode(&t); err != nil {
-			return nil, fmt.Errorf("%s: %w", filepath.Join(dir, TypesFile), err)
-		}
-		types = append(types, t)
-	}
-	return types, nil
 }
 
 // Dir returns the dialect directory of an engine,

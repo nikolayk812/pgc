@@ -19,7 +19,7 @@ func TestValidSchema(t *testing.T) {
 			}
 		}
 
-		// Config-less command tests (parse, analyze) have no schema to validate.
+		// Config-less command tests (e.g. parse) have no schema to validate.
 		if replay.ConfigName == "" {
 			continue
 		}

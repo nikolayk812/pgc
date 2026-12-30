@@ -36,10 +36,6 @@ func (c *Compiler) parseQuery(stmt ast.Node, pp *preprocess.Result, o opts.Parse
 	// Restore the numbering the preprocessor assigned in source order.
 	renumberParams(raw, pre.Numbers)
 
-	if c.coreCatalog != nil {
-		return c.parseQueryCore(raw, pp.Text, pre)
-	}
-
 	ctx := context.Background()
 
 	if debugDumpAST.Value() == "1" {

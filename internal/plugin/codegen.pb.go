@@ -637,10 +637,10 @@ func (x *Identifier) GetName() string {
 
 // TypeExpr is a column's type as an expression: its name, whether a value
 // of it may be null, and its arguments — the (10, 2) of decimal(10, 2), the
-// element of array(integer), the fields of struct(a: integer). It is set
-// only when the analysis core typed the column; the flat description in
-// Column (type, not_null, is_array, array_dims, length, unsigned) is set
-// either way.
+// element of array(integer), the fields of struct(a: integer). sqlc
+// never sets it, and keeps it so that gen.json output does not change; the
+// flat description in Column (type, not_null, is_array, array_dims, length,
+// unsigned) is what describes a column.
 type TypeExpr struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache

@@ -1,7 +1,6 @@
 // Command goldeneye generates the dialect seeds under
-// internal/engine/<engine>/dialect from a live database, checks the
-// committed ones against it, and checks the analyze cases under
-// internal/endtoend/testdata against what the database itself reports.
+// internal/engine/<engine>/dialect from a live database and checks the
+// committed ones against it.
 //
 // Usage, from internal/goldeneye:
 //
@@ -9,7 +8,7 @@
 //	go run ./cmd/goldeneye install duckdb       # download the current DuckDB 2.0 preview build
 //	go run ./cmd/goldeneye install sqlite       # build the pinned sqlite3 shells from source
 //	go run ./cmd/goldeneye generate [engine]    # rewrite the generated files from the database
-//	go run ./cmd/goldeneye check [engine]       # compare the committed files and analyze cases with the database
+//	go run ./cmd/goldeneye check [engine]       # compare the committed files with the database
 //
 // Without an engine, generate and check cover every engine whose database
 // is available and say which ones they skipped. `go test ./...` runs the
@@ -24,10 +23,8 @@ import (
 	"io"
 	"os"
 	"runtime"
-	"strings"
 
 	"github.com/nikolayk812/pgc/internal/goldeneye/dialect"
-	"github.com/nikolayk812/pgc/internal/goldeneye/endtoend"
 	"github.com/nikolayk812/pgc/internal/goldeneye/postgresql"
 )
 
@@ -46,7 +43,7 @@ const usage = `usage:
   goldeneye generate [engine]
       rewrite the generated dialect files from the database, for every available engine or one
   goldeneye check [engine]
-      compare the committed dialect files and analyze cases with the database, for every available engine or one
+      compare the committed dialect files with the database, for every available engine or one
       postgresql, mysql, mssql and spanner read the server POSTGRESQL_SERVER_URI, MYSQL_SERVER_URI,
       MSSQL_SERVER_URI and SPANNER_SERVER_URI name
 
@@ -59,10 +56,6 @@ type engine struct {
 	// named after the engine: MySQL's is dolphin, after its parser, and
 	// Spanner's is googlesql, after the language.
 	dir string
-	// cases is the name of the analyze case directories under
-	// internal/endtoend/testdata, when it is not the engine's name:
-	// Spanner's are googlesql's.
-	cases string
 	// locate finds the database — a binary or a connection URL — or says
 	// why it is not available.
 	locate func() (string, error)
@@ -70,13 +63,10 @@ type engine struct {
 	version func(context.Context, string) (string, error)
 	// generate reads the dialect from the database.
 	generate func(context.Context, string) (dialect.Files, error)
-	// analyze asks the database what it reports for an analyze case, in
-	// the shape sqlc analyze prints. Nil for an engine without one yet.
-	analyze func(context.Context, string, endtoend.Case) ([]byte, error)
 }
 
 var engines = []engine{
-	{postgresql.Engine, "", "", postgresql.Locate, postgresql.Version, postgresql.Generate, nil},
+	{postgresql.Engine, "", postgresql.Locate, postgresql.Version, postgresql.Generate},
 }
 
 // dialectDir returns the engine's dialect directory.
@@ -221,41 +211,5 @@ func check(ctx context.Context, e engine, handle string, stderr io.Writer) error
 		return fmt.Errorf("%s does not match the database\n%s", dir, report)
 	}
 	fmt.Fprintf(stderr, "%s: ok, %d file(s) match\n", e.name, len(files))
-	return checkAnalyzeCases(ctx, e, handle, stderr)
-}
-
-// checkAnalyzeCases compares what the database reports for each of the
-// engine's analyze cases with the case's committed output.
-func checkAnalyzeCases(ctx context.Context, e engine, handle string, stderr io.Writer) error {
-	if e.analyze == nil {
-		return nil
-	}
-	name := e.cases
-	if name == "" {
-		name = e.name
-	}
-	cases, err := endtoend.Cases(name)
-	if err != nil {
-		return err
-	}
-	var report strings.Builder
-	for _, c := range cases {
-		got, err := e.analyze(ctx, handle, c)
-		if err != nil {
-			fmt.Fprintf(&report, "%s: %v\n", c.Name, err)
-			continue
-		}
-		diff, err := c.Compare(got)
-		if err != nil {
-			return err
-		}
-		if diff != "" {
-			fmt.Fprintf(&report, "%s (-committed +database)\n%s", c.Name, diff)
-		}
-	}
-	if report.Len() > 0 {
-		return fmt.Errorf("analyze cases do not match the database\n%s", report.String())
-	}
-	fmt.Fprintf(stderr, "%s: ok, %d analyze case(s) match\n", e.name, len(cases))
 	return nil
 }

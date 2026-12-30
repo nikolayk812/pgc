@@ -122,10 +122,6 @@ func BenchmarkExamples(b *testing.B) {
 type textContext struct {
 	Mutate  func(*testing.T, string) func(*config.Config)
 	Enabled func() bool
-	// Experiments names the experiments every case in this context runs
-	// with. A case's own SQLCEXPERIMENT is appended to these, so a case can
-	// still turn one back off with the "no" prefix.
-	Experiments func() []string
 }
 
 func TestReplay(t *testing.T) {
@@ -216,16 +212,6 @@ func TestReplay(t *testing.T) {
 				return postgresURI != ""
 			},
 		},
-		"core": {
-			Mutate:      func(t *testing.T, path string) func(*config.Config) { return func(c *config.Config) {} },
-			Experiments: func() []string { return []string{"coreanalyzer"} },
-			Enabled: func() bool {
-				// Running the whole corpus through the analysis core is opt-in
-				// while the two paths still disagree. The core needs no
-				// database, so nothing else gates this.
-				return os.Getenv("SQLC_TEST_CORE") != ""
-			},
-		},
 	}
 
 	for name, testctx := range contexts {
@@ -260,14 +246,9 @@ func TestReplay(t *testing.T) {
 					}
 				}
 
-				experiments := args.Env["SQLCEXPERIMENT"]
-				if testctx.Experiments != nil {
-					experiments = strings.Join(append(testctx.Experiments(), experiments), ",")
-				}
-
 				opts := cmd.Options{
 					Env: cmd.Env{
-						Experiment: opts.ExperimentFromString(experiments),
+						Experiment: opts.ExperimentFromString(args.Env["SQLCEXPERIMENT"]),
 					},
 					Stderr:       &stderr,
 					MutateConfig: testctx.Mutate(t, path),
@@ -286,7 +267,7 @@ func TestReplay(t *testing.T) {
 					}
 				case "vet":
 					err = cmd.Vet(ctx, path, "", &opts)
-				case "parse", "analyze", "fmt":
+				case "parse", "fmt":
 					// These commands are flag-driven (fmt cases pass --diff so
 					// nothing is rewritten). Run them through the real CLI
 					// entry point from inside the test directory so file

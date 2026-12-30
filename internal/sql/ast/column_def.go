@@ -19,9 +19,8 @@ type ColumnDef struct {
 	Length     *int      `json:"length,omitempty"`
 	PrimaryKey bool      `json:"primary_key"`
 	// IsHidden marks a column a relation offers by name without listing it,
-	// like the column an sqlite fts5 table names after itself. The legacy
-	// catalog drops hidden columns; the core catalog keeps them out of star
-	// expansions and models.
+	// like the column an sqlite fts5 table names after itself. The
+	// catalog drops hidden columns.
 	IsHidden bool `json:"is_hidden"`
 
 	// From pg.ColumnDef

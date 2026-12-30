@@ -6,13 +6,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 
-	"golang.org/x/sync/errgroup"
-
-	"github.com/nikolayk812/pgc/internal/core"
-	coreschema "github.com/nikolayk812/pgc/internal/core/schema"
 	"github.com/nikolayk812/pgc/internal/migrations"
 	"github.com/nikolayk812/pgc/internal/multierr"
 	"github.com/nikolayk812/pgc/internal/opts"
@@ -57,19 +52,7 @@ func (c *Compiler) parseCatalog(schemas []string) error {
 		c.schema = append(c.schema, contents)
 	}
 
-	if c.coreAnalysis {
-		// A schema file that could not be read is not part of the schema the
-		// action was keyed on, so there is no catalog to restore and nothing
-		// further to report.
-		if len(merr.Errs()) > 0 {
-			return merr
-		}
-		if err := c.parseCatalogCore(files, merr); err != nil {
-			return err
-		}
-	} else {
-		c.parseCatalogLegacy(files, merr)
-	}
+	c.parseCatalogLegacy(files, merr)
 
 	if len(merr.Errs()) > 0 {
 		return merr
@@ -77,6 +60,7 @@ func (c *Compiler) parseCatalog(schemas []string) error {
 	return nil
 }
 
+// parseCatalogLegacy applies the DDL in the schema files to the catalog.
 func (c *Compiler) parseCatalogLegacy(files []schemaFile, merr *multierr.Error) {
 	for _, file := range files {
 		stmts, err := c.parser.Parse(strings.NewReader(file.contents))
@@ -97,58 +81,6 @@ func (c *Compiler) parseCatalogLegacy(files []schemaFile, merr *multierr.Error) 
 			}
 		}
 	}
-}
-
-// parseCatalogCore builds the catalog the analysis core works against: the
-// dialect's seed with the schema's DDL applied. The two are one cached action,
-// so a run that has built this catalog before restores it and never parses the
-// schema at all.
-func (c *Compiler) parseCatalogCore(files []schemaFile, merr *multierr.Error) error {
-	contents := make([]string, 0, len(files))
-	for _, file := range files {
-		contents = append(contents, file.contents)
-	}
-
-	cat, err := core.NewCached(string(c.conf.Engine), contents, func(cat *core.Catalog) error {
-		for _, file := range files {
-			stmts, err := c.parser.Parse(strings.NewReader(file.contents))
-			if err != nil {
-				// A schema file and a query file are often the same file, so a
-				// query's sqlc syntax can fail here. Look for an explanation
-				// before reporting the syntax error it caused.
-				if reported := addSyntaxErrors(merr, file.name, file.contents, preprocess.File(c.conf.Engine, file.contents)); !reported {
-					merr.Add(file.name, file.contents, 0, err)
-				}
-				continue
-			}
-			for i := range stmts {
-				if err := coreschema.Apply(cat, stmts[i].Raw); err != nil {
-					merr.Add(file.name, file.contents, stmts[i].Pos(), err)
-					continue
-				}
-			}
-		}
-		// A catalog the whole schema did not make it into is not the catalog
-		// this action describes, so it is not one to keep.
-		if len(merr.Errs()) > 0 {
-			return merr
-		}
-		return nil
-	}, c.coreDialect)
-
-	if cat == nil {
-		return fmt.Errorf("%s: init catalog: %w", c.conf.Engine, err)
-	}
-	// Whatever apply reported is already in merr, which the caller returns.
-	c.coreCatalog = cat
-
-	// Codegen consumes the catalog through the Result, in the legacy shape.
-	legacy, err := coreResultCatalog(cat)
-	if err != nil {
-		return fmt.Errorf("%s: dump catalog: %w", c.conf.Engine, err)
-	}
-	c.catalog = legacy
-	return nil
 }
 
 // statement is a parsed query awaiting analysis, with what error reporting
@@ -243,36 +175,13 @@ func (c *Compiler) parseQueries(o opts.Parser) (*Result, error) {
 
 // analyzeStatements analyzes each statement, returning the results in the
 // order the statements were given so that queries and errors come out in
-// source order however they were produced.
-//
-// The analysis core reads the catalog and nothing else, so its statements are
-// analyzed concurrently. Every other path holds state that a second goroutine
-// would race — a database connection, the legacy catalog — and stays serial.
+// source order.
 func (c *Compiler) analyzeStatements(stmts []statement, o opts.Parser) ([]*Query, []error) {
 	queries := make([]*Query, len(stmts))
 	errs := make([]error, len(stmts))
-
-	analyze := func(i int) {
+	for i := range stmts {
 		queries[i], errs[i] = c.parseQuery(stmts[i].raw, stmts[i].pp, o)
 	}
-
-	workers := runtime.GOMAXPROCS(0)
-	if !c.coreAnalysis || workers < 2 || len(stmts) < 2 {
-		for i := range stmts {
-			analyze(i)
-		}
-		return queries, errs
-	}
-
-	var g errgroup.Group
-	g.SetLimit(workers)
-	for i := range stmts {
-		g.Go(func() error {
-			analyze(i)
-			return nil
-		})
-	}
-	g.Wait()
 	return queries, errs
 }
 

@@ -112,13 +112,7 @@ case *ast.VariableExpr:
     // Leaf node - no children to traverse
 ```
 
-3. **Add to `astutils/rewrite.go`** - Add a case in the Apply function:
-```go
-case *ast.VariableExpr:
-    // Leaf node - no children to traverse
-```
-
-4. **Update the parser/converter** - In the relevant engine (e.g., `dolphin/convert.go` for MySQL)
+3. **Update the parser/converter** - In the relevant engine (e.g., `dolphin/convert.go` for MySQL)
 
 ## Helper Functions for Format Methods
 

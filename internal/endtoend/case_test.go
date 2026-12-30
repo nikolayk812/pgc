@@ -51,22 +51,18 @@ func parseStderr(t *testing.T, dir, testctx string) []byte {
 	return nil
 }
 
-// parseStdout reads the command's expected output: stdout.json for a
-// command that prints JSON, so editors highlight it, otherwise stdout.txt.
+// parseStdout reads the command's expected output from stdout.txt.
 func parseStdout(t *testing.T, dir string) []byte {
 	t.Helper()
-	for _, name := range []string{"stdout.json", "stdout.txt"} {
-		path := filepath.Join(dir, name)
-		if _, err := os.Stat(path); os.IsNotExist(err) {
-			continue
-		}
-		blob, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return blob
+	path := filepath.Join(dir, "stdout.txt")
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		return nil
 	}
-	return nil
+	blob, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return blob
 }
 
 // hasSQLCConfig reports whether dir contains an sqlc configuration file.
@@ -118,7 +114,7 @@ func FindTests(t *testing.T, root, testctx string) []*Testcase {
 			})
 			return filepath.SkipDir
 		}
-		// Config-less command tests (e.g. parse, analyze) are discovered by
+		// Config-less command tests (e.g. parse) are discovered by
 		// their exec.json when no sqlc config is present in the directory.
 		if name == "exec.json" {
 			dir := filepath.Dir(path)
