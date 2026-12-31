@@ -10,9 +10,7 @@ PostgreSQL now checks every query first. The old in-memory mode can still be sel
 
 - `analyzer.database` and `strict_function_checks` are still accepted but have no effect, and pgc prints no warning.
 
-- **BREAKING**: `sqlc.slice` next to other values, as in `id IN (0, sqlc.slice('ids'))`, fails with an error. Today a project with a database gets no error, and the generated code is wrong.
-
-- For projects that already use a database, all other generated code stays the same.
+- For projects that already use a database, generated code stays the same.
 
 - **BREAKING**: projects that used `analyzer.database: false` get the changes that `require-database-analysis` lists for projects without a database. Some parameters get worse, as in sqlc with a database. They are:
 
@@ -26,6 +24,7 @@ PostgreSQL now checks every query first. The old in-memory mode can still be sel
 - Simplifying how pgc reads the parsed query. That code still runs after PostgreSQL's check, and stays as it is.
 - Parameter names, and the nullability of parameters and result columns. Both are planned as follow-ups.
 - Which types and column names win when PostgreSQL and pgc disagree. Also a follow-up.
+- `sqlc.slice`, which does not work in `IN (...)` with pgx today. Also a follow-up.
 - `strict_order_by`, which keeps working.
 - Managed databases, and leftovers of other database engines.
 
@@ -37,7 +36,7 @@ None.
 
 ### Modified Capabilities
 
-- `query-analysis`: a database is always required, two old options have no effect, and a misused `sqlc.slice` is reported.
+- `query-analysis`: a database is always required, and two old options have no effect.
 - `cloud-independence`: one scenario names a test run that no longer exists.
 
 ## Impact

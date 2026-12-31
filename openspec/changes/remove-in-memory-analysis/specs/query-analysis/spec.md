@@ -72,14 +72,3 @@ A config SHALL still be accepted with `analyzer.database` or `strict_function_ch
   # package querytest
   query.sql:2:8: function doesntexist() does not exist
   ```
-
-### Requirement: Misused sqlc.slice is reported
-`sqlc.slice` SHALL be the only element of the `IN` list it appears in. Any other use in an `IN` list SHALL fail, also when PostgreSQL accepts the query.
-
-#### Scenario: A slice next to a constant fails
-- **WHEN** `sqlc generate` runs with a database, on `CREATE TABLE foo (id int NOT NULL);` and the query `-- name: ListFoo :many` / `SELECT id FROM foo WHERE id IN (0, sqlc.slice('ids'));`
-- **THEN** it exits non-zero, writes no file, and stderr is exactly the following, apart from trailing spaces:
-  ```
-  # package querytest
-  query.sql:2:36: expected ' IN' expr to consist only of sqlc.slice(ids); eg
-  ```

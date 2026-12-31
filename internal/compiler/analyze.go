@@ -116,20 +116,9 @@ func combineAnalysis(prev *analysis, a *analyzer.Analysis) *analysis {
 	return prev
 }
 
-func (c *Compiler) analyzeQuery(raw *ast.RawStmt, query string, pre *preprocess.Statement) (*analysis, error) {
-	return c._analyzeQuery(raw, query, pre, true)
-}
-
 func (c *Compiler) inferQuery(raw *ast.RawStmt, query string, pre *preprocess.Statement) (*analysis, error) {
-	return c._analyzeQuery(raw, query, pre, false)
-}
-
-func (c *Compiler) _analyzeQuery(raw *ast.RawStmt, query string, pre *preprocess.Statement, failfast bool) (*analysis, error) {
 	errors := make([]error, 0)
 	check := func(err error) error {
-		if failfast {
-			return err
-		}
 		if err != nil {
 			errors = append(errors, err)
 		}
@@ -160,15 +149,9 @@ func (c *Compiler) _analyzeQuery(raw *ast.RawStmt, query string, pre *preprocess
 		return nil, err
 	}
 
-	if err := check(validate.Slice(raw, pre.Slices)); err != nil {
-		return nil, err
-	}
 	rvs := rangeVars(raw.Stmt)
 	refs, errs := findParameters(raw.Stmt)
 	if len(errs) > 0 {
-		if failfast {
-			return nil, errs[0]
-		}
 		errors = append(errors, errs...)
 	}
 	refs = uniqueParamRefs(refs, dollar)

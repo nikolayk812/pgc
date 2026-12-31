@@ -60,19 +60,19 @@ No code outside tests changes in this group. The opt-out still exists, but no te
 
 Review with whitespace ignored, because the main block of `parseQuery` moves one level left.
 
-- [ ] 2.1 (owner: developer) `internal/compiler/engine.go`: remove the `if` that reads `conf.Analyzer.Database`, so that `conf.Database == nil` always fails and the analyzer is always created. Leave the nil check in `Close`. Verify: `go build ./...`.
+- [x] 2.1 (owner: developer) `internal/compiler/engine.go`: remove the `if` that reads `conf.Analyzer.Database`, so that `conf.Database == nil` always fails and the analyzer is always created. Leave the nil check in `Close`. Verify: `go build ./...`.
 
-- [ ] 2.2 (owner: developer) `internal/compiler/parse.go`, `parseQuery`: remove `if c.analyzer != nil` and its `else`. Right after the first `c.analyzer.Analyze` succeeds, return the error of `validate.Slice(raw, pre.Slices)`. Covers "A slice next to a constant fails".
+- [x] 2.2 (owner: developer) `internal/compiler/parse.go`, `parseQuery`: remove `if c.analyzer != nil` and its `else`. Verify: 2.6.
 
-- [ ] 2.3 (owner: developer) `internal/compiler/analyze.go`: delete `analyzeQuery`, the `failfast` parameter and its two branches, and the `validate.Slice` call that moved to 2.2. Merge `inferQuery` and `_analyzeQuery` into one `inferQuery`. Keep `check` and the error list as they are otherwise. Verify: `grep -rnE "failfast|Analyzer\.Database|analyzeQuery" internal --include='*.go'` finds nothing.
+- [x] 2.3 (owner: developer) `internal/compiler/analyze.go`: delete `analyzeQuery`, the `failfast` parameter and its two branches, and the `validate.Slice` call (2.5). Merge `inferQuery` and `_analyzeQuery` into one `inferQuery`. Keep `check` and the error list as they are otherwise. Verify: `grep -rnE "failfast|Analyzer\.Database|analyzeQuery" internal --include='*.go'` finds nothing.
 
-- [ ] 2.4 (owner: developer) `internal/config/config.go`: add a one-line comment to `SQL.Analyzer` and `StrictFunctionChecks`: accepted for existing configs, no effect. Keep both fields and their keys in `v_two.json`. Print no warning. Docs are in 3.1.
+- [x] 2.4 (owner: developer) `internal/config/config.go`: add a one-line comment to `SQL.Analyzer` and `StrictFunctionChecks`: accepted for existing configs, no effect. Keep both fields and their keys in `v_two.json`. Print no warning. Docs are in 3.1.
   - The configs of `strict_function_checks/postgresql` and `sqlc_narg/postgresql/stdlib` keep the option, and their goldens do not change. They cover "A config with strict_function_checks still generates" and "An unknown function fails with PostgreSQL's error".
   - Verify by hand: with a `database`, `analyzer.database: false` and `true` both give `int64` for `LIMIT $1` ("The old opt-out next to a database is ignored"). `strict_function_checks/postgresql` gives the same error with `false` and without the option.
 
-- [ ] 2.5 (owner: developer) Check misused `sqlc.slice` by hand, outside the repository, with a database: the schema and query of "A slice next to a constant fails" give exactly that stderr. The user decided to add no end-to-end cases.
+- [x] 2.5 (owner: developer) Delete `internal/sql/validate/slice.go`. Its check never fires: it looks for `ast.In`, but the parser returns `IN` as an `A_Expr`. Leave the rest of `sqlc.slice` as it is. Verify: `grep -rn "validate.Slice" internal --include='*.go'` finds nothing.
 
-- [ ] 2.6 (owner: developer) Verify: `go build ./...`, `go vet ./...` and `go test ./...` pass with PostgreSQL, and no golden changed.
+- [x] 2.6 (owner: developer) Verify: `go build ./...`, `go vet ./...` and `go test ./...` pass with PostgreSQL, and no golden changed.
 
 ## 3. Docs (owner: developer)
 

@@ -79,54 +79,46 @@ func (c *Compiler) parseQuery(stmt ast.Node, pp *preprocess.Result, o opts.Parse
 		return nil, err
 	}
 
-	var anlys *analysis
-	if c.analyzer != nil {
-		// 1. PostgreSQL checks the query and reports its types. If it rejects the
-		// query, stop here.
-		result, err := c.analyzer.Analyze(ctx, raw, rawSQL, c.schema, pre.Params)
-		if err != nil {
-			return nil, err
-		}
+	// 1. PostgreSQL checks the query and reports its types. If it rejects the
+	// query, stop here.
+	result, err := c.analyzer.Analyze(ctx, raw, rawSQL, c.schema, pre.Params)
+	if err != nil {
+		return nil, err
+	}
 
-		// 2. The AST gives parameter names and nullability, and expands stars.
-		inference, _ := c.inferQuery(raw, rawSQL, pre)
-		if inference == nil {
-			inference = &analysis{}
-		}
-		if inference.Query == "" {
-			inference.Query = rawSQL
-		}
+	// 2. The AST gives parameter names and nullability, and expands stars.
+	inference, _ := c.inferQuery(raw, rawSQL, pre)
+	if inference == nil {
+		inference = &analysis{}
+	}
+	if inference.Query == "" {
+		inference.Query = rawSQL
+	}
 
-		// If the query uses star expansion, verify that it was edited. If not,
-		// return an error.
-		stars := astutils.Search(raw, func(node ast.Node) bool {
-			_, ok := node.(*ast.A_Star)
-			return ok
-		})
-		hasStars := len(stars.Items) > 0
-		unchanged := inference.Query == rawSQL
-		if unchanged && hasStars {
-			return nil, fmt.Errorf("star expansion failed for query")
-		}
+	// If the query uses star expansion, verify that it was edited. If not,
+	// return an error.
+	stars := astutils.Search(raw, func(node ast.Node) bool {
+		_, ok := node.(*ast.A_Star)
+		return ok
+	})
+	hasStars := len(stars.Items) > 0
+	unchanged := inference.Query == rawSQL
+	if unchanged && hasStars {
+		return nil, fmt.Errorf("star expansion failed for query")
+	}
 
-		// 3. The generated code holds the expanded query, so PostgreSQL checks
-		// that one too.
-		if hasStars {
-			result, err = c.analyzer.Analyze(ctx, raw, inference.Query, c.schema, pre.Params)
-			if err != nil {
-				return nil, err
-			}
-		}
-
-		// 4. Merge the two.
-		// FOOTGUN: combineAnalysis mutates inference
-		anlys = combineAnalysis(inference, result)
-	} else {
-		anlys, err = c.analyzeQuery(raw, rawSQL, pre)
+	// 3. The generated code holds the expanded query, so PostgreSQL checks
+	// that one too.
+	if hasStars {
+		result, err = c.analyzer.Analyze(ctx, raw, inference.Query, c.schema, pre.Params)
 		if err != nil {
 			return nil, err
 		}
 	}
+
+	// 4. Merge the two.
+	// FOOTGUN: combineAnalysis mutates inference
+	anlys := combineAnalysis(inference, result)
 
 	expanded := anlys.Query
 

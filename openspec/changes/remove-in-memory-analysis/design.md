@@ -16,10 +16,6 @@ Rejected: simplifying that code in the same change. It would make the review lar
 
 `analyzer.database` and `strict_function_checks` stay valid, so existing configs still load. `strict_order_by` still has an effect: it decides nullability in some queries, and an error for views in schema files.
 
-### Report misused `sqlc.slice`
-
-PostgreSQL accepts these queries, and only the in-memory mode reports them today. The existing check now runs right after PostgreSQL has accepted the query. It is checked by hand, because the user decided to add no end-to-end cases.
-
 ### One test run
 
 Every case runs once, with a managed database, under the existing name `base`. Without a PostgreSQL server the whole run fails, even `fmt` and `parse` cases.
@@ -60,6 +56,12 @@ After this change, the order is as follows. Each item is a small change of its o
 
    Without a database, `any` used to hide this. The user accepts it until this follow-up.
 
+   When pgc's own analysis of a query fails, it uses PostgreSQL's columns with the table's `NOT NULL`. A column from the optional side of an outer join then wrongly becomes never null, such as `b.t` in `FROM foo f LEFT JOIN bar b`.
+
 4. **Remove what is no longer used**: the types and checks that PostgreSQL's answer replaces. It needs the first item.
+
+**Separately, drop `sqlc.slice`.** pgx sends the whole Go slice to `IN ($1)`, which fails. Remove it, or reject it with a hint to use `= ANY`. Keeping its field in the plugin format saves about 2,500 changed lines in `codegen.json`.
+
+**Separately, never hide a crash.** pgc was seen to exit 0 with no output and no files after a panic during analysis. The suspected cause, not confirmed, is that the program ends before the crash is printed.
 
 **Then, read the catalog from PostgreSQL** instead of from the schema files, after the user's migrations have run there. This is a larger change and is not designed yet.

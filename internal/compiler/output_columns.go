@@ -265,6 +265,9 @@ func (c *Compiler) outputColumns(qc *QueryCatalog, node ast.Node) ([]*Column, er
 		case *ast.ColumnRef:
 			if hasStarRef(n) {
 
+				if qc == nil {
+					return nil, fmt.Errorf("query catalog is empty")
+				}
 				// add a column with a reference to an embedded table
 				if embed, ok := qc.embeds.Find(n.Location, res.Location); ok {
 					cols = append(cols, &Column{
@@ -319,6 +322,9 @@ func (c *Compiler) outputColumns(qc *QueryCatalog, node ast.Node) ([]*Column, er
 			name := rel.Name
 			if res.Name != nil {
 				name = *res.Name
+			}
+			if qc == nil {
+				return nil, fmt.Errorf("query catalog is empty")
 			}
 			fun, err := qc.catalog.ResolveFuncCall(n)
 			if err == nil {
@@ -549,6 +555,9 @@ func (c *Compiler) sourceTables(qc *QueryCatalog, node ast.Node) ([]*Table, erro
 				return nil, fmt.Errorf("sourceTables: unsupported function call type %T", n.Functions.Items[0])
 			}
 
+			if qc == nil {
+				return nil, fmt.Errorf("query catalog is empty")
+			}
 			// If the function or table can't be found, don't error out.  There
 			// are many queries that depend on functions unknown to sqlc.
 			fn, err := qc.GetFunc(funcCall.Func)
@@ -610,6 +619,7 @@ func (c *Compiler) sourceTables(qc *QueryCatalog, node ast.Node) ([]*Table, erro
 			tables = append(tables, table)
 
 		case *ast.RangeSubselect:
+			// TODO: column aliases, such as (VALUES (1)) v(a), are ignored
 			cols, err := c.outputColumns(qc, n.Subquery)
 			if err != nil {
 				return nil, err

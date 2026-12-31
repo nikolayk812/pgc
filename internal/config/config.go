@@ -95,11 +95,11 @@ type SQL struct {
 	Schema               Paths     `json:"schema" yaml:"schema"`
 	Queries              Paths     `json:"queries" yaml:"queries"`
 	Database             *Database `json:"database" yaml:"database"`
-	StrictFunctionChecks bool      `json:"strict_function_checks" yaml:"strict_function_checks"`
+	StrictFunctionChecks bool      `json:"strict_function_checks" yaml:"strict_function_checks"` // accepted for existing configs, no effect
 	StrictOrderBy        *bool     `json:"strict_order_by" yaml:"strict_order_by"`
 	Gen                  SQLGen    `json:"gen" yaml:"gen"`
 	Rules                []string  `json:"rules" yaml:"rules"`
-	Analyzer             Analyzer  `json:"analyzer" yaml:"analyzer"`
+	Analyzer             Analyzer  `json:"analyzer" yaml:"analyzer"` // accepted for existing configs, no effect
 }
 
 type Analyzer struct {
