@@ -28,7 +28,7 @@ type sqlFormatter interface {
 
 func TestFormat(t *testing.T) {
 	t.Parallel()
-	for _, tc := range FindTests(t, "testdata", "base") {
+	for _, tc := range FindTests(t, "testdata") {
 		// Config-less command tests (e.g. parse) have no config to format.
 		if tc.ConfigName == "" {
 			continue

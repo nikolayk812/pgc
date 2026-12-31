@@ -7,6 +7,8 @@ package querytest
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const findByID = `-- name: FindByID :many
@@ -34,11 +36,16 @@ func (q *Queries) FindByID(ctx context.Context, id int32) ([]User, error) {
 }
 
 const findByIDAndName = `-- name: FindByIDAndName :many
-SELECT id, name FROM users WHERE $1 = id AND $1 = name
+SELECT id, name FROM users WHERE $1 = id AND $2 = name
 `
 
-func (q *Queries) FindByIDAndName(ctx context.Context, id int32) ([]User, error) {
-	rows, err := q.db.Query(ctx, findByIDAndName, id)
+type FindByIDAndNameParams struct {
+	ID   int32
+	Name pgtype.Text
+}
+
+func (q *Queries) FindByIDAndName(ctx context.Context, arg FindByIDAndNameParams) ([]User, error) {
+	rows, err := q.db.Query(ctx, findByIDAndName, arg.ID, arg.Name)
 	if err != nil {
 		return nil, err
 	}

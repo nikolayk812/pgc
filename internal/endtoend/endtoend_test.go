@@ -55,6 +55,11 @@ func TestExamples(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 
+	uri := postgreSQLServer(ctx, t)
+	if uri == "" {
+		t.Fatal(noServer)
+	}
+
 	examples, err := filepath.Abs(filepath.Join("..", "..", "examples"))
 	if err != nil {
 		t.Fatal(err)
@@ -78,8 +83,9 @@ func TestExamples(t *testing.T) {
 			path := filepath.Join(examples, tc)
 			var stderr bytes.Buffer
 			opts := &cmd.Options{
-				Env:    cmd.Env{},
-				Stderr: &stderr,
+				Env:          cmd.Env{},
+				Stderr:       &stderr,
+				MutateConfig: managedDatabase(uri),
 			}
 			output, err := cmd.Generate(ctx, path, "", opts)
 			if err != nil {
@@ -92,6 +98,10 @@ func TestExamples(t *testing.T) {
 
 func BenchmarkExamples(b *testing.B) {
 	ctx := context.Background()
+	uri := postgreSQLServer(ctx, b)
+	if uri == "" {
+		b.Fatal(noServer)
+	}
 	examples, err := filepath.Abs(filepath.Join("..", "..", "examples"))
 	if err != nil {
 		b.Fatal(err)
@@ -110,8 +120,9 @@ func BenchmarkExamples(b *testing.B) {
 			for i := 0; i < b.N; i++ {
 				var stderr bytes.Buffer
 				opts := &cmd.Options{
-					Env:    cmd.Env{},
-					Stderr: &stderr,
+					Env:          cmd.Env{},
+					Stderr:       &stderr,
+					MutateConfig: managedDatabase(uri),
 				}
 				cmd.Generate(ctx, path, "", opts)
 			}
@@ -119,19 +130,53 @@ func BenchmarkExamples(b *testing.B) {
 	}
 }
 
-// withoutDatabase opts every query set that has no database out of needing one.
-func withoutDatabase(c *config.Config) {
-	disabled := false
-	for i := range c.SQL {
-		if c.SQL[i].Database == nil && c.SQL[i].Analyzer.Database == nil {
-			c.SQL[i].Analyzer.Database = &disabled
-		}
+const noServer = "no PostgreSQL server: set POSTGRESQL_SERVER_URI, or make Docker available"
+
+// postgreSQLServer returns the URI of the server the tests use, or an empty
+// string if there is none.
+func postgreSQLServer(ctx context.Context, t testing.TB) string {
+	t.Helper()
+
+	// First, check environment variables
+	if uri := os.Getenv("POSTGRESQL_SERVER_URI"); uri != "" {
+		return uri
 	}
+
+	// Try Docker
+	if err := docker.Installed(); err == nil {
+		host, err := docker.StartPostgreSQLServer(ctx)
+		if err == nil {
+			return host
+		}
+		t.Logf("docker postgresql startup failed: %s", err)
+	}
+
+	// Try native installation (Linux only)
+	if err := native.Supported(); err == nil {
+		host, err := native.StartPostgreSQLServer(ctx)
+		if err == nil {
+			return host
+		}
+		t.Logf("native postgresql startup failed: %s", err)
+	}
+
+	return ""
 }
 
-type textContext struct {
-	Mutate  func(*testing.T, string) func(*config.Config)
-	Enabled func() bool
+// managedDatabase gives every query set a managed database on the server.
+func managedDatabase(uri string) func(*config.Config) {
+	return func(c *config.Config) {
+		c.Servers = []config.Server{
+			{
+				Name:   "postgres",
+				Engine: config.EnginePostgreSQL,
+				URI:    uri,
+			},
+		}
+		for i := range c.SQL {
+			c.SQL[i].Database = &config.Database{Managed: true}
+		}
+	}
 }
 
 func TestReplay(t *testing.T) {
@@ -142,182 +187,94 @@ func TestReplay(t *testing.T) {
 	// t.Parallel()
 	ctx := context.Background()
 
-	var postgresURI string
-
-	// First, check environment variables
-	if uri := os.Getenv("POSTGRESQL_SERVER_URI"); uri != "" {
-		postgresURI = uri
-	}
-
-	// Try Docker for any missing databases
-	if postgresURI == "" {
-		if err := docker.Installed(); err == nil {
-			if postgresURI == "" {
-				host, err := docker.StartPostgreSQLServer(ctx)
-				if err != nil {
-					t.Logf("docker postgresql startup failed: %s", err)
-				} else {
-					postgresURI = host
-				}
-			}
-		}
-	}
-
-	// Try native installation for any missing databases (Linux only)
-	if postgresURI == "" {
-		if err := native.Supported(); err == nil {
-			if postgresURI == "" {
-				host, err := native.StartPostgreSQLServer(ctx)
-				if err != nil {
-					t.Logf("native postgresql startup failed: %s", err)
-				} else {
-					postgresURI = host
-				}
-			}
-		}
-	}
-
 	// Log which databases are available
+	postgresURI := postgreSQLServer(ctx, t)
 	t.Logf("PostgreSQL available: %v (URI: %s)", postgresURI != "", postgresURI)
-
-	contexts := map[string]textContext{
-		"base": {
-			Mutate:  func(t *testing.T, path string) func(*config.Config) { return withoutDatabase },
-			Enabled: func() bool { return true },
-		},
-		"managed-db": {
-			Mutate: func(t *testing.T, path string) func(*config.Config) {
-				return func(c *config.Config) {
-					// Add all servers - tests will fail if database isn't available
-					c.Servers = []config.Server{
-						{
-							Name:   "postgres",
-							Engine: config.EnginePostgreSQL,
-							URI:    postgresURI,
-						},
-					}
-
-					for i := range c.SQL {
-						switch c.SQL[i].Engine {
-						case config.EnginePostgreSQL:
-							c.SQL[i].Database = &config.Database{
-								Managed: true,
-							}
-						case config.EngineMySQL:
-							c.SQL[i].Database = &config.Database{
-								Managed: true,
-							}
-						case config.EngineSQLite:
-							c.SQL[i].Database = &config.Database{
-								Managed: true,
-							}
-						default:
-							// pass
-						}
-					}
-				}
-			},
-			Enabled: func() bool {
-				// Enabled if at least one database URI is available
-				return postgresURI != ""
-			},
-		},
+	if postgresURI == "" {
+		t.Fatal(noServer)
 	}
 
-	for name, testctx := range contexts {
+	for _, replay := range FindTests(t, "testdata") {
+		tc := replay
+		t.Run(filepath.Join("base", tc.Name), func(t *testing.T) {
+			var stderr bytes.Buffer
+			var output map[string]string
+			var err error
 
-		if !testctx.Enabled() {
-			continue
-		}
+			path, _ := filepath.Abs(tc.Path)
+			args := tc.Exec
+			if args == nil {
+				args = &Exec{Command: "generate"}
+			}
+			expected := string(tc.Stderr)
 
-		for _, replay := range FindTests(t, "testdata", name) {
-			tc := replay
-			t.Run(filepath.Join(name, tc.Name), func(t *testing.T) {
-				var stderr bytes.Buffer
-				var output map[string]string
-				var err error
-
-				path, _ := filepath.Abs(tc.Path)
-				args := tc.Exec
-				if args == nil {
-					args = &Exec{Command: "generate"}
+			if len(args.OS) > 0 {
+				if !slices.Contains(args.OS, runtime.GOOS) {
+					t.Skipf("unsupported os: %s", runtime.GOOS)
 				}
-				expected := string(tc.Stderr)
+			}
 
-				if len(args.Contexts) > 0 {
-					if !slices.Contains(args.Contexts, name) {
-						t.Skipf("unsupported context: %s", name)
-					}
+			opts := cmd.Options{
+				Env: cmd.Env{
+					Experiment: opts.ExperimentFromString(args.Env["SQLCEXPERIMENT"]),
+				},
+				Stderr:       &stderr,
+				MutateConfig: managedDatabase(postgresURI),
+			}
+
+			release := withSQLCDEBUG(t, args.Env["SQLCDEBUG"])
+			defer release()
+
+			switch args.Command {
+			case "diff":
+				err = cmd.Diff(ctx, path, "", &opts)
+			case "generate":
+				output, err = cmd.Generate(ctx, path, "", &opts)
+				if err == nil {
+					cmpDirectory(t, path, output)
 				}
-
-				if len(args.OS) > 0 {
-					if !slices.Contains(args.OS, runtime.GOOS) {
-						t.Skipf("unsupported os: %s", runtime.GOOS)
-					}
+			case "vet":
+				err = cmd.Vet(ctx, path, "", &opts)
+			case "parse", "fmt":
+				// These commands are flag-driven (fmt cases pass --diff so
+				// nothing is rewritten). Run them through the real CLI
+				// entry point from inside the test directory so file
+				// arguments resolve and the output stays independent of
+				// the absolute path.
+				var stdout bytes.Buffer
+				wd, werr := os.Getwd()
+				if werr != nil {
+					t.Fatal(werr)
 				}
-
-				opts := cmd.Options{
-					Env: cmd.Env{
-						Experiment: opts.ExperimentFromString(args.Env["SQLCEXPERIMENT"]),
-					},
-					Stderr:       &stderr,
-					MutateConfig: testctx.Mutate(t, path),
+				if cerr := os.Chdir(path); cerr != nil {
+					t.Fatal(cerr)
 				}
-
-				release := withSQLCDEBUG(t, args.Env["SQLCDEBUG"])
-				defer release()
-
-				switch args.Command {
-				case "diff":
-					err = cmd.Diff(ctx, path, "", &opts)
-				case "generate":
-					output, err = cmd.Generate(ctx, path, "", &opts)
-					if err == nil {
-						cmpDirectory(t, path, output)
-					}
-				case "vet":
-					err = cmd.Vet(ctx, path, "", &opts)
-				case "parse", "fmt":
-					// These commands are flag-driven (fmt cases pass --diff so
-					// nothing is rewritten). Run them through the real CLI
-					// entry point from inside the test directory so file
-					// arguments resolve and the output stays independent of
-					// the absolute path.
-					var stdout bytes.Buffer
-					wd, werr := os.Getwd()
-					if werr != nil {
-						t.Fatal(werr)
-					}
-					if cerr := os.Chdir(path); cerr != nil {
-						t.Fatal(cerr)
-					}
-					code := cmd.Do(append([]string{args.Command}, args.Args...), nil, &stdout, &stderr)
-					if cerr := os.Chdir(wd); cerr != nil {
-						t.Fatal(cerr)
-					}
-					if code != 0 {
-						err = fmt.Errorf("%s exited with code %d", args.Command, code)
-					} else if diff := cmp.Diff(strings.TrimSpace(string(tc.Stdout)), strings.TrimSpace(stdout.String()), lineEndings()); diff != "" {
-						t.Errorf("stdout differed (-want +got):\n%s", diff)
-					}
-				default:
-					t.Fatalf("unknown command")
+				code := cmd.Do(append([]string{args.Command}, args.Args...), nil, &stdout, &stderr)
+				if cerr := os.Chdir(wd); cerr != nil {
+					t.Fatal(cerr)
 				}
-
-				if len(expected) == 0 && err != nil {
-					t.Fatalf("sqlc %s failed: %s", args.Command, stderr.String())
+				if code != 0 {
+					err = fmt.Errorf("%s exited with code %d", args.Command, code)
+				} else if diff := cmp.Diff(strings.TrimSpace(string(tc.Stdout)), strings.TrimSpace(stdout.String()), lineEndings()); diff != "" {
+					t.Errorf("stdout differed (-want +got):\n%s", diff)
 				}
+			default:
+				t.Fatalf("unknown command")
+			}
 
-				diff := cmp.Diff(
-					strings.TrimSpace(expected),
-					strings.TrimSpace(stderr.String()),
-					stderrTransformer(),
-				)
-				if diff != "" {
-					t.Fatalf("stderr differed (-want +got):\n%s", diff)
-				}
-			})
-		}
+			if len(expected) == 0 && err != nil {
+				t.Fatalf("sqlc %s failed: %s", args.Command, stderr.String())
+			}
+
+			diff := cmp.Diff(
+				strings.TrimSpace(expected),
+				strings.TrimSpace(stderr.String()),
+				stderrTransformer(),
+			)
+			if diff != "" {
+				t.Fatalf("stderr differed (-want +got):\n%s", diff)
+			}
+		})
 	}
 }
 
@@ -386,6 +343,10 @@ func cmpDirectory(t *testing.T, dir string, actual map[string]string) {
 
 func BenchmarkReplay(b *testing.B) {
 	ctx := context.Background()
+	uri := postgreSQLServer(ctx, b)
+	if uri == "" {
+		b.Fatal(noServer)
+	}
 	var dirs []string
 	err := filepath.Walk("testdata", func(path string, info os.FileInfo, err error) error {
 		if err != nil {
@@ -409,7 +370,7 @@ func BenchmarkReplay(b *testing.B) {
 				opts := &cmd.Options{
 					Env:          cmd.Env{},
 					Stderr:       &stderr,
-					MutateConfig: withoutDatabase,
+					MutateConfig: managedDatabase(uri),
 				}
 				cmd.Generate(ctx, path, "", opts)
 			}

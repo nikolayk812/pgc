@@ -68846,7 +68846,7 @@
             "type": {
               "catalog": "",
               "schema": "",
-              "name": "bigserial"
+              "name": "bigint"
             },
             "is_sqlc_slice": false,
             "embed_table": null,
@@ -69139,7 +69139,7 @@
             "type": {
               "catalog": "",
               "schema": "",
-              "name": "bigserial"
+              "name": "bigint"
             },
             "is_sqlc_slice": false,
             "embed_table": null,

@@ -348,7 +348,7 @@ LIMIT   $2
 
 type GetSuggestedUsersByIDParams struct {
 	UserID   pgtype.UUID
-	UserImit int32
+	UserImit int64
 }
 
 type GetSuggestedUsersByIDRow struct {

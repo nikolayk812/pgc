@@ -19,7 +19,7 @@ GROUP BY 1
 
 type SumBazRow struct {
 	Bar      pgtype.Text
-	Quantity any
+	Quantity pgtype.Numeric
 }
 
 func (q *Queries) SumBaz(ctx context.Context) ([]SumBazRow, error) {

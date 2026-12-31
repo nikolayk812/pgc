@@ -13,7 +13,7 @@ import (
 
 const update = `-- name: Update :exec
 UPDATE testing
-SET value = CASE $1 WHEN true THEN 'Hello' WHEN false THEN 'Goodbye' ELSE value END
+SET value = CASE $1 WHEN 'hi' THEN 'Hello' WHEN 'bye' THEN 'Goodbye' ELSE value END
 `
 
 func (q *Queries) Update(ctx context.Context, value pgtype.Text) error {

@@ -24,18 +24,16 @@ type ExecMeta struct {
 }
 
 type Exec struct {
-	Command  string            `json:"command"`
-	Args     []string          `json:"args"`
-	Contexts []string          `json:"contexts"`
-	OS       []string          `json:"os"`
-	Env      map[string]string `json:"env"`
-	Meta     ExecMeta          `json:"meta"`
+	Command string            `json:"command"`
+	Args    []string          `json:"args"`
+	OS      []string          `json:"os"`
+	Env     map[string]string `json:"env"`
+	Meta    ExecMeta          `json:"meta"`
 }
 
-func parseStderr(t *testing.T, dir, testctx string) []byte {
+func parseStderr(t *testing.T, dir string) []byte {
 	t.Helper()
 	paths := []string{
-		filepath.Join(dir, "stderr", fmt.Sprintf("%s.txt", testctx)),
 		filepath.Join(dir, fmt.Sprintf("stderr_%s.txt", runtime.GOOS)),
 		filepath.Join(dir, "stderr.txt"),
 	}
@@ -95,7 +93,7 @@ func parseExec(t *testing.T, dir string) *Exec {
 	return &e
 }
 
-func FindTests(t *testing.T, root, testctx string) []*Testcase {
+func FindTests(t *testing.T, root string) []*Testcase {
 	var tcs []*Testcase
 	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
@@ -108,7 +106,7 @@ func FindTests(t *testing.T, root, testctx string) []*Testcase {
 				Path:       dir,
 				Name:       strings.TrimPrefix(dir, root+string(filepath.Separator)),
 				ConfigName: name,
-				Stderr:     parseStderr(t, dir, testctx),
+				Stderr:     parseStderr(t, dir),
 				Stdout:     parseStdout(t, dir),
 				Exec:       parseExec(t, dir),
 			})
@@ -122,7 +120,7 @@ func FindTests(t *testing.T, root, testctx string) []*Testcase {
 				tcs = append(tcs, &Testcase{
 					Path:   dir,
 					Name:   strings.TrimPrefix(dir, root+string(filepath.Separator)),
-					Stderr: parseStderr(t, dir, testctx),
+					Stderr: parseStderr(t, dir),
 					Stdout: parseStdout(t, dir),
 					Exec:   parseExec(t, dir),
 				})

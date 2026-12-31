@@ -346,5 +346,8 @@ func postgresType(req *plugin.GenerateRequest, options *opts.Options, col *plugi
 	if debug.Active {
 		log.Printf("unknown PostgreSQL type: %s\n", columnType)
 	}
+	// TODO: some parameters are any, because PostgreSQL reports bit and enum
+	// names with capital letters in quotes, and an enum on the search_path
+	// without its schema.
 	return "any"
 }

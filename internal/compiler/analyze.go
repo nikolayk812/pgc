@@ -105,6 +105,8 @@ func combineAnalysis(prev *analysis, a *analyzer.Analysis) *analysis {
 			if params[i].Column.DataType != "any" {
 				prev.Parameters[i].Column.DataType = params[i].Column.DataType
 				prev.Parameters[i].Column.IsArray = params[i].Column.IsArray
+				// TODO: PostgreSQL does not report array dimensions, so an int[][]
+				// parameter becomes []int32.
 				prev.Parameters[i].Column.ArrayDims = params[i].Column.ArrayDims
 			}
 		}

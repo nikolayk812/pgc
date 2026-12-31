@@ -1,5 +1,4 @@
 {
   "command": "fmt",
-  "args": ["--diff"],
-  "contexts": ["base"]
+  "args": ["--diff"]
 }

@@ -14,9 +14,9 @@ select percentile_disc(0.5) within group (order by authors.name)
 from authors
 `
 
-func (q *Queries) Percentile(ctx context.Context) (any, error) {
+func (q *Queries) Percentile(ctx context.Context) (string, error) {
 	row := q.db.QueryRow(ctx, percentile)
-	var percentile_disc any
+	var percentile_disc string
 	err := row.Scan(&percentile_disc)
 	return percentile_disc, err
 }

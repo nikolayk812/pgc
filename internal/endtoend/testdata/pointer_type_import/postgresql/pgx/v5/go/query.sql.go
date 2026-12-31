@@ -14,7 +14,7 @@ const find = `-- name: Find :one
 SELECT bar FROM foo WHERE baz = $1
 `
 
-func (q *Queries) Find(ctx context.Context, baz *netip.Prefix) (*netip.Addr, error) {
+func (q *Queries) Find(ctx context.Context, baz *netip.Addr) (*netip.Addr, error) {
 	row := q.db.QueryRow(ctx, find, baz)
 	var bar *netip.Addr
 	err := row.Scan(&bar)

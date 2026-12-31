@@ -70,7 +70,7 @@ ORDER BY bucket DESC
 `
 
 type ListMetricsRow struct {
-	Bucket   pgtype.Interval
+	Bucket   pgtype.Timestamp
 	CityName pgtype.Text
 	Avg      float64
 }

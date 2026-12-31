@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -11,7 +12,11 @@ import (
 )
 
 func TestValidSchema(t *testing.T) {
-	for _, replay := range FindTests(t, "testdata", "base") {
+	if postgreSQLServer(context.Background(), t) == "" {
+		t.Fatal(noServer)
+	}
+
+	for _, replay := range FindTests(t, "testdata") {
 
 		if replay.Exec != nil {
 			if replay.Exec.Meta.InvalidSchema {

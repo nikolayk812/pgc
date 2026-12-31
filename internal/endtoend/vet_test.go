@@ -31,6 +31,10 @@ func TestExamplesVet(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 
+	if postgreSQLServer(ctx, t) == "" {
+		t.Fatal(noServer)
+	}
+
 	examples, err := filepath.Abs(filepath.Join("..", "..", "examples"))
 	if err != nil {
 		t.Fatal(err)

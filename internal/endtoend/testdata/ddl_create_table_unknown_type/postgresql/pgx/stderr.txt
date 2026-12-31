@@ -1,5 +1,4 @@
 # package querytest
-query.sql:1:1: rpc error: code = FailedPrecondition desc = type "string" does not exist (42704)
-CREATE TABLE test_table (
+query.sql:1:1: CREATE TABLE test_table (
     id STRING
-);
+);: ERROR: type "string" does not exist (SQLSTATE 42704)

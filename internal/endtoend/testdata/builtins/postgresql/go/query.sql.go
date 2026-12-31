@@ -15,9 +15,9 @@ const abs = `-- name: Abs :one
 SELECT abs(-17.4)
 `
 
-func (q *Queries) Abs(ctx context.Context) (int64, error) {
+func (q *Queries) Abs(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, abs)
-	var abs int64
+	var abs pgtype.Numeric
 	err := row.Scan(&abs)
 	return abs, err
 }
@@ -37,9 +37,9 @@ const ceil = `-- name: Ceil :one
 SELECT ceil(-42.8)
 `
 
-func (q *Queries) Ceil(ctx context.Context) (float64, error) {
+func (q *Queries) Ceil(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, ceil)
-	var ceil float64
+	var ceil pgtype.Numeric
 	err := row.Scan(&ceil)
 	return ceil, err
 }
@@ -48,9 +48,9 @@ const ceiling = `-- name: Ceiling :one
 SELECT ceiling(-95.3)
 `
 
-func (q *Queries) Ceiling(ctx context.Context) (float64, error) {
+func (q *Queries) Ceiling(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, ceiling)
-	var ceiling float64
+	var ceiling pgtype.Numeric
 	err := row.Scan(&ceiling)
 	return ceiling, err
 }
@@ -81,9 +81,9 @@ const exp = `-- name: Exp :one
 SELECT exp(1.0)
 `
 
-func (q *Queries) Exp(ctx context.Context) (float64, error) {
+func (q *Queries) Exp(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, exp)
-	var exp float64
+	var exp pgtype.Numeric
 	err := row.Scan(&exp)
 	return exp, err
 }
@@ -92,9 +92,9 @@ const floor = `-- name: Floor :one
 SELECT floor(-42.8)
 `
 
-func (q *Queries) Floor(ctx context.Context) (float64, error) {
+func (q *Queries) Floor(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, floor)
-	var floor float64
+	var floor pgtype.Numeric
 	err := row.Scan(&floor)
 	return floor, err
 }
@@ -103,9 +103,9 @@ const ln = `-- name: Ln :one
 SELECT ln(2.0)
 `
 
-func (q *Queries) Ln(ctx context.Context) (float64, error) {
+func (q *Queries) Ln(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, ln)
-	var ln float64
+	var ln pgtype.Numeric
 	err := row.Scan(&ln)
 	return ln, err
 }
@@ -114,9 +114,9 @@ const log = `-- name: Log :one
 SELECT log(100.0)
 `
 
-func (q *Queries) Log(ctx context.Context) (float64, error) {
+func (q *Queries) Log(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, log)
-	var log float64
+	var log pgtype.Numeric
 	err := row.Scan(&log)
 	return log, err
 }
@@ -136,9 +136,9 @@ const mod = `-- name: Mod :one
 SELECT mod(9,4)
 `
 
-func (q *Queries) Mod(ctx context.Context) (int64, error) {
+func (q *Queries) Mod(ctx context.Context) (int32, error) {
 	row := q.db.QueryRow(ctx, mod)
-	var mod int64
+	var mod int32
 	err := row.Scan(&mod)
 	return mod, err
 }
@@ -158,9 +158,9 @@ const power = `-- name: Power :one
 SELECT power(9.0, 3.0)
 `
 
-func (q *Queries) Power(ctx context.Context) (float64, error) {
+func (q *Queries) Power(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, power)
-	var power float64
+	var power pgtype.Numeric
 	err := row.Scan(&power)
 	return power, err
 }
@@ -180,9 +180,9 @@ const round = `-- name: Round :one
 SELECT round(42.4)
 `
 
-func (q *Queries) Round(ctx context.Context) (float64, error) {
+func (q *Queries) Round(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, round)
-	var round float64
+	var round pgtype.Numeric
 	err := row.Scan(&round)
 	return round, err
 }
@@ -213,9 +213,9 @@ const sign = `-- name: Sign :one
 SELECT sign(-8.4)
 `
 
-func (q *Queries) Sign(ctx context.Context) (float64, error) {
+func (q *Queries) Sign(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, sign)
-	var sign float64
+	var sign pgtype.Numeric
 	err := row.Scan(&sign)
 	return sign, err
 }
@@ -224,9 +224,9 @@ const sqrt = `-- name: Sqrt :one
 SELECT sqrt(2.0)
 `
 
-func (q *Queries) Sqrt(ctx context.Context) (float64, error) {
+func (q *Queries) Sqrt(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, sqrt)
-	var sqrt float64
+	var sqrt pgtype.Numeric
 	err := row.Scan(&sqrt)
 	return sqrt, err
 }
@@ -235,9 +235,9 @@ const trunc = `-- name: Trunc :one
 SELECT trunc(42.8)
 `
 
-func (q *Queries) Trunc(ctx context.Context) (float64, error) {
+func (q *Queries) Trunc(ctx context.Context) (pgtype.Numeric, error) {
 	row := q.db.QueryRow(ctx, trunc)
-	var trunc float64
+	var trunc pgtype.Numeric
 	err := row.Scan(&trunc)
 	return trunc, err
 }
