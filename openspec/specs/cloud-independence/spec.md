@@ -76,8 +76,8 @@ pgc SHALL NOT read the `SQLC_AUTH_TOKEN` environment variable. Its value, includ
 A query set with `database.managed: true` SHALL get its database from a server in the config's `servers` list, as it does today. Neither `generate`, `vet` nor `createdb` SHALL fall back to a hosted database service.
 
 #### Scenario: Managed-database replay is unchanged
-- **WHEN** `go test ./internal/endtoend -run 'TestReplay/managed-db'` runs with `POSTGRESQL_SERVER_URI` pointing at a local PostgreSQL server
-- **THEN** every case passes or fails exactly as in the pre-change baseline
+- **WHEN** `go test ./internal/endtoend -run 'TestReplay/base'` runs with `POSTGRESQL_SERVER_URI` pointing at a local PostgreSQL server, which gives every query set a managed database on that server
+- **THEN** every case passes
 
 #### Scenario: createdb still prints a local database URI
 - **WHEN** `sqlc createdb` runs on a config with a `servers` entry for a local PostgreSQL and one query set with `database.managed: true`

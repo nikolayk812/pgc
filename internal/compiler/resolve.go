@@ -10,7 +10,6 @@ import (
 	"github.com/nikolayk812/pgc/internal/sql/catalog"
 	"github.com/nikolayk812/pgc/internal/sql/named"
 	"github.com/nikolayk812/pgc/internal/sql/preprocess"
-	"github.com/nikolayk812/pgc/internal/sql/sqlerr"
 )
 
 func dataType(n *ast.TypeName) string {
@@ -21,7 +20,7 @@ func dataType(n *ast.TypeName) string {
 	}
 }
 
-func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, args []paramRef, params *named.ParamSet, embeds preprocess.EmbedSet) ([]Parameter, error) {
+func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, args []paramRef, params *named.ParamSet, embeds preprocess.EmbedSet) []Parameter {
 	c := comp.catalog
 
 	aliasMap := map[string]*ast.TableName{}
@@ -30,7 +29,7 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 	var tables []*ast.TableName
 
 	typeMap := map[string]map[string]map[string]*catalog.Column{}
-	indexTable := func(table catalog.Table) error {
+	indexTable := func(table catalog.Table) {
 		tables = append(tables, table.Rel)
 		if defaultTable == nil {
 			defaultTable = table.Rel
@@ -47,7 +46,6 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 			cc := c
 			typeMap[schema][table.Rel.Name][c.Name] = cc
 		}
-		return nil
 	}
 
 	for _, rv := range rvs {
@@ -56,7 +54,7 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 		}
 		fqn, err := ParseTableName(rv)
 		if err != nil {
-			return nil, err
+			return nil
 		}
 		if _, found := aliasMap[fqn.Name]; found {
 			continue
@@ -68,14 +66,11 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 			}
 			// If the table name doesn't exist, first check if it's a CTE
 			if _, qcerr := qc.GetTable(fqn); qcerr != nil {
-				return nil, err
+				return nil
 			}
 			continue
 		}
-		err = indexTable(table)
-		if err != nil {
-			return nil, err
-		}
+		indexTable(table)
 		if rv.Alias != nil {
 			aliasMap[*rv.Alias.Aliasname] = fqn
 		}
@@ -94,19 +89,18 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 			continue
 		}
 
-		return nil, fmt.Errorf("unable to resolve table with %q: %w", embed.Orig(), err)
+		return nil
 	}
 
 	var a []Parameter
 
 	addUnknownParam := func(ref paramRef) {
-		defaultP := named.NewInferredParam(ref.name, false)
+		defaultP := named.NewParam("")
 		p, isNamed := params.FetchMerge(ref.ref.Number, defaultP)
 		a = append(a, Parameter{
 			Number: ref.ref.Number,
 			Column: &Column{
 				Name:         p.Name(),
-				DataType:     "any",
 				IsNamedParam: isNamed,
 			},
 		})
@@ -122,7 +116,6 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 				Number: ref.ref.Number,
 				Column: &Column{
 					Name:         p.Name(),
-					DataType:     "integer",
 					NotNull:      p.NotNull(),
 					IsNamedParam: isNamed,
 				},
@@ -135,7 +128,6 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 				Number: ref.ref.Number,
 				Column: &Column{
 					Name:         p.Name(),
-					DataType:     "integer",
 					NotNull:      p.NotNull(),
 					IsNamedParam: isNamed,
 				},
@@ -156,19 +148,12 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 			}
 
 			if len(list.Items) == 0 {
-				// TODO: Move this to database-specific engine package
-				dataType := "any"
-				if astutils.Join(n.Name, ".") == "||" {
-					dataType = "text"
-				}
-
 				defaultP := named.NewParam("")
 				p, isNamed := params.FetchMerge(ref.ref.Number, defaultP)
 				a = append(a, Parameter{
 					Number: ref.ref.Number,
 					Column: &Column{
 						Name:         p.Name(),
-						DataType:     dataType,
 						IsNamedParam: isNamed,
 						NotNull:      p.NotNull(),
 					},
@@ -207,11 +192,7 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 							}
 						}
 						if !located {
-							return nil, &sqlerr.Error{
-								Code:     "42703",
-								Message:  fmt.Sprintf("table alias %q does not exist", alias),
-								Location: node.Location,
-							}
+							return nil
 						}
 					}
 				}
@@ -224,9 +205,6 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 					}
 					if c, ok := typeMap[schema][table.Name][key]; ok {
 						found += 1
-						if ref.name != "" {
-							key = ref.name
-						}
 
 						defaultP := named.NewInferredParam(key, c.IsNotNull)
 						p, isNamed := params.FetchMerge(ref.ref.Number, defaultP)
@@ -235,11 +213,7 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 							Column: &Column{
 								Name:         p.Name(),
 								OriginalName: c.Name,
-								DataType:     dataType(&c.Type),
 								NotNull:      p.NotNull(),
-								Unsigned:     c.IsUnsigned,
-								IsArray:      c.IsArray,
-								ArrayDims:    c.ArrayDims,
 								Length:       c.Length,
 								Table:        table,
 								IsNamedParam: isNamed,
@@ -248,67 +222,8 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 					}
 				}
 
-				if found == 0 {
-					return nil, &sqlerr.Error{
-						Code:     "42703",
-						Message:  fmt.Sprintf("column %q does not exist", key),
-						Location: node.Location,
-					}
-				}
-				if found > 1 {
-					return nil, &sqlerr.Error{
-						Code:     "42703",
-						Message:  fmt.Sprintf("column reference %q is ambiguous", key),
-						Location: node.Location,
-					}
-				}
-			}
-
-		case *ast.BetweenExpr:
-			if n == nil || n.Expr == nil || n.Left == nil || n.Right == nil {
-				fmt.Println("ast.BetweenExpr is nil")
-				continue
-			}
-
-			var key string
-			if ref, ok := n.Expr.(*ast.ColumnRef); ok {
-				itemsCount := len(ref.Fields.Items)
-				if str, ok := ref.Fields.Items[itemsCount-1].(*ast.String); ok {
-					key = str.Str
-				}
-			}
-
-			for _, table := range tables {
-				schema := table.Schema
-				if schema == "" {
-					schema = c.DefaultSchema
-				}
-
-				if c, ok := typeMap[schema][table.Name][key]; ok {
-					defaultP := named.NewInferredParam(key, c.IsNotNull)
-					p, isNamed := params.FetchMerge(ref.ref.Number, defaultP)
-					var namePrefix string
-					if !isNamed {
-						if ref.ref == n.Left {
-							namePrefix = "from_"
-						} else if ref.ref == n.Right {
-							namePrefix = "to_"
-						}
-					}
-
-					a = append(a, Parameter{
-						Number: ref.ref.Number,
-						Column: &Column{
-							Name:         namePrefix + p.Name(),
-							DataType:     dataType(&c.Type),
-							NotNull:      p.NotNull(),
-							Unsigned:     c.IsUnsigned,
-							IsArray:      c.IsArray,
-							ArrayDims:    c.ArrayDims,
-							Table:        table,
-							IsNamedParam: isNamed,
-						},
-					})
+				if found != 1 {
+					return nil
 				}
 			}
 
@@ -319,14 +234,11 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 				// for an unknown Postgres function (e.g. defined in an extension)
 				var args []*catalog.Argument
 				for range n.Args.Items {
-					args = append(args, &catalog.Argument{
-						Type: &ast.TypeName{Name: "any"},
-					})
+					args = append(args, &catalog.Argument{})
 				}
 				fun = &catalog.Function{
-					Name:       n.Func.Name,
-					Args:       args,
-					ReturnType: &ast.TypeName{Name: "any"},
+					Name: n.Func.Name,
+					Args: args,
 				}
 			}
 
@@ -375,7 +287,6 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 						Number: ref.ref.Number,
 						Column: &Column{
 							Name:         p.Name(),
-							DataType:     "any",
 							IsNamedParam: isNamed,
 							NotNull:      p.NotNull(),
 						},
@@ -383,30 +294,12 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 					continue
 				}
 
-				var paramName string
-				var paramType *ast.TypeName
-
-				if argName == "" {
-					if i < len(fun.Args) {
-						paramName = fun.Args[i].Name
-						paramType = fun.Args[i].Type
-					}
-				} else {
-					paramName = argName
-					for _, arg := range fun.Args {
-						if arg.Name == argName {
-							paramType = arg.Type
-						}
-					}
-					if paramType == nil {
-						panic(fmt.Sprintf("named argument %s has no type", paramName))
-					}
+				paramName := argName
+				if paramName == "" && i < len(fun.Args) {
+					paramName = fun.Args[i].Name
 				}
 				if paramName == "" {
 					paramName = funcName
-				}
-				if paramType == nil {
-					paramType = &ast.TypeName{Name: ""}
 				}
 
 				defaultP := named.NewInferredParam(paramName, true)
@@ -416,7 +309,6 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 					Number: ref.ref.Number,
 					Column: &Column{
 						Name:         p.Name(),
-						DataType:     dataType(paramType),
 						NotNull:      p.NotNull(),
 						IsNamedParam: isNamed,
 					},
@@ -441,14 +333,11 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 				}
 				continue
 			}
-			err = indexTable(table)
-			if err != nil {
-				return nil, err
-			}
+			indexTable(table)
 
 		case *ast.ResTarget:
 			if n.Name == nil {
-				return nil, fmt.Errorf("*ast.ResTarget has nil name")
+				return nil
 			}
 			key := *n.Name
 
@@ -461,7 +350,7 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 			if ref.rv != nil {
 				fqn, err := ParseTableName(ref.rv)
 				if err != nil {
-					return nil, err
+					return nil
 				}
 				schema = fqn.Schema
 				rel = fqn.Name
@@ -472,7 +361,7 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 
 			tableMap, ok := typeMap[schema][rel]
 			if !ok {
-				return nil, sqlerr.RelationNotFound(rel)
+				return nil
 			}
 
 			if c, ok := tableMap[key]; ok {
@@ -483,27 +372,19 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 					Column: &Column{
 						Name:         p.Name(),
 						OriginalName: c.Name,
-						DataType:     dataType(&c.Type),
 						NotNull:      p.NotNull(),
-						Unsigned:     c.IsUnsigned,
-						IsArray:      c.IsArray,
-						ArrayDims:    c.ArrayDims,
 						Table:        &ast.TableName{Schema: schema, Name: rel},
 						Length:       c.Length,
 						IsNamedParam: isNamed,
 					},
 				})
 			} else {
-				return nil, &sqlerr.Error{
-					Code:     "42703",
-					Message:  fmt.Sprintf("column %q does not exist", key),
-					Location: n.Location,
-				}
+				return nil
 			}
 
 		case *ast.TypeCast:
 			if n.TypeName == nil {
-				return nil, fmt.Errorf("*ast.TypeCast has nil type name")
+				return nil
 			}
 			col := toColumn(n.TypeName)
 			defaultP := named.NewInferredParam(col.Name, col.NotNull)
@@ -517,115 +398,10 @@ func (comp *Compiler) resolveCatalogRefs(qc *QueryCatalog, rvs []*ast.RangeVar, 
 				Column: col,
 			})
 
-		case *ast.ParamRef:
-			a = append(a, Parameter{Number: ref.ref.Number})
-
-		case *ast.In:
-			if n == nil || n.List == nil {
-				fmt.Println("ast.In is nil")
-				continue
-			}
-
-			number := 0
-			if pr, ok := n.List[0].(*ast.ParamRef); ok {
-				number = pr.Number
-			}
-
-			location := 0
-			var key, alias string
-			var items []string
-
-			if left, ok := n.Expr.(*ast.ColumnRef); ok {
-				location = left.Location
-				items = stringSlice(left.Fields)
-			} else if left, ok := n.Expr.(*ast.ParamRef); ok {
-				if len(n.List) <= 0 {
-					continue
-				}
-				if right, ok := n.List[0].(*ast.ColumnRef); ok {
-					location = left.Location
-					items = stringSlice(right.Fields)
-				} else {
-					continue
-				}
-			} else {
-				continue
-			}
-
-			switch len(items) {
-			case 1:
-				key = items[0]
-			case 2:
-				alias = items[0]
-				key = items[1]
-			default:
-				panic("too many field items: " + strconv.Itoa(len(items)))
-			}
-
-			var found int
-			if n.Sel == nil {
-				search := tables
-				if alias != "" {
-					if original, ok := aliasMap[alias]; ok {
-						search = []*ast.TableName{original}
-					} else {
-						for _, fqn := range tables {
-							if fqn.Name == alias {
-								search = []*ast.TableName{fqn}
-							}
-						}
-					}
-				}
-
-				for _, table := range search {
-					schema := table.Schema
-					if schema == "" {
-						schema = c.DefaultSchema
-					}
-					if c, ok := typeMap[schema][table.Name][key]; ok {
-						found += 1
-						if ref.name != "" {
-							key = ref.name
-						}
-						defaultP := named.NewInferredParam(key, c.IsNotNull)
-						p, isNamed := params.FetchMerge(ref.ref.Number, defaultP)
-						a = append(a, Parameter{
-							Number: number,
-							Column: &Column{
-								Name:         p.Name(),
-								OriginalName: c.Name,
-								DataType:     dataType(&c.Type),
-								NotNull:      c.IsNotNull,
-								Unsigned:     c.IsUnsigned,
-								IsArray:      c.IsArray,
-								ArrayDims:    c.ArrayDims,
-								Table:        table,
-								IsNamedParam: isNamed,
-							},
-						})
-					}
-				}
-			}
-
-			if found == 0 {
-				return nil, &sqlerr.Error{
-					Code:     "42703",
-					Message:  fmt.Sprintf("396: column %q does not exist", key),
-					Location: location,
-				}
-			}
-			if found > 1 {
-				return nil, &sqlerr.Error{
-					Code:     "42703",
-					Message:  fmt.Sprintf("in same name column reference %q is ambiguous", key),
-					Location: location,
-				}
-			}
-
 		default:
 			slog.Debug("unsupported reference type", "type", fmt.Sprintf("%T", n))
 			addUnknownParam(ref)
 		}
 	}
-	return a, nil
+	return a
 }

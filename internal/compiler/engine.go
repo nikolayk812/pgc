@@ -16,7 +16,6 @@ import (
 
 type Compiler struct {
 	conf     config.SQL
-	combo    config.CombinedSettings
 	catalog  *catalog.Catalog
 	parser   Parser
 	result   *Result
@@ -28,7 +27,7 @@ type Compiler struct {
 }
 
 func NewCompiler(conf config.SQL, combo config.CombinedSettings, parserOpts opts.Parser) (*Compiler, error) {
-	c := &Compiler{conf: conf, combo: combo}
+	c := &Compiler{conf: conf}
 
 	if conf.Database != nil && conf.Database.Managed {
 		client := dbmanager.NewClient(combo.Global.Servers)

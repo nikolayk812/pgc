@@ -1,37 +1,27 @@
 package compiler
 
 import (
-	"fmt"
-
 	"github.com/nikolayk812/pgc/internal/sql/ast"
 	"github.com/nikolayk812/pgc/internal/sql/astutils"
 )
 
-func findParameters(root ast.Node) ([]paramRef, []error) {
+func findParameters(root ast.Node) []paramRef {
 	refs := make([]paramRef, 0)
-	errors := make([]error, 0)
-	v := paramSearch{seen: make(map[int]struct{}), refs: &refs, errs: &errors}
+	v := paramSearch{seen: make(map[int]struct{}), refs: &refs}
 	astutils.Walk(v, root)
-	if len(*v.errs) > 0 {
-		return refs, *v.errs
-	} else {
-		return refs, nil
-	}
+	return refs
 }
 
 type paramRef struct {
 	parent ast.Node
 	rv     *ast.RangeVar
 	ref    *ast.ParamRef
-	name   string // Named parameter support
 }
 
 type paramSearch struct {
-	parent   ast.Node
-	rangeVar *ast.RangeVar
-	refs     *[]paramRef
-	seen     map[int]struct{}
-	errs     *[]error
+	parent ast.Node
+	refs   *[]paramRef
+	seen   map[int]struct{}
 
 	// XXX: Gross state hack for limit
 	limitCount  ast.Node
@@ -58,16 +48,8 @@ func (p paramSearch) Visit(node ast.Node) astutils.Visitor {
 	case *ast.A_Expr:
 		p.parent = node
 
-	case *ast.BetweenExpr:
-		p.parent = node
-
 	case *ast.CallStmt:
 		p.parent = n.FuncCall
-
-	case *ast.DeleteStmt:
-		if n.LimitCount != nil {
-			p.limitCount = n.LimitCount
-		}
 
 	case *ast.FuncCall:
 		p.parent = node
@@ -84,7 +66,6 @@ func (p paramSearch) Visit(node ast.Node) astutils.Visitor {
 					continue
 				}
 				if len(n.Cols.Items) <= i {
-					*p.errs = append(*p.errs, fmt.Errorf("INSERT has more expressions than target columns"))
 					return p
 				}
 				*p.refs = append(*p.refs, paramRef{parent: n.Cols.Items[i], ref: ref, rv: n.Relation})
@@ -101,7 +82,6 @@ func (p paramSearch) Visit(node ast.Node) astutils.Visitor {
 						continue
 					}
 					if len(n.Cols.Items) <= i {
-						*p.errs = append(*p.errs, fmt.Errorf("INSERT has more expressions than target columns"))
 						return p
 					}
 					*p.refs = append(*p.refs, paramRef{parent: n.Cols.Items[i], ref: ref, rv: n.Relation})
@@ -129,12 +109,6 @@ func (p paramSearch) Visit(node ast.Node) astutils.Visitor {
 			}
 			p.seen[ref.Location] = struct{}{}
 		}
-		if n.LimitCount != nil {
-			p.limitCount = n.LimitCount
-		}
-
-	case *ast.RangeVar:
-		p.rangeVar = n
 
 	case *ast.ResTarget:
 		p.parent = node
@@ -186,29 +160,10 @@ func (p paramSearch) Visit(node ast.Node) astutils.Visitor {
 		}
 
 		if set {
-			*p.refs = append(*p.refs, paramRef{parent: parent, ref: n, rv: p.rangeVar})
+			*p.refs = append(*p.refs, paramRef{parent: parent, ref: n})
 			p.seen[n.Location] = struct{}{}
 		}
 		return nil
-
-	case *ast.In:
-		if n.Sel == nil {
-			p.parent = node
-		} else {
-			if sel, ok := n.Sel.(*ast.SelectStmt); ok && sel.FromClause != nil && len(sel.FromClause.Items) > 0 {
-				from := sel.FromClause
-				if schema, ok := from.Items[0].(*ast.RangeVar); ok && schema != nil {
-					p.rangeVar = &ast.RangeVar{
-						Catalogname: schema.Catalogname,
-						Schemaname:  schema.Schemaname,
-						Relname:     schema.Relname,
-					}
-				}
-			}
-		}
-		if _, ok := n.Expr.(*ast.ParamRef); ok {
-			p.Visit(n.Expr)
-		}
 	}
 	return p
 }

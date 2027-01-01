@@ -86,6 +86,15 @@ func (c *Compiler) parseQuery(stmt ast.Node, pp *preprocess.Result, o opts.Parse
 		return nil, err
 	}
 
+	// The Go generator needs the table name of an INSERT for :copyfrom.
+	var insertTable *ast.TableName
+	if n, ok := raw.Stmt.(*ast.InsertStmt); ok {
+		insertTable, err = ParseTableName(n.Relation)
+		if err != nil {
+			return nil, err
+		}
+	}
+
 	// 2. The AST gives parameter names and nullability, and expands stars.
 	inference, _ := c.inferQuery(raw, rawSQL, pre)
 	if inference == nil {
@@ -142,7 +151,7 @@ func (c *Compiler) parseQuery(stmt ast.Node, pp *preprocess.Result, o opts.Parse
 		Params:          anlys.Parameters,
 		Columns:         anlys.Columns,
 		SQL:             trimmed,
-		InsertIntoTable: anlys.Table,
+		InsertIntoTable: insertTable,
 	}, nil
 }
 
@@ -175,27 +184,13 @@ func rangeVars(root ast.Node) []*ast.RangeVar {
 	return vars
 }
 
-func uniqueParamRefs(in []paramRef, dollar bool) []paramRef {
+func uniqueParamRefs(in []paramRef) []paramRef {
 	m := make(map[int]bool, len(in))
 	o := make([]paramRef, 0, len(in))
 	for _, v := range in {
 		if !m[v.ref.Number] {
 			m[v.ref.Number] = true
-			if v.ref.Number != 0 {
-				o = append(o, v)
-			}
-		}
-	}
-	if !dollar {
-		start := 1
-		for _, v := range in {
-			if v.ref.Number == 0 {
-				for m[start] {
-					start++
-				}
-				v.ref.Number = start
-				o = append(o, v)
-			}
+			o = append(o, v)
 		}
 	}
 	return o

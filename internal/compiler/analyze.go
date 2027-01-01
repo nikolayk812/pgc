@@ -4,19 +4,14 @@ import (
 	"sort"
 
 	analyzer "github.com/nikolayk812/pgc/internal/analysis"
-	"github.com/nikolayk812/pgc/internal/config"
 	"github.com/nikolayk812/pgc/internal/source"
 	"github.com/nikolayk812/pgc/internal/sql/ast"
-	"github.com/nikolayk812/pgc/internal/sql/named"
 	"github.com/nikolayk812/pgc/internal/sql/preprocess"
-	"github.com/nikolayk812/pgc/internal/sql/validate"
 )
 
 type analysis struct {
-	Table      *ast.TableName
 	Columns    []*Column
 	Parameters []Parameter
-	Named      *named.ParamSet
 	Query      string
 }
 
@@ -99,15 +94,11 @@ func combineAnalysis(prev *analysis, a *analyzer.Analysis) *analysis {
 	}
 	if len(prev.Parameters) == len(params) {
 		for i := range prev.Parameters {
-			// Only override parameter types if the analyzer provides a specific type
-			// (not "any"), since the catalog-based inference may have better info
-			if params[i].Column.DataType != "any" {
-				prev.Parameters[i].Column.DataType = params[i].Column.DataType
-				prev.Parameters[i].Column.IsArray = params[i].Column.IsArray
-				// TODO: PostgreSQL does not report array dimensions, so an int[][]
-				// parameter becomes []int32.
-				prev.Parameters[i].Column.ArrayDims = params[i].Column.ArrayDims
-			}
+			prev.Parameters[i].Column.DataType = params[i].Column.DataType
+			prev.Parameters[i].Column.IsArray = params[i].Column.IsArray
+			// TODO: PostgreSQL does not report array dimensions, so an int[][]
+			// parameter becomes []int32.
+			prev.Parameters[i].Column.ArrayDims = params[i].Column.ArrayDims
 		}
 	} else {
 		prev.Parameters = params
@@ -115,67 +106,20 @@ func combineAnalysis(prev *analysis, a *analyzer.Analysis) *analysis {
 	return prev
 }
 
+// inferQuery works out what PostgreSQL does not report: names, nullability and
+// the query with its stars expanded. PostgreSQL has already accepted the query,
+// but buildQueryCatalog and outputColumns can still fail for it. Their errors are
+// ignored: they only mean that pgc cannot work something out.
 func (c *Compiler) inferQuery(raw *ast.RawStmt, query string, pre *preprocess.Statement) (*analysis, error) {
-	errors := make([]error, 0)
-	check := func(err error) error {
-		if err != nil {
-			errors = append(errors, err)
-		}
-		return nil
-	}
+	refs := uniqueParamRefs(findParameters(raw.Stmt))
+	sort.Slice(refs, func(i, j int) bool { return refs[i].ref.Number < refs[j].ref.Number })
 
-	dollar := pre.Dollar
-	if err := check(pre.ParamErr); err != nil {
-		return nil, err
-	}
-
-	namedParams := pre.Params
-
-	var table *ast.TableName
-	switch n := raw.Stmt.(type) {
-	case *ast.InsertStmt:
-		var err error
-		table, err = ParseTableName(n.Relation)
-		if err := check(err); err != nil {
-			return nil, err
-		}
-		if err := check(validate.InsertStmt(c.catalog, table, n)); err != nil {
-			return nil, err
-		}
-	}
-
-	if err := check(validate.FuncCall(c.catalog, c.combo, raw)); err != nil {
-		return nil, err
-	}
-
-	rvs := rangeVars(raw.Stmt)
-	refs, errs := findParameters(raw.Stmt)
-	if len(errs) > 0 {
-		errors = append(errors, errs...)
-	}
-	refs = uniqueParamRefs(refs, dollar)
-	if c.conf.Engine == config.EngineMySQL || !dollar {
-		sort.Slice(refs, func(i, j int) bool { return refs[i].ref.Location < refs[j].ref.Location })
-	} else {
-		sort.Slice(refs, func(i, j int) bool { return refs[i].ref.Number < refs[j].ref.Number })
-	}
-	embeds := pre.Embeds
-	qc, err := c.buildQueryCatalog(c.catalog, raw.Stmt, embeds)
-	if err := check(err); err != nil {
-		return nil, err
-	}
-
-	params, err := c.resolveCatalogRefs(qc, rvs, refs, namedParams, embeds)
-	if err := check(err); err != nil {
-		return nil, err
-	}
-	cols, err := c.outputColumns(qc, raw.Stmt)
-	if err := check(err); err != nil {
-		return nil, err
-	}
+	qc, _ := c.buildQueryCatalog(c.catalog, raw.Stmt, pre.Embeds)
+	params := c.resolveCatalogRefs(qc, rangeVars(raw.Stmt), refs, pre.Params, pre.Embeds)
+	cols, _ := c.outputColumns(qc, raw.Stmt)
 
 	edits, err := c.expand(qc, raw)
-	if check(err); err != nil {
+	if err != nil {
 		return nil, err
 	}
 	expanded, err := source.Mutate(query, edits)
@@ -183,16 +127,9 @@ func (c *Compiler) inferQuery(raw *ast.RawStmt, query string, pre *preprocess.St
 		return nil, err
 	}
 
-	var rerr error
-	if len(errors) > 0 {
-		rerr = errors[0]
-	}
-
 	return &analysis{
-		Table:      table,
 		Columns:    cols,
 		Parameters: params,
 		Query:      expanded,
-		Named:      namedParams,
-	}, rerr
+	}, nil
 }
