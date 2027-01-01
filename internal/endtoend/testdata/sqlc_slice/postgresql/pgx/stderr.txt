@@ -1,0 +1,3 @@
+# package querytest
+query.sql:3:14: function "sqlc.slice" does not exist
+query.sql:7:14: function "sqlc.slice" does not exist

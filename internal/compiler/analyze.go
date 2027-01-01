@@ -61,7 +61,6 @@ func convertColumn(c *analyzer.Column) *Column {
 		TableAlias:   c.TableAlias,
 		Type:         convertTypeName(c.Type),
 		EmbedTable:   convertTableName(c.EmbedTable),
-		IsSqlcSlice:  c.IsSqlcSlice,
 	}
 }
 

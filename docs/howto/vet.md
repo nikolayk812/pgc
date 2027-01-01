@@ -42,9 +42,7 @@ message Parameter
 }
 ```
 
-In addition to this basic information, when you have a PostgreSQL or MySQL
-[database connection configured](../reference/config.md#database)
-each CEL expression has access to the output from running `EXPLAIN ...` on your query
+In addition to this basic information, each CEL expression has access to the output from running `EXPLAIN ...` on your query
 via the `postgresql.explain` and `mysql.explain` variables.
 This output is quite complex and depends on the structure of your query but sqlc attempts
 to parse and provide as much information as it can. See
@@ -60,6 +58,8 @@ sql:
   - schema: "query.sql"
     queries: "query.sql"
     engine: "postgresql"
+    database:
+      uri: "postgresql://postgres:postgres@localhost:5432/postgres"
     gen:
       go:
         package: "authors"
@@ -94,8 +94,7 @@ rules:
 
 The CEL expression environment has two variables containing `EXPLAIN ...` output,
 `postgresql.explain` and `mysql.explain`. `sqlc` only populates the variable associated with
-your configured database engine, and only when you have a
-[database connection configured](../reference/config.md#database).
+your configured database engine.
 
 For the `postgresql` engine, `sqlc` runs
 
@@ -176,9 +175,8 @@ Alternatively, configure [managed databases](managed-databases.md) to have
 
 ### sqlc/db-prepare
 
-When a [database](../reference/config.md#database) connection is configured, you can
-run the built-in `sqlc/db-prepare` rule. This rule will attempt to prepare
-each of your queries against the connected database and report any failures.
+The built-in `sqlc/db-prepare` rule will attempt to prepare
+each of your queries against the connected [database](../reference/config.md#database) and report any failures.
 
 ```yaml
 version: 2
@@ -240,6 +238,8 @@ sql:
   - schema: "schema.sql"
     queries: "query.sql"
     engine: "postgresql"
+    database:
+      uri: "postgresql://postgres:postgres@localhost:5432/postgres"
     gen:
       go:
         package: "db"
@@ -307,6 +307,8 @@ sql:
   - schema: "query.sql"
     queries: "query.sql"
     engine: "postgresql"
+    database:
+      uri: "postgresql://postgres:postgres@localhost:5432/postgres"
     gen:
       go:
         package: "authors"

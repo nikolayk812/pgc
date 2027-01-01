@@ -63,16 +63,10 @@ func goValueType(req *plugin.GenerateRequest, options *opts.Options, col *plugin
 		}
 		sameTable := override.Matches(col.Table, req.Catalog.DefaultSchema)
 		if oride.Column != "" && sdk.MatchString(oride.ColumnName, cname) && sameTable {
-			if col.IsSqlcSlice {
-				return "[]" + oride.GoType.TypeName
-			}
 			return oride.GoType.TypeName
 		}
 	}
 	typ, complete := goInnerType(req, options, col, param)
-	if col.IsSqlcSlice {
-		return "[]" + typ
-	}
 	if col.IsArray && !complete {
 		return strings.Repeat("[]", int(col.ArrayDims)) + typ
 	}

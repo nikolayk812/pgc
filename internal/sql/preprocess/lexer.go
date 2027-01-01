@@ -45,20 +45,11 @@ func (l *lexer) at(i int) byte {
 func (l *lexer) skip(i int) int {
 	switch c := l.at(i); c {
 	case '\'':
-		return l.skipQuoted(i, '\'', l.d.Backslash || l.isEscapeString(i))
+		return l.skipQuoted(i, '\'', l.isEscapeString(i))
 	case '"':
-		return l.skipQuoted(i, '"', l.d.DoubleQuoteString && l.d.Backslash)
-	case '`':
-		if !l.d.Backtick {
-			return -1
-		}
-		return l.skipQuoted(i, '`', false)
+		return l.skipQuoted(i, '"', false)
 	case '-':
 		if l.at(i+1) == '-' {
-			return l.skipLine(i)
-		}
-	case '#':
-		if l.d.HashComment {
 			return l.skipLine(i)
 		}
 	case '/':
@@ -193,10 +184,6 @@ func (l *lexer) skipSpace(i int) int {
 		}
 		if l.src[i] == '/' && l.at(i+1) == '*' {
 			i = l.skipBlockComment(i)
-			continue
-		}
-		if l.src[i] == '#' && l.d.HashComment {
-			i = l.skipLine(i)
 			continue
 		}
 		break

@@ -51,26 +51,12 @@ func (l *lexer) scan(start, end int) []occurrence {
 			}
 			n, _ := strconv.Atoi(l.src[i+1 : j])
 			out = append(out, occurrence{
-				kind:     kindNative,
-				start:    i,
-				end:      j,
-				number:   n,
-				explicit: true,
-				ident:    l.src[i:j],
+				kind:   kindNative,
+				start:  i,
+				end:    j,
+				number: n,
+				ident:  l.src[i:j],
 			})
-			i = j
-
-		case c == '?' && l.d.Question:
-			j := i + 1
-			for j < len(l.src) && isDigit(l.src[j]) {
-				j++
-			}
-			occ := occurrence{kind: kindNative, start: i, end: j, ident: l.src[i:j]}
-			if j > i+1 {
-				occ.number, _ = strconv.Atoi(l.src[i+1 : j])
-				occ.explicit = true
-			}
-			out = append(out, occ)
 			i = j
 
 		default:
@@ -111,8 +97,6 @@ func (l *lexer) sqlcCall(start, afterSqlc int) (occurrence, int, bool) {
 		occ.kind = kindArg
 	case "narg":
 		occ.kind = kindNarg
-	case "slice":
-		occ.kind = kindSlice
 	case "embed":
 		occ.kind = kindEmbed
 	default:
@@ -159,18 +143,6 @@ func argument(d Dialect, arg string) (name, ident string, ok bool) {
 		return s, s, ok
 	case '"':
 		s, ok := unquote(arg, '"')
-		if !ok {
-			return "", "", false
-		}
-		if d.DoubleQuoteString {
-			return s, s, true
-		}
-		return s, arg, true
-	case '`':
-		if !d.Backtick {
-			return "", "", false
-		}
-		s, ok := unquote(arg, '`')
 		if !ok {
 			return "", "", false
 		}

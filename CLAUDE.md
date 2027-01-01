@@ -51,11 +51,15 @@ go test --tags=examples -timeout 20m ./...
 
 ## Running Tests
 
-### Basic Unit Tests (No Database Required)
+### Default Test Suite (Requires PostgreSQL or Docker)
 
 ```bash
 go test ./...
 ```
+
+The end-to-end tests use the server in `POSTGRESQL_SERVER_URI`. If it is not set,
+they start PostgreSQL in Docker, or use a native installation on Linux. Without a
+server they fail.
 
 ### Full Test Suite with Docker (Local Development)
 
@@ -106,7 +110,7 @@ new ones.
 ### End-to-End Tests
 
 - **Location:** `/internal/endtoend/`
-- **Requirements:** `--tags=examples` flag and running databases
+- **Requirements:** PostgreSQL or Docker; `TestExamplesVet` also needs `--tags=examples`
 - **Tests:**
   - `TestExamples` - Main end-to-end tests
   - `TestReplay` - Replay tests
@@ -122,13 +126,9 @@ stdout against `stdout.txt`. A case that is expected to fail commits its
 `stderr.txt`. Regenerate a golden by running the command in its directory and
 writing the output back over the committed file.
 
-`TestReplay` runs the whole corpus once per *context*. `base` runs each case with
-`analyzer.database: false` unless its config has a `database`, and `managed-db`
-reruns it against a live database, which covers the default, so a context can
-change the config a case is generated with. A case restricts itself to some of
-them with `"contexts": [...]` in its `exec.json`, and commits per-context
-expected errors as `stderr/<context>.txt`. There is only one set of committed
-golden files, so every context is expected to generate identical code.
+`TestReplay` runs each case once, as `base/<case>`. It replaces the `database` of
+every query set with a managed database on the test server. Without a server it
+fails before running any case.
 
 ### Dialect Checks
 
@@ -167,7 +167,7 @@ The `docker-compose.yml` provides test databases:
 ## Makefile Targets
 
 ```bash
-make test              # Basic unit tests only
+make test              # go test ./... (needs PostgreSQL or Docker)
 make test-examples     # Tests with examples tag
 make build-endtoend    # Build end-to-end test data
 make test-ci           # Full CI suite (examples + endtoend + vet)

@@ -106,6 +106,13 @@ func (n *A_Expr) Format(buf *TrackedBuffer, d format.Dialect) {
 	}
 
 	switch n.Kind {
+	case A_Expr_Kind_OP_ANY:
+		buf.astFormat(n.Lexpr, d)
+		buf.WriteString(" ")
+		buf.astFormat(n.Name, d)
+		buf.WriteString(" ANY(")
+		buf.astFormat(n.Rexpr, d)
+		buf.WriteString(")")
 	case A_Expr_Kind_IN:
 		buf.astFormat(n.Lexpr, d)
 		buf.WriteString(" IN (")

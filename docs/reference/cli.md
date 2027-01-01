@@ -20,7 +20,6 @@ Available Commands:
 Flags:
   -f, --file string    specify an alternate config file (default: sqlc.yaml)
   -h, --help           help for sqlc
-      --no-database    disable database connections (default: false)
 
 Use "sqlc [command] --help" for more information about a command.
 ```

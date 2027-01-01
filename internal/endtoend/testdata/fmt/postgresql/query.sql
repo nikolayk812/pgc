@@ -29,5 +29,8 @@ SELECT id, name, bio, created_at FROM authors WHERE name LIKE $1 AND bio IS NOT 
 -- name: AtParamsGlued :many
 SELECT name FROM authors WHERE name = @slug AND @filter::bool;
 
+-- name: AuthorsByIDs :many
+SELECT id,name FROM authors WHERE id = ANY($1::bigint[]);
+
 -- name: DeleteAuthor :exec
 DELETE FROM authors WHERE id = @id

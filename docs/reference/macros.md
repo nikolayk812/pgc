@@ -96,10 +96,8 @@ See more examples in [Naming parameters](../howto/named_parameters.md).
 
 ## `sqlc.slice`
 
-`sqlc.slice` is not expanded under `pgx/v5`: sqlc does not rewrite the query
-into one placeholder per element. The macro becomes a single placeholder bound
-to the whole slice, so `IN (sqlc.slice('ages'))` generates `IN ($1)`, which
-PostgreSQL does not match against the elements of an array.
+`sqlc.slice` is not supported. A query that uses it fails with
+`function "sqlc.slice" does not exist`.
 
 Pass the slice as an array and compare with `= ANY` instead. `pgx/v5` sends a
 Go slice as a PostgreSQL array, and `sqlc.arg()` keeps the parameter name:
@@ -116,6 +114,11 @@ func (q *Queries) SelectStudents(ctx context.Context, ages []int32) ([]Student, 
 	// ...
 }
 ```
+
+Keep the cast if the column has a type override set with `column`. With the
+cast, the parameter is a slice of the cast's type, such as `[]int32`, and the
+column's override is not used. Without the cast, the parameter gets the
+override's type for a single value and cannot hold a slice.
 
 See [Passing a slice as a parameter to a
 query](../howto/select.md#passing-a-slice-as-a-parameter-to-a-query).

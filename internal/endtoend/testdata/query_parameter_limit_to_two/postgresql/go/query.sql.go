@@ -90,7 +90,7 @@ func (q *Queries) DeleteAuthor(ctx context.Context, id int64) error {
 
 const deleteAuthors = `-- name: DeleteAuthors :exec
 DELETE FROM authors
-WHERE id IN ($2) AND name = $1
+WHERE id = ANY($2::bigint[]) AND name = $1
 `
 
 func (q *Queries) DeleteAuthors(ctx context.Context, name string, ids []int64) error {

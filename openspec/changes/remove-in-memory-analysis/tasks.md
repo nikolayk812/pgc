@@ -76,18 +76,20 @@ Review with whitespace ignored, because the main block of `parseQuery` moves one
 
 ## 3. Docs (owner: developer)
 
-- [ ] 3.1 `docs/reference/config.md`: say that `database` is always required, and drop the exception for `analyzer.database`. For `analyzer.database` and `strict_function_checks`, say that they are accepted but have no effect, because PostgreSQL checks every query. Leave `strict_order_by`. Verify: `grep -rn "in-memory" docs --include='*.md'` finds nothing outside `changelog.md`.
+- [x] 3.1 `docs/reference/config.md`: say that `database` is always required, and drop the exception for `analyzer.database`. For `analyzer.database` and `strict_function_checks`, say that they are accepted but have no effect, because PostgreSQL checks every query. Leave `strict_order_by`. Verify: `grep -rn "in-memory" docs --include='*.md'` finds nothing outside `changelog.md`.
 
-- [ ] 3.2 `CLAUDE.md` and `internal/endtoend/CLAUDE.md`: `TestReplay` runs each case once, with a managed database, and fails without a server. Say that `go test ./...` needs PostgreSQL or Docker, and correct "Basic Unit Tests (No Database Required)". Verify by reading both against `endtoend_test.go`.
-  - Test contexts are gone, and `"contexts"` in `exec.json` is now ignored without an error. Remove what describes them in `openspec/config.yaml` (line 41), `.claude/agents/reviewer.md` (line 36) and `.claude/agents/test-writer.md` (line 37, and `stderr/<context>.txt` in line 36).
-  - The two files under `.claude/agents/` are the user's agent instructions. Edit them only after the user agrees.
-  - Verify: `grep -nE '"contexts"|TestReplay. context|<context>|managed-db' openspec/config.yaml .claude/agents/*.md` finds nothing.
+- [x] 3.2 `CLAUDE.md` and `internal/endtoend/CLAUDE.md`: `TestReplay` runs each case once, with a managed database, and fails without a server. Say that `go test ./...` needs PostgreSQL or Docker, and correct "Basic Unit Tests (No Database Required)". Verify by reading both against `endtoend_test.go`.
+  - Test contexts are gone, and `"contexts"` in `exec.json` is now ignored without an error. Remove the rule that describes them in `openspec/config.yaml` (line 41).
+  - `.claude/agents/reviewer.md` and `.claude/agents/test-writer.md` also mention contexts. By the user's decision, this change does not edit them.
+  - Verify: `grep -nE '"contexts"|TestReplay. context|<context>|managed-db' openspec/config.yaml CLAUDE.md internal/endtoend/CLAUDE.md` finds nothing.
+
+- [x] 3.3 `docs/reference/cli.md`, `docs/guides/development.md`, `docs/howto/vet.md` and the `rules` example in `docs/reference/config.md`: remove what still treats the database as optional. Verify: `grep -rnE "no-database|PG_HOST" docs --include='*.md'` finds nothing outside `changelog.md`.
 
 ## 4. Verification (owner: developer)
 
-- [ ] 4.1 `go build ./...`, `go vet ./...` and `go test --tags=examples -timeout 20m ./...` pass with PostgreSQL 18, and the verbose output shows no skipped case other than those limited by `os`.
-- [ ] 4.2 Without PostgreSQL and Docker, `go test ./...` fails with the message from 1.1, and no case is reported as skipped.
-- [ ] 4.3 By hand, in a scratch project outside the repository, because no case is added for these:
+- [x] 4.1 `go build ./...`, `go vet ./...` and `go test --tags=examples -timeout 20m ./...` pass with PostgreSQL 18, and the verbose output shows no skipped case other than those limited by `os`.
+- [x] 4.2 Without PostgreSQL and Docker, `go test ./...` fails with the message from 1.1, and no case is reported as skipped.
+- [x] 4.3 By hand, in a scratch project outside the repository, because no case is added for these:
   - Without `database`, `generate`, `compile`, `diff` and `vet` exit 1, write no file and print the exact error from the spec ("No database configured").
   - The same config with `analyzer.database: false` prints the same error ("The old opt-out does not replace a database").
   - The connection error for a URI on a closed port ("The database is not running").

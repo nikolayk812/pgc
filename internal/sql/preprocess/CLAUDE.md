@@ -8,30 +8,16 @@ parsers, converters and `astutils` traversals only ever deal with SQL.
 
 | syntax | becomes |
 | --- | --- |
-| `sqlc.arg(name)` / `sqlc.narg(name)` | the dialect's native placeholder |
-| `sqlc.slice(name)` | the placeholder wrapped in `/*SLICE:name*/` |
+| `sqlc.arg(name)` / `sqlc.narg(name)` | a native placeholder, `$1` |
 | `sqlc.embed(table)` | `table.*` |
-| `@name` | the native placeholder, on dialects where `@` is sqlc syntax |
-
-Native placeholders by dialect:
-
-| engine | placeholder | `@name` |
-| --- | --- | --- |
-| postgresql | `$1` | sqlc syntax |
-| mysql | `?` | user variable, left alone |
-| sqlite | `?1` | sqlc syntax |
-
-GoogleSQL and ClickHouse are deliberately absent. They handle their own
-parameter syntax, so `File` returns their source unchanged and sqlc syntax is
-not available to them — `sqlc.arg()` reaches the parser as the function call it
-looks like.
+| `@name` | a native placeholder, `$1` |
 
 ## How it works
 
 `lexer` is a dialect-parameterized scanner. It does not parse SQL — it knows
 only enough to skip the regions where sqlc syntax must not be rewritten:
-comments (`--`, `/* */`, `#`), string literals, quoted identifiers, backticks
-and PostgreSQL dollar-quoted strings. `Dialect` (dialect.go) is the single
+comments (`--`, `/* */`), string literals, quoted identifiers and dollar-quoted
+strings. `Dialect` (dialect.go) is the single
 place those lexical rules live.
 
 `File(engine, src)` looks up the dialect; an engine with no entry gets its
@@ -40,9 +26,8 @@ top-level semicolons and, for each statement:
 
 1. `scan` collects every sqlc construct **and** every native placeholder, in
    source order.
-2. `number` assigns placeholder numbers. Numbered dialects keep the numbers the
-   user wrote and fill in the gaps; `?` dialects renumber everything in source
-   order, because each `?` is its own argument.
+2. `number` assigns placeholder numbers. It keeps the numbers the user wrote and
+   fills in the gaps.
 3. The statement is rewritten into the output buffer and a `Statement` records
    what changed.
 
@@ -54,10 +39,9 @@ top-level semicolons and, for each statement:
 - `Params` — the `named.ParamSet` for the statement
 - `Embeds` — each rewritten `table.*`, keyed by its location so the compiler can
   tell it apart from a star reference the user wrote
-- `Slices` — the location of each `sqlc.slice()` placeholder
 - `Numbers` — location → parameter number, used by the compiler to override the
   numbers an engine assigned in AST-conversion order
-- `Dollar` / `ParamErr` — the placeholder-style validation that used to live in
+- `Dollar` / `ParamErr` — the placeholder validation that used to live in
   `validate.ParamRef`
 - `Err` — a sqlc syntax error (unknown `sqlc.*` function, wrong arity, an
   argument that is not an identifier or string)
@@ -89,7 +73,7 @@ original source, so errors point at what the user wrote.
 
 `TestRewrite` runs one subtest per directory. `side_table.json` is rendered by
 reading the result back through the same API the compiler uses, so it covers
-parameter names and nullability, embed and slice spans, placeholder numbering
+parameter names and nullability, embed spans, placeholder numbering
 and the offset map — a parameter's `location` is its offset in the rewritten
 text and its `origin` is where it came from.
 
@@ -100,15 +84,7 @@ go test ./internal/sql/preprocess -update
 ```
 
 The cases cover every shape of sqlc syntax that appears in
-`internal/endtoend`, per preprocessed engine — each function against a bare
-reference, a string constant and a quoted identifier, the placeholder styles,
-and the constructs that must be left alone (comments, literals, MySQL user
-variables and `$1`, PostgreSQL's `@>` and `?` operators). When you add a shape
+`internal/endtoend` — each function against a bare reference, a string constant
+and a quoted identifier, existing placeholders, and the constructs that must be
+left alone (comments, literals, the `@>` and `?` operators). When you add a shape
 to the corpus, add it here too.
-
-## Adding a dialect
-
-Add an entry to `dialects` in dialect.go. Nothing else in the codebase needs to
-change for `sqlc.arg`/`narg`/`slice`/`embed` to work for a new engine — but only
-add one if the engine should support sqlc syntax at all. Leaving an engine out
-is a deliberate choice, not an oversight.

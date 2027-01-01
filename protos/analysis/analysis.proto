@@ -25,7 +25,6 @@ message Column {
 	string table_alias = 14;
 	Identifier type = 15;
 	Identifier embed_table = 16;
-	bool is_sqlc_slice = 17;
 }
 
 message Parameter {

@@ -44,13 +44,13 @@ Each mapping in the `sql` collection has the following keys:
 - `gen`:
   - A mapping to configure built-in code generators. See [gen](#gen) for the supported keys.
 - `database`:
-  - A mapping to configure the PostgreSQL database that analyzes your queries. Required, unless `analyzer.database` is `false`. See [database](#database) for the supported keys.
+  - A mapping to configure the PostgreSQL database that analyzes your queries. Required. See [database](#database) for the supported keys.
 - `rules`:
   - A collection of rule names to run via `sqlc vet`. See [rules](#rules) for configuration options.
 - `analyzer`:
-  - A mapping to configure query analysis. See [analyzer](#analyzer) for the supported keys.
+  - Accepted, but has no effect. See [analyzer](#analyzer) for the supported keys.
 - `strict_function_checks`
-  - If true, return an error if a called SQL function does not exist. Defaults to `false`.
+  - Accepted, but has no effect. PostgreSQL checks every query, so calling a function that does not exist is always an error.
 - `strict_order_by`
   - If true, return an error if a order by column is ambiguous. Defaults to `true`.
 
@@ -88,7 +88,7 @@ sql:
 The `analyzer` mapping supports the following keys:
 
 - `database`:
-  -  If false, use the older in-memory analysis instead of the database, which is then not required. Defaults to `true`. This option is planned for removal.
+  - Accepted, but has no effect. PostgreSQL checks every query, so [database](#database) is always required.
   
 ### gen
 
@@ -198,6 +198,8 @@ sql:
   - schema: "query.sql"
     queries: "query.sql"
     engine: "postgresql"
+    database:
+      uri: "postgresql://postgres:postgres@localhost:5432/postgres"
     gen:
       go:
         package: "authors"

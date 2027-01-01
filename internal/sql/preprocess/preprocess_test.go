@@ -78,7 +78,6 @@ type parameter struct {
 	// Nullable is true when sqlc.narg() forced the parameter nullable, even
 	// though the schema says it is NOT NULL.
 	Nullable bool `json:"nullable,omitempty"`
-	Slice    bool `json:"slice,omitempty"`
 }
 
 type embed struct {
@@ -115,7 +114,6 @@ func sideTable(res *preprocess.Result) string {
 			// Merging against a NOT NULL parameter is how the compiler asks
 			// whether the user overrode nullability with sqlc.narg().
 			p, isNamed := stmt.Params.FetchMerge(number, named.NewInferredParam(name, true))
-			_, isSlice := stmt.Slices[loc]
 			s.Params = append(s.Params, parameter{
 				Number:   number,
 				Location: loc,
@@ -123,7 +121,6 @@ func sideTable(res *preprocess.Result) string {
 				Name:     name,
 				Named:    isNamed,
 				Nullable: isNamed && !p.NotNull(),
-				Slice:    isSlice,
 			})
 		}
 

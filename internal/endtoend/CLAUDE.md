@@ -4,11 +4,14 @@ This document describes how to set up PostgreSQL for running end-to-end tests in
 
 ## Overview
 
-The end-to-end tests support three methods for connecting to databases:
+The end-to-end tests need a PostgreSQL server. They try three methods, in this order:
 
 1. **Environment Variables**: Set `POSTGRESQL_SERVER_URI` directly
 2. **Docker**: Automatically starts containers via the docker package
 3. **Native Installation**: Starts existing database services on Linux
+
+If none works, the tests fail. `TestReplay` runs each case once, with a managed
+database on that server.
 
 ## Installing Databases with HTTP Proxy
 

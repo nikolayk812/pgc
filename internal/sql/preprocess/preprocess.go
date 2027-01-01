@@ -1,7 +1,7 @@
 // Package preprocess rewrites sqlc's query syntax into native SQL before any
 // engine parser sees a query.
 //
-// sqlc.arg(), sqlc.narg(), sqlc.slice(), sqlc.embed() and @name are sqlc
+// sqlc.arg(), sqlc.narg(), sqlc.embed() and @name are sqlc
 // syntax, not SQL. Historically they survived all the way through each engine's
 // parser and were replaced by walking the resulting AST, which meant every
 // engine had to round-trip a schema-qualified function call it did not
@@ -12,7 +12,6 @@
 package preprocess
 
 import (
-	"errors"
 	"fmt"
 	"strings"
 
@@ -67,10 +66,6 @@ type Statement struct {
 	// Embeds records the sqlc.embed() calls that were rewritten to "table.*".
 	Embeds EmbedSet
 
-	// Slices holds the offset, in the rewritten text, of every placeholder that
-	// came from sqlc.slice(), mapped to the parameter name.
-	Slices map[int]string
-
 	// Numbers maps the offset of every placeholder in the rewritten text to the
 	// number assigned to it. Engines number bind parameters in whatever order
 	// they happen to convert the AST, so the compiler uses this to restore
@@ -78,10 +73,11 @@ type Statement struct {
 	Numbers map[int]int
 
 	// Dollar reports whether the statement's own placeholders are numbered.
+	// PostgreSQL's always are.
 	Dollar bool
 
-	// ParamErr is set when the placeholders the user wrote are inconsistent:
-	// numbered and unnumbered styles mixed, or a gap in the numbering.
+	// ParamErr is set when the placeholders the user wrote have a gap in the
+	// numbering.
 	ParamErr error
 
 	// Err is a validation error found while rewriting. The statement text is
@@ -143,7 +139,6 @@ type kind int
 const (
 	kindArg kind = iota
 	kindNarg
-	kindSlice
 	kindEmbed
 	kindNative
 )
@@ -159,17 +154,13 @@ type occurrence struct {
 	ident string
 	// number is the placeholder number assigned to this occurrence.
 	number int
-	// explicit reports whether a native placeholder carried its own number.
-	explicit bool
-	err      *sqlerr.Error
+	err    *sqlerr.Error
 }
 
 // File rewrites every sqlc construct in src to native SQL for the given engine.
 //
-// An engine that is not preprocessed — GoogleSQL, which handles its own
-// parameter syntax — gets the source back unchanged, with an empty side
-// table. sqlc.arg() and friends are not rewritten for it, so they reach the
-// parser as the function calls they look like.
+// An engine that is not preprocessed gets the source back unchanged, with an
+// empty side table.
 func File(engine config.Engine, src string) *Result {
 	d, ok := DialectFor(engine)
 	if !ok {
@@ -209,14 +200,15 @@ func Dialected(d Dialect, src string) *Result {
 			stmt.End = b.Len()
 			err.Location = stmt.Start + (err.Location - start)
 			stmt.Err = err
-			stmt.Params = named.NewParamSet(nil, d.hasNamedSupport())
+			stmt.Params = named.NewParamSet(nil, true)
 			stmt.Dollar = true
 			res.stmts = append(res.stmts, stmt)
 			continue
 		}
 
-		stmt.Dollar, stmt.ParamErr = validatePlaceholders(occs)
-		stmt.Params = number(d, occs)
+		stmt.Dollar = true
+		stmt.ParamErr = validatePlaceholders(occs)
+		stmt.Params = number(occs)
 		stmt.Numbers = map[int]int{}
 
 		prev := start
@@ -237,7 +229,7 @@ func Dialected(d Dialect, src string) *Result {
 			}
 
 			if occ.kind != kindEmbed {
-				stmt.Numbers[newStart+sliceMarkerLen(d, occ)] = occ.number
+				stmt.Numbers[newStart] = occ.number
 			}
 
 			switch occ.kind {
@@ -247,13 +239,6 @@ func Dialected(d Dialect, src string) *Result {
 					Location: newStart,
 					param:    occ.ident,
 				})
-			case kindSlice:
-				if stmt.Slices == nil {
-					stmt.Slices = map[int]string{}
-				}
-				// The placeholder follows the /*SLICE:name*/ marker, so record
-				// the offset the engine will report for the parameter node.
-				stmt.Slices[newStart+sliceMarkerLen(d, occ)] = occ.name
 			}
 		}
 		b.WriteString(src[prev:end])
@@ -274,79 +259,41 @@ func firstError(occs []occurrence) *sqlerr.Error {
 	return nil
 }
 
-// sliceMarkerLen returns the length of the /*SLICE:name*/ prefix a slice
-// placeholder is written with, or 0 when there is none.
-func sliceMarkerLen(d Dialect, occ *occurrence) int {
-	if occ.kind != kindSlice || d.Style == StyleDollar {
-		return 0
-	}
-	return len("/*SLICE:") + len(occ.name) + len("*/")
-}
-
 // validatePlaceholders checks the placeholders the user wrote, reproducing the
-// rules the AST-based validator applied before sqlc syntax was rewritten: a
-// query may not mix numbered and unnumbered placeholders, and the numbers it
-// does use may not have gaps.
-func validatePlaceholders(occs []occurrence) (dollar bool, err error) {
-	var numbered, unnumbered bool
+// rule the AST-based validator applied before sqlc syntax was rewritten: the
+// numbers a query uses may not have gaps.
+func validatePlaceholders(occs []occurrence) error {
 	seen := map[int]bool{}
 	for _, occ := range occs {
 		if occ.kind != kindNative {
 			continue
 		}
-		if occ.explicit {
-			numbered = true
-			seen[occ.number] = true
-		} else {
-			unnumbered = true
-		}
-	}
-	if numbered && unnumbered {
-		return false, errors.New("can not mix $1 format with ? format")
+		seen[occ.number] = true
 	}
 	for i := 1; i <= len(seen); i++ {
 		if !seen[i] {
-			return !unnumbered, &sqlerr.Error{
+			return &sqlerr.Error{
 				Code:    "42P18",
 				Message: fmt.Sprintf("could not determine data type of parameter $%d", i),
 			}
 		}
 	}
-	return !unnumbered, nil
+	return nil
 }
 
 // number assigns a placeholder number to every occurrence and builds the
 // parameter set for the statement.
-func number(d Dialect, occs []occurrence) *named.ParamSet {
-	if d.Style == StyleQuestion {
-		// Every "?" is sent as its own argument, so existing and rewritten
-		// placeholders are numbered together in source order.
-		ps := named.NewParamSet(nil, false)
-		for i := range occs {
-			occ := &occs[i]
-			if occ.kind == kindEmbed {
-				continue
-			}
-			occ.number = ps.Add(param(occ))
-		}
-		return ps
-	}
-
-	// Numbered dialects keep the numbers the user wrote and fill in the gaps.
+func number(occs []occurrence) *named.ParamSet {
+	// Keep the numbers the user wrote and fill in the gaps.
 	numbs := map[int]bool{}
-	count := 0
 	for i := range occs {
 		occ := &occs[i]
 		if occ.kind != kindNative {
 			continue
 		}
-		count++
-		if !occ.explicit {
-			occ.number = count
-		}
 		numbs[occ.number] = true
 	}
-	ps := named.NewParamSet(numbs, d.hasNamedSupport())
+	ps := named.NewParamSet(numbs, true)
 	for i := range occs {
 		occ := &occs[i]
 		if occ.kind == kindEmbed || occ.kind == kindNative {
@@ -361,8 +308,6 @@ func param(occ *occurrence) named.Param {
 	switch occ.kind {
 	case kindNarg:
 		return named.NewUserNullableParam(occ.name)
-	case kindSlice:
-		return named.NewSqlcSlice(occ.name)
 	default:
 		return named.NewParam(occ.name)
 	}
@@ -376,23 +321,5 @@ func (d Dialect) replacement(occ *occurrence) string {
 	case kindNative:
 		return occ.ident
 	}
-	switch d.Style {
-	case StyleDollar:
-		// PostgreSQL passes a slice as a single array parameter, so it needs no
-		// expansion marker.
-		return fmt.Sprintf("$%d", occ.number)
-	case StyleOrdinal:
-		if occ.kind == kindSlice {
-			// This sequence is also replicated in
-			// internal/codegen/golang.Field since it's needed during template
-			// generation for replacement.
-			return fmt.Sprintf("/*SLICE:%s*/?", occ.name)
-		}
-		return fmt.Sprintf("?%d", occ.number)
-	default:
-		if occ.kind == kindSlice {
-			return fmt.Sprintf("/*SLICE:%s*/?", occ.name)
-		}
-		return "?"
-	}
+	return fmt.Sprintf("$%d", occ.number)
 }

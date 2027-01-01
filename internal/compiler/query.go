@@ -37,8 +37,6 @@ type Column struct {
 	Type       *ast.TypeName
 	EmbedTable *ast.TableName
 
-	IsSqlcSlice bool // is this sqlc.slice()
-
 	skipTableRequiredCheck bool
 }
 

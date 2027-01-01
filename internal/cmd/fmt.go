@@ -178,9 +178,8 @@ func Format(ctx context.Context, dir, filename string, o *Options) (map[string]s
 		}
 		formatted, err := formatQueries(f, string(contents))
 		if err != nil {
-			// Not every query file parses without the compiler's help — for
-			// example, some engines only accept sqlc.slice() after
-			// preprocessing. Leave those files as they are.
+			// Not every query file parses without the compiler's help. Leave
+			// those files as they are.
 			fmt.Fprintf(stderr, "%s: skipped: %s\n", rel, err)
 			continue
 		}

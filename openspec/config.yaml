@@ -38,7 +38,6 @@ rules:
     - Put end-to-end cases in their own "Tests" group, one task per case directory, naming the spec scenarios it covers, so tests and code can be built in parallel.
     - End with a verification group - go build ./..., go vet ./..., go test ./... and the affected go test ./internal/endtoend -run 'TestReplay/base/<case>' runs.
     - Carry the implementation detail that design.md leaves out - files, types, fields, edge cases - in the task that needs it.
-    - If a TestReplay context (base, managed-db) needs special handling, say so in the task. All must generate identical code, or the affected cases restrict themselves with "contexts" in exec.json.
 
 # Per-operation guidance.
 operations:
